@@ -25,6 +25,8 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible {
 
 .bg-fixed { object-position: center 56%; filter: saturate(.88) brightness(.7); }
 .bg-veil { background: linear-gradient(135deg, rgba(16,30,23,.66), rgba(21,31,25,.36) 52%, rgba(16,27,22,.7)); }
+#home::before, #home::after { content: none !important; display: none !important; }
+#home .title-img { display: none !important; }
 
 /* Entry screen */
 #home {
