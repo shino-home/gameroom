@@ -270,3 +270,31 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* The in-app 844×390 preview keeps the desktop browser viewport, so its
+   generated media-query copies can leave extra grid tracks behind. Pin the
+   same three-zone landscape layout used on a real phone. */
+html.mobile-preview #room {
+  display: grid !important;
+  grid-template-columns: 144px minmax(0, 1fr) 162px !important;
+  grid-template-rows: 42px minmax(0, 1fr) 34px !important;
+  grid-template-areas: "top top top" "status table hand" "status desc hand" !important;
+  gap: 4px !important;
+  padding: 4px !important;
+}
+html.mobile-preview #room .topbar { grid-area: top !important; min-width: 0; }
+html.mobile-preview #room .table-wrap { grid-area: table !important; min-width: 0; min-height: 0; margin: 0; }
+html.mobile-preview #room .my-area { display: contents !important; }
+html.mobile-preview #room .my-status {
+  grid-area: status !important; display: flex !important; flex-direction: column;
+  min-width: 0; min-height: 0; margin: 0; overflow-y: auto;
+}
+html.mobile-preview #room .my-handbox {
+  grid-area: hand !important; display: flex !important; flex-direction: column;
+  min-width: 0; min-height: 0; margin: 0; overflow: hidden;
+}
+html.mobile-preview #room .desc-zone {
+  grid-area: desc !important; position: static !important; transform: none !important;
+  width: auto !important; min-width: 0; min-height: 0; max-height: none;
+  margin: 0; padding: 3px 6px; overflow: hidden;
+}
