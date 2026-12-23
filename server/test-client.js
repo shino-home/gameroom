@@ -149,11 +149,13 @@ async function main() {
       "winchester", "scope", "mustang", "barrel", "jail", "dynamite", "impact", "heal",
     ];
     const assetPaths = characterIds.map(id => "/assets/characters/" + id + ".png")
-      .concat(cardIds.map(id => "/assets/cards/" + id + ".png"), ["/assets/backgrounds/saloon.png"]);
+      .concat(cardIds.map(id => "/assets/cards/" + id + ".png"), ["/assets/backgrounds/saloon-v2.png"]);
     const assetResults = await Promise.all(assetPaths.map(fetchHttp));
     ok(assetResults.every(r => r.status === 200 && r.type === "image/png" && r.bytes > 1000), "캐릭터·카드·배경 이미지 41개 제공");
     const cssAsset = await fetchHttp("/assets/styles/game.css");
     ok(cssAsset.status === 200 && cssAsset.type.startsWith("text/css") && cssAsset.bytes > 300000, "게임 스타일시트 제공");
+    const polishCss = await fetchHttp("/assets/styles/polish.css");
+    ok(polishCss.status === 200 && polishCss.type.startsWith("text/css") && polishCss.bytes > 10000, "반응형 리뉴얼 스타일 제공");
     const traversal = await fetchHttp("/assets/%2e%2e/server/server.js");
     ok(traversal.status === 404, "자산 경로 밖 파일 접근 거부");
 
