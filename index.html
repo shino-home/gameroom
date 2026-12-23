@@ -1,22 +1,128 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>보드게임 멀티툴</title>
+<meta name="theme-color" content="#24332b">
+<title>Little West — 뱅! 카드게임</title>
 <style>
-  body{font-family:system-ui,sans-serif;background:#1a1512;color:#f3e9d7;margin:0;padding:24px}
-  h1{font-size:24px;margin:0 0 4px}
-  p.sub{color:#b8a88f;margin:0 0 20px;font-size:14px}
-  .game{display:block;background:#2a211a;border:1px solid #4a3a2c;border-radius:12px;padding:18px;margin-bottom:12px;color:inherit;text-decoration:none}
-  .game:active{background:#362a20}
-  .game b{font-size:18px}
-  .game span{display:block;color:#b8a88f;font-size:13px;margin-top:4px}
+:root {
+  color-scheme: dark;
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  color: #f8eed9;
+  background: #24332b;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(20px, 5vw, 72px) 20px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(228, 171, 105, .22), transparent 37rem),
+    radial-gradient(ellipse at 80% 85%, rgba(80, 126, 103, .22), transparent 28rem),
+    #24332b;
+}
+.page { width: min(100%, 980px); }
+.eyebrow {
+  margin: 0 0 14px;
+  color: #e5b977;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  color: #fff5df;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(44px, 9vw, 88px);
+  letter-spacing: .045em;
+  line-height: .96;
+  text-shadow: 0 5px 0 #8d462f, 0 12px 34px rgba(0, 0, 0, .35);
+}
+.intro { max-width: 580px; margin: 20px 0 36px; color: #d2c5aa; font-size: 16px; line-height: 1.8; }
+.game {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid rgba(232, 196, 135, .52);
+  border-radius: 26px;
+  background: linear-gradient(135deg, rgba(250, 239, 211, .98), rgba(229, 205, 160, .97));
+  box-shadow: 0 22px 60px rgba(7, 15, 11, .34), inset 0 0 0 5px rgba(255,255,255,.18);
+  color: #352b20;
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.game::before {
+  content: "✦";
+  position: absolute;
+  right: 155px;
+  top: -52px;
+  color: rgba(151, 91, 51, .11);
+  font-size: 210px;
+  line-height: 1;
+  pointer-events: none;
+}
+.game:hover { transform: translateY(-3px); box-shadow: 0 28px 64px rgba(7, 15, 11, .4), inset 0 0 0 5px rgba(255,255,255,.18); }
+.game:focus-visible { outline: 3px solid #f0c477; outline-offset: 5px; }
+.game-copy { position: relative; z-index: 1; }
+.game-label { display: block; margin-bottom: 9px; color: #8a6841; font-size: 11px; font-weight: 900; letter-spacing: .16em; }
+.game b { display: block; font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 5vw, 42px); letter-spacing: .04em; }
+.game span.meta { display: block; margin-top: 10px; color: #655541; font-size: 14px; line-height: 1.6; }
+.enter {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid #632f22;
+  border-radius: 15px;
+  background: linear-gradient(#a74e35, #7e3527);
+  box-shadow: 0 4px 0 #58281e, 0 8px 18px rgba(95, 45, 32, .2);
+  color: #fff6e2;
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.enter::after { content: "→"; font-size: 18px; transition: transform .18s ease; }
+.game:hover .enter::after { transform: translateX(3px); }
+.footnote { margin: 20px 4px 0; color: #b5b59f; font-size: 12px; line-height: 1.7; }
+@media (max-width: 560px) {
+  body { padding-inline: 16px; }
+  .intro { margin-bottom: 24px; font-size: 14px; }
+  .game { grid-template-columns: 1fr; gap: 20px; }
+  .enter { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
 </style>
 </head>
 <body>
-<h1>보드게임 멀티툴</h1>
-<p class="sub">친구랑 링크로 같이 하는 보드게임 모음</p>
-<a class="game" href="bang.html"><b>뱅</b><span>서부 총잡이 카드게임 · 5~7명 · AI가 빈자리 채움</span></a>
+<main class="page">
+  <p class="eyebrow">A tiny saloon in the wild west</p>
+  <h1>Little West</h1>
+  <p class="intro">친구들과 모여 역할을 숨기고, 카드 한 장으로 판을 뒤집는 서부극 카드게임.</p>
+  <a class="game" href="bang.html" aria-label="뱅! 카드게임 입장">
+    <span class="game-copy">
+      <span class="game-label">THE CLASSIC CARD SHOWDOWN</span>
+      <b>뱅! 카드게임</b>
+      <span class="meta">5–7명 · 혼자서 AI와 플레이 가능 · 방 코드로 친구 초대</span>
+    </span>
+    <span class="enter">살롱 입장</span>
+  </a>
+  <p class="footnote">방을 만들거나 친구의 코드를 입력해 바로 함께 시작하세요.</p>
+</main>
 </body>
 </html>

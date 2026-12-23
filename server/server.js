@@ -46,11 +46,12 @@ function genCode() {
   return null;
 }
 
-/* ---------- HTTP: 상태 확인 + bang.html 같이 서빙 ----------
+/* ---------- HTTP: 상태 확인 + bang.html + 허용된 UI 자산 ----------
  * Render 주소 하나로 게임 페이지와 서버가 같이 열리면, 친구는 그 주소만
  * 받으면 되고 연결 주소도 같은 도메인이라 설정이 단순해진다.
- * 서빙 파일은 bang.html 하나로 고정한다 (경로 조작 불가). */
+ * 이미지와 CSS는 지정된 assets 하위 파일만 제공한다. */
 const BANG_HTML = path.join(__dirname, "..", "bang.html");
+const ASSET_ROOT = path.join(__dirname, "..", "assets");
 const httpServer = http.createServer((req, res) => {
   const url = String(req.url || "/").split("?")[0];
   if (url === "/healthz") {
@@ -70,6 +71,36 @@ const httpServer = http.createServer((req, res) => {
         "Cache-Control": "no-cache",
       });
       res.end(data);
+    });
+    return;
+  }
+  if (url.startsWith("/assets/")) {
+    let relative;
+    try { relative = decodeURIComponent(url.slice("/assets/".length)); } catch {
+      res.writeHead(404); res.end(); return;
+    }
+    const parts = relative.replace(/\\/g, "/").split("/");
+    const isPngAsset = /^(characters|cards|backgrounds)\/[a-z0-9-]+\.png$/i.test(relative);
+    const isCssAsset = /^styles\/[a-z0-9-]+\.css$/i.test(relative);
+    const validAsset = (isPngAsset || isCssAsset) &&
+      parts.every((part) => part && part !== "." && part !== "..");
+    if (!validAsset || !["GET", "HEAD"].includes(req.method)) {
+      res.writeHead(validAsset ? 405 : 404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end(); return;
+    }
+    const target = path.resolve(ASSET_ROOT, ...parts);
+    if (!target.startsWith(ASSET_ROOT + path.sep)) { res.writeHead(404); res.end(); return; }
+    fs.readFile(target, (err, data) => {
+      if (err) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("not found");
+        return;
+      }
+      res.writeHead(200, {
+        "Content-Type": isCssAsset ? "text/css; charset=utf-8" : "image/png",
+        "Cache-Control": "public, max-age=3600",
+      });
+      res.end(req.method === "HEAD" ? undefined : data);
     });
     return;
   }

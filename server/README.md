@@ -18,6 +18,7 @@ npm test    # 서버를 띄워서 자동 테스트 (약 2분)
 
 - `GET /healthz` : 상태 확인
 - `GET /` : 저장소 루트의 `bang.html` 같이 서빙
+- `GET /assets/{characters,cards,backgrounds}/*.png` 및 `/assets/styles/*.css` : 허용된 UI 이미지와 스타일시트 제공
 - `WS /ws` : 게임 연결
 
 프로토콜: 클라이언트 → 서버 `create` / `join` / `act` / `chat` /

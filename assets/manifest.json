@@ -1,0 +1,318 @@
+{
+  "assetStyle": "original generated soft kawaii plush western storybook art",
+  "characters": {
+    "bart": {
+      "name": "바트 캐시디",
+      "image": "assets/characters/bart.png",
+      "sheetCell": {
+        "row": 1,
+        "column": 1
+      }
+    },
+    "blackjack": {
+      "name": "블랙 잭",
+      "image": "assets/characters/blackjack.png",
+      "sheetCell": {
+        "row": 1,
+        "column": 2
+      }
+    },
+    "janet": {
+      "name": "재난의 자넷",
+      "image": "assets/characters/janet.png",
+      "sheetCell": {
+        "row": 1,
+        "column": 3
+      }
+    },
+    "gringo": {
+      "name": "엘 그린고",
+      "image": "assets/characters/gringo.png",
+      "sheetCell": {
+        "row": 1,
+        "column": 4
+      }
+    },
+    "jesse": {
+      "name": "제시 존스",
+      "image": "assets/characters/jesse.png",
+      "sheetCell": {
+        "row": 2,
+        "column": 1
+      }
+    },
+    "jourdonnais": {
+      "name": "주르도네",
+      "image": "assets/characters/jourdonnais.png",
+      "sheetCell": {
+        "row": 2,
+        "column": 2
+      }
+    },
+    "kit": {
+      "name": "킷 칼슨",
+      "image": "assets/characters/kit.png",
+      "sheetCell": {
+        "row": 2,
+        "column": 3
+      }
+    },
+    "lucky": {
+      "name": "럭키 듀크",
+      "image": "assets/characters/lucky.png",
+      "sheetCell": {
+        "row": 2,
+        "column": 4
+      }
+    },
+    "paul": {
+      "name": "폴 리그레트",
+      "image": "assets/characters/paul.png",
+      "sheetCell": {
+        "row": 3,
+        "column": 1
+      }
+    },
+    "pedro": {
+      "name": "페드로 라미레즈",
+      "image": "assets/characters/pedro.png",
+      "sheetCell": {
+        "row": 3,
+        "column": 2
+      }
+    },
+    "rose": {
+      "name": "로즈 둘란",
+      "image": "assets/characters/rose.png",
+      "sheetCell": {
+        "row": 3,
+        "column": 3
+      }
+    },
+    "sid": {
+      "name": "시드 케첨",
+      "image": "assets/characters/sid.png",
+      "sheetCell": {
+        "row": 3,
+        "column": 4
+      }
+    },
+    "slab": {
+      "name": "슬랩 더 킬러",
+      "image": "assets/characters/slab.png",
+      "sheetCell": {
+        "row": 4,
+        "column": 1
+      }
+    },
+    "suzy": {
+      "name": "수지 라파예트",
+      "image": "assets/characters/suzy.png",
+      "sheetCell": {
+        "row": 4,
+        "column": 2
+      }
+    },
+    "vulture": {
+      "name": "벌처 샘",
+      "image": "assets/characters/vulture.png",
+      "sheetCell": {
+        "row": 4,
+        "column": 3
+      }
+    },
+    "willy": {
+      "name": "윌리 더 키드",
+      "image": "assets/characters/willy.png",
+      "sheetCell": {
+        "row": 4,
+        "column": 4
+      }
+    }
+  },
+  "cards": {
+    "bang": {
+      "name": "뱅!",
+      "image": "assets/cards/bang.png",
+      "sheetCell": {
+        "row": 1,
+        "column": 1
+      }
+    },
+    "missed": {
+      "name": "빗나감!",
+      "image": "assets/cards/missed.png",
+      "sheetCell": {
+        "row": 1,
+        "column": 2
+      }
+    },
+    "beer": {
+      "name": "맥주",
+      "image": "assets/cards/beer.png",
+      "sheetCell": {
+        "row": 1,
+        "column": 3
+      }
+    },
+    "panic": {
+      "name": "패닉!",
+      "image": "assets/cards/panic.png",
+      "sheetCell": {
+        "row": 1,
+        "column": 4
+      }
+    },
+    "catbalou": {
+      "name": "캣 발루",
+      "image": "assets/cards/catbalou.png",
+      "sheetCell": {
+        "row": 2,
+        "column": 1
+      }
+    },
+    "stagecoach": {
+      "name": "역마차",
+      "image": "assets/cards/stagecoach.png",
+      "sheetCell": {
+        "row": 2,
+        "column": 2
+      }
+    },
+    "wellsfargo": {
+      "name": "은행",
+      "image": "assets/cards/wellsfargo.png",
+      "sheetCell": {
+        "row": 2,
+        "column": 3
+      }
+    },
+    "store": {
+      "name": "잡화점",
+      "image": "assets/cards/store.png",
+      "sheetCell": {
+        "row": 2,
+        "column": 4
+      }
+    },
+    "indians": {
+      "name": "인디언!",
+      "image": "assets/cards/indians.png",
+      "sheetCell": {
+        "row": 3,
+        "column": 1
+      }
+    },
+    "gatling": {
+      "name": "개틀링",
+      "image": "assets/cards/gatling.png",
+      "sheetCell": {
+        "row": 3,
+        "column": 2
+      }
+    },
+    "duel": {
+      "name": "결투",
+      "image": "assets/cards/duel.png",
+      "sheetCell": {
+        "row": 3,
+        "column": 3
+      }
+    },
+    "saloon": {
+      "name": "주점",
+      "image": "assets/cards/saloon.png",
+      "sheetCell": {
+        "row": 3,
+        "column": 4
+      }
+    },
+    "volcanic": {
+      "name": "볼캐닉",
+      "image": "assets/cards/volcanic.png",
+      "sheetCell": {
+        "row": 4,
+        "column": 1
+      }
+    },
+    "schofield": {
+      "name": "스코필드",
+      "image": "assets/cards/schofield.png",
+      "sheetCell": {
+        "row": 4,
+        "column": 2
+      }
+    },
+    "remington": {
+      "name": "레밍턴",
+      "image": "assets/cards/remington.png",
+      "sheetCell": {
+        "row": 4,
+        "column": 3
+      }
+    },
+    "carabine": {
+      "name": "레브 카빈",
+      "image": "assets/cards/carabine.png",
+      "sheetCell": {
+        "row": 4,
+        "column": 4
+      }
+    },
+    "winchester": {
+      "name": "윈체스터",
+      "image": "assets/cards/winchester.png",
+      "sheetCell": {
+        "row": 5,
+        "column": 1
+      }
+    },
+    "scope": {
+      "name": "스코프",
+      "image": "assets/cards/scope.png",
+      "sheetCell": {
+        "row": 5,
+        "column": 2
+      }
+    },
+    "mustang": {
+      "name": "머스탱",
+      "image": "assets/cards/mustang.png",
+      "sheetCell": {
+        "row": 5,
+        "column": 3
+      }
+    },
+    "barrel": {
+      "name": "술통",
+      "image": "assets/cards/barrel.png",
+      "sheetCell": {
+        "row": 5,
+        "column": 4
+      }
+    },
+    "jail": {
+      "name": "감옥",
+      "image": "assets/cards/jail.png",
+      "sheetCell": {
+        "row": 6,
+        "column": 1
+      }
+    },
+    "dynamite": {
+      "name": "다이너마이트",
+      "image": "assets/cards/dynamite.png",
+      "sheetCell": {
+        "row": 6,
+        "column": 2
+      }
+    }
+  },
+  "effects": {
+    "impact": "assets/cards/impact.png",
+    "heal": "assets/cards/heal.png"
+  },
+  "backgrounds": {
+    "saloon": "assets/backgrounds/saloon.png"
+  }
+}

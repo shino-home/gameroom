@@ -7,9 +7,10 @@
  * 5) 같은 기기 토큰으로 재접속하면 자리로 돌아오는지
  * 실행: npm test (서버를 자식 프로세스로 띄운다) */
 const { spawn } = require("child_process");
+const http = require("http");
 const WebSocket = require("ws");
 
-const PORT = 3457;
+const PORT = Number(process.env.TEST_PORT) || 3457;
 const URL = "ws://127.0.0.1:" + PORT + "/ws";
 let passed = 0;
 function ok(cond, label) {
@@ -18,6 +19,16 @@ function ok(cond, label) {
   console.log("  ok -", label);
 }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function fetchHttp(path) {
+  return new Promise((resolve, reject) => {
+    const req = http.get({ hostname: "127.0.0.1", port: PORT, path }, (res) => {
+      let bytes = 0;
+      res.on("data", (chunk) => { bytes += chunk.length; });
+      res.on("end", () => resolve({ status: res.statusCode, type: res.headers["content-type"], bytes }));
+    });
+    req.on("error", reject);
+  });
+}
 
 class Fake {
   static seq = 0;
@@ -125,6 +136,26 @@ async function main() {
   server.stderr.on("data", d => process.stderr.write("[서버] " + d));
   try {
     await sleep(600);
+
+    const gamePage = await fetchHttp("/bang.html");
+    ok(gamePage.status === 200 && gamePage.type.startsWith("text/html") && gamePage.bytes > 1000000, "게임 진입 페이지 제공");
+    const characterIds = [
+      "bart", "blackjack", "janet", "gringo", "jesse", "jourdonnais", "kit", "lucky",
+      "paul", "pedro", "rose", "sid", "slab", "suzy", "vulture", "willy",
+    ];
+    const cardIds = [
+      "bang", "missed", "beer", "panic", "catbalou", "stagecoach", "wellsfargo", "store",
+      "indians", "gatling", "duel", "saloon", "volcanic", "schofield", "remington", "carabine",
+      "winchester", "scope", "mustang", "barrel", "jail", "dynamite", "impact", "heal",
+    ];
+    const assetPaths = characterIds.map(id => "/assets/characters/" + id + ".png")
+      .concat(cardIds.map(id => "/assets/cards/" + id + ".png"), ["/assets/backgrounds/saloon.png"]);
+    const assetResults = await Promise.all(assetPaths.map(fetchHttp));
+    ok(assetResults.every(r => r.status === 200 && r.type === "image/png" && r.bytes > 1000), "캐릭터·카드·배경 이미지 41개 제공");
+    const cssAsset = await fetchHttp("/assets/styles/game.css");
+    ok(cssAsset.status === 200 && cssAsset.type.startsWith("text/css") && cssAsset.bytes > 300000, "게임 스타일시트 제공");
+    const traversal = await fetchHttp("/assets/%2e%2e/server/server.js");
+    ok(traversal.status === 404, "자산 경로 밖 파일 접근 거부");
 
     console.log("1) 방 만들기·입장");
     const A = new Fake("에이"), B = new Fake("비이"), C = new Fake("씨이");
