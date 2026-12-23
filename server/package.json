@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "ws": "8.18.3"
+  },
+  "description": "뱅 게임 서버 심판 (규칙·AI·타이머를 서버가 돌리고 방장이 나가도 판 계속)",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "server.js",
+  "name": "bang-server",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-client.js"
+  },
+  "version": "2.0.0"
+}
