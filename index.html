@@ -1,22 +1,1417 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>보드게임 멀티툴</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>게임룸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  body{font-family:system-ui,sans-serif;background:#1a1512;color:#f3e9d7;margin:0;padding:24px}
-  h1{font-size:24px;margin:0 0 4px}
-  p.sub{color:#b8a88f;margin:0 0 20px;font-size:14px}
-  .game{display:block;background:#2a211a;border:1px solid #4a3a2c;border-radius:12px;padding:18px;margin-bottom:12px;color:inherit;text-decoration:none}
-  .game:active{background:#362a20}
-  .game b{font-size:18px}
-  .game span{display:block;color:#b8a88f;font-size:13px;margin-top:4px}
+  :root{
+    --bg:#e8f4ec; --bg2:#d9ecdf; --card:#ffffff; --ink:#17352b; --sub:#5b7268;
+    --line:#cfe3d6; --coral:#ff6b4a; --yellow:#ffc53d; --teal:#12907a; --pink:#ff8fab;
+    --chip:#ffffff; --chip-on:#17352b; --chip-on-ink:#fff;
+    --shadow:0 10px 24px rgba(23,53,43,.10);
+    --toast:#17352b; --toast-ink:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1f19; --bg2:#12271f; --card:#1a2f27; --ink:#eef7f1; --sub:#a7beb2;
+      --line:#2a463a; --chip:#1a2f27; --chip-on:#ffc53d; --chip-on-ink:#17352b;
+      --shadow:0 10px 24px rgba(0,0,0,.35);
+      --toast:#ffc53d; --toast-ink:#17352b;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(255,197,61,.35), transparent 34%),
+      radial-gradient(circle at 92% 6%, rgba(255,143,171,.28), transparent 30%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,a{-webkit-tap-highlight-color:transparent}
+  button{font:inherit;cursor:pointer;color:inherit}
+  [hidden]{display:none !important}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 18px 56px}
+
+  /* ---------- hub header ---------- */
+  header{padding:10px 4px 4px}
+  .cafe-sign{
+    display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;
+    padding:7px 14px 7px 10px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.02em;
+  }
+  @media (prefers-color-scheme:dark){.cafe-sign{background:var(--yellow);color:#17352b}}
+  .cafe-sign .dot{width:9px;height:9px;border-radius:50%;background:var(--coral);box-shadow:14px 0 0 var(--yellow),28px 0 0 var(--teal);margin-right:28px}
+  h1{font-family:Jua,sans-serif;font-weight:400;font-size:clamp(44px,9vw,72px);line-height:1.05;margin:16px 0 8px}
+  h1 .hl{color:var(--coral)}
+  .intro{margin:0;color:var(--sub);font-size:16px;line-height:1.6;max-width:560px;word-break:keep-all}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:9px 14px;font-size:13.5px;color:var(--sub);box-shadow:var(--shadow)}
+  .stat b{color:var(--ink);font-size:16px;margin-right:2px}
+
+  /* ---------- filters ---------- */
+  .filters{margin-top:26px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  .frow{display:flex;align-items:flex-start;gap:12px}
+  .frow + .frow{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .flabel{flex:0 0 44px;font-size:13px;font-weight:800;padding-top:10px;color:var(--sub)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    min-height:38px;padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--chip);color:var(--ink);font-size:14px;font-weight:600;transition:transform .12s,background .12s,color .12s;
+  }
+  .chip:active{transform:scale(.96)}
+  .chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+
+  /* ---------- hub cards ---------- */
+  section{margin-top:34px}
+  .shead{display:flex;align-items:baseline;gap:10px;margin:0 4px 14px}
+  .shead h2{font-family:Jua,sans-serif;font-weight:400;font-size:26px;margin:0}
+  .shead .cnt{font-size:13px;font-weight:700;color:var(--teal);background:rgba(18,144,122,.12);padding:3px 10px;border-radius:999px}
+  .shead p{margin:0 0 0 auto;font-size:13px;color:var(--sub)}
+  @media(max-width:520px){.shead p{display:none}}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:920px){.grid.playable,.grid.soon{grid-template-columns:repeat(3,1fr)}}
+  .card{
+    display:flex;flex-direction:column;text-align:left;width:100%;padding:0;overflow:hidden;
+    background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s;
+  }
+  .card:hover{transform:translateY(-3px)}
+  .card:active{transform:scale(.985)}
+  .card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .art{height:132px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .art::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 2.2px,transparent 2.3px);background-size:22px 22px;opacity:.55}
+  .art svg{position:relative;width:118px;height:104px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.16))}
+  .soon .art{height:104px}
+  .soon .art svg{width:96px;height:84px;opacity:.92}
+  .a-bang{background:linear-gradient(135deg,#f2a65a,#d96c3f)}
+  .a-chacha{background:linear-gradient(135deg,#ffd66e,#ffb84d)}
+  .a-davinci{background:linear-gradient(135deg,#3b4a6b,#232c42)}
+  .a-yacht{background:linear-gradient(135deg,#4ecdc4,#1a9e8f)}
+  .a-vegas{background:linear-gradient(135deg,#7b5ea7,#4b3573)}
+  .a-indian{background:linear-gradient(135deg,#e07856,#b84a39)}
+  .a-celestia{background:linear-gradient(135deg,#7ec8e3,#4a90c4)}
+  .a-sushi{background:linear-gradient(135deg,#ffb3c1,#ff8fab)}
+  .a-coup{background:linear-gradient(135deg,#5b6abf,#39448c)}
+  .a-love{background:linear-gradient(135deg,#f28ba8,#d95d7e)}
+  .ribbon{position:absolute;top:12px;left:12px;z-index:2;background:#17352b;color:#fff;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px}
+  .ribbon.soon-tag{background:rgba(23,53,43,.72)}
+  .ribbon.live{background:var(--coral)}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .title-row{display:flex;align-items:center;gap:8px}
+  .title-row h3{font-family:Jua,sans-serif;font-weight:400;font-size:23px;margin:0;line-height:1.15}
+  .go{margin-left:auto;flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .go svg{width:16px;height:16px}
+  .desc{margin:0;color:var(--sub);font-size:14px;line-height:1.55;word-break:keep-all}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;font-weight:600;margin-top:2px}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+  .meta svg{width:15px;height:15px;color:var(--sub)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+  .badge{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}
+  .b-solo{background:rgba(18,144,122,.14);color:var(--teal)}
+  .b-multi{background:rgba(255,107,74,.15);color:#e04e2e}
+  .b-genre{background:var(--bg);color:var(--sub);border:1px solid var(--line)}
+  @media(prefers-color-scheme:dark){.b-multi{color:#ff9d85}}
+  .card.is-soon .body{opacity:.88}
+  .empty{display:none;text-align:center;padding:44px 20px;background:var(--card);border:1.5px dashed var(--line);border-radius:24px;color:var(--sub);font-size:15px;line-height:1.6}
+  .empty.show{display:block}
+  .empty b{color:var(--ink);font-family:Jua,sans-serif;font-weight:400;font-size:20px;display:block;margin-bottom:4px}
+  .hidden{display:none !important}
+  footer{margin-top:40px;text-align:center;color:var(--sub);font-size:13px;line-height:1.7}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:90;
+    background:var(--toast);color:var(--toast-ink);font-size:14.5px;font-weight:600;line-height:1.5;
+    padding:14px 20px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.28);
+    max-width:min(92vw,440px);text-align:center;transition:opacity .22s,transform .22s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- shared game UI ---------- */
+  .game-wrap{max-width:760px;margin:0 auto;padding:18px 16px 56px}
+  .backbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .back-btn{
+    min-height:42px;padding:9px 16px 9px 12px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--card);font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;gap:5px;box-shadow:var(--shadow);
+  }
+  .back-btn:active{transform:scale(.96)}
+  .backbar h2{font-family:Jua,sans-serif;font-weight:400;font-size:27px;margin:0}
+  .backbar .sub{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:700}
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:20px 18px;box-shadow:var(--shadow)}
+  .field{margin-bottom:18px}
+  .field>span{display:block;font-weight:800;font-size:14px;margin-bottom:9px}
+  .field .hint{color:var(--sub);font-size:12.5px;margin-top:7px;line-height:1.5}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{
+    flex:1;min-width:76px;min-height:46px;padding:10px 6px;border-radius:15px;border:1.5px solid var(--line);
+    background:var(--bg);font-weight:700;font-size:15px;color:var(--sub);transition:all .13s;
+  }
+  .seg button small{display:block;font-weight:500;font-size:11.5px;margin-top:2px}
+  .seg button[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+  .start-btn{
+    width:100%;min-height:56px;margin-top:6px;border:none;border-radius:18px;
+    background:var(--coral);color:#fff;font-family:Jua,sans-serif;font-size:22px;
+    box-shadow:0 5px 0 #cf4a2c,var(--shadow);transition:transform .1s,box-shadow .1s;
+  }
+  .start-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #cf4a2c}
+  details.rules{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:2px 18px}
+  details.rules summary{font-family:Jua,sans-serif;font-size:17px;padding:13px 0;cursor:pointer;min-height:42px}
+  details.rules ul{margin:0 0 16px;padding-left:1.15rem;line-height:1.75;font-size:14px}
+  .msgbar{
+    background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:13px 16px;font-size:15px;line-height:1.55;word-break:keep-all;
+  }
+  .msgbar b{color:var(--coral)}
+  .row-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .row-btns button{
+    flex:1;min-height:50px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);
+    font-weight:800;font-size:15px;padding:10px 8px;
+  }
+  .row-btns button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .row-btns button:active{transform:scale(.97)}
+  .overlay{
+    position:fixed;inset:0;z-index:80;background:rgba(15,31,25,.55);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .overlay .box{
+    background:var(--card);border-radius:26px;padding:28px 24px;max-width:400px;width:100%;
+    text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  .overlay h3{font-family:Jua,sans-serif;font-weight:400;font-size:30px;margin:8px 0 6px}
+  .overlay p{color:var(--sub);line-height:1.6;margin:0 0 6px;word-break:keep-all}
+
+  /* ---------- chacha ---------- */
+  .cc-players{display:flex;gap:8px;margin:12px 0}
+  .cc-pcard{
+    flex:1;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:18px;
+    padding:8px 4px 9px;text-align:center;opacity:.6;transition:all .2s;position:relative;
+  }
+  .cc-pcard.active{opacity:1;border-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,197,61,.35),var(--shadow);transform:translateY(-2px)}
+  .cc-pcard svg{width:44px;height:44px}
+  .cc-pcard .nm{font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cc-pcard .role{font-size:11px;color:var(--sub);font-weight:700}
+  .cc-pcard .rib{font-size:13px;min-height:19px;letter-spacing:1px}
+  .cc-target{
+    display:flex;align-items:center;gap:12px;background:var(--card);border:2px dashed var(--yellow);
+    border-radius:18px;padding:10px 16px;margin-bottom:12px;box-shadow:var(--shadow);
+  }
+  .cc-target .pic{font-size:34px;line-height:1}
+  .cc-target .txt{font-size:14.5px;line-height:1.45}
+  .cc-target .txt b{font-size:16px}
+  .cc-board{
+    position:relative;width:min(94vw,560px);aspect-ratio:1;margin:4px auto 0;
+    background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.5),transparent 62%),
+               linear-gradient(150deg,#bfe8c8,#8fd0a4);
+    border-radius:50%;border:4px solid rgba(255,255,255,.65);
+    box-shadow:var(--shadow),inset 0 0 0 3px rgba(18,144,122,.18);
+  }
+  @media(prefers-color-scheme:dark){.cc-board{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.14),transparent 62%),linear-gradient(150deg,#2e5c40,#21452f)}}
+  .cc-path{
+    position:absolute;width:12.6%;aspect-ratio:.88;transform:translate(-50%,-50%);
+    background:#fffaf0;border:2px solid #e8cfa8;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;
+    display:flex;align-items:center;justify-content:center;font-size:clamp(15px,4.6vw,25px);
+    box-shadow:0 2px 5px rgba(0,0,0,.14);padding-top:8%;
+  }
+  .cc-path.landing{outline:3px solid var(--coral);outline-offset:1px;animation:ccPulse 1s ease-in-out infinite}
+  @keyframes ccPulse{50%{outline-color:var(--yellow)}}
+  .cc-pawn{
+    position:absolute;width:11.5%;aspect-ratio:1;transform:translate(-50%,-78%);z-index:5;
+    transition:left .5s ease,top .5s ease;pointer-events:none;
+    filter:drop-shadow(0 4px 4px rgba(0,0,0,.28));
+  }
+  .cc-pawn svg{width:100%;height:100%;display:block}
+  .cc-pawn .rib-badge{
+    position:absolute;top:-9px;right:-12px;background:var(--coral);color:#fff;font-size:11px;font-weight:900;
+    border-radius:999px;padding:2px 7px;border:2px solid #fff;white-space:nowrap;
+  }
+  .cc-center{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54%;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:5px;z-index:4;
+  }
+  .cc-oct{
+    aspect-ratio:1;border:none;padding:0;font-size:clamp(17px,5.4vw,30px);
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+    background:linear-gradient(145deg,#ff9ec4,#f06ba4);color:#fff;
+    display:flex;align-items:center;justify-content:center;transition:transform .15s;
+    min-height:36px;
+  }
+  .cc-oct:active{transform:scale(.93)}
+  .cc-oct.up{background:#fff}
+  .cc-oct.good{background:#c9f2d4}
+  .cc-oct.bad{background:#ffd9d2}
+  .cc-oct:disabled{cursor:default}
+  .cc-chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cc-chars button{
+    border:2px solid var(--line);border-radius:18px;background:var(--bg);min-height:44px;
+    padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-weight:800;font-size:13.5px;color:var(--sub);transition:all .13s;
+  }
+  .cc-chars button svg{width:52px;height:52px}
+  .cc-chars button[aria-pressed="true"]{background:rgba(255,197,61,.22);border-color:var(--yellow);color:var(--ink)}
+
+  /* ---------- davinci ---------- */
+  .dv-opp{
+    background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;
+    margin-bottom:10px;box-shadow:var(--shadow);opacity:.75;transition:all .2s;
+  }
+  .dv-opp.active{opacity:1;border-color:var(--yellow)}
+  .dv-opp.out{opacity:.45}
+  .dv-opp .head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .dv-opp .head b{font-size:15.5px}
+  .dv-opp .head .tag{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--sub);border:1px solid var(--line)}
+  .dv-opp .head .tag.turn{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .dv-opp .head .left{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:700}
+  .dv-row{display:flex;gap:6px;flex-wrap:wrap}
+  .dv-tile{
+    width:46px;height:64px;border-radius:9px;border:2px solid transparent;padding:0;position:relative;
+    display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900;
+    font-family:Jua,sans-serif;transition:transform .13s;flex:0 0 auto;
+  }
+  @media(max-width:420px){.dv-tile{width:41px;height:58px;font-size:20px}}
+  .dv-tile.black{background:linear-gradient(160deg,#333d55,#1c2438);color:#fff}
+  .dv-tile.white{background:linear-gradient(160deg,#ffffff,#eef1f6);color:#1c2438;border-color:#d4dae6}
+  .dv-tile.hidden-tile{font-size:19px}
+  .dv-tile.black.hidden-tile{color:#8fa0c4}
+  .dv-tile.white.hidden-tile{color:#b7c0d4}
+  .dv-tile.revealed{opacity:.55;transform:rotate(-4deg)}
+  .dv-tile.revealed::after{
+    content:"공개";position:absolute;bottom:3px;left:0;right:0;font-size:9.5px;font-weight:800;
+    font-family:"Pretendard Variable",sans-serif;opacity:.85;
+  }
+  .dv-tile.pickable{cursor:pointer;animation:ccPulse 1.1s ease-in-out infinite;outline:3px solid var(--yellow);outline-offset:1px}
+  .dv-tile.selected{outline:3px solid var(--coral);outline-offset:1px;transform:translateY(-5px)}
+  .dv-tile.drawn{outline:3px dashed var(--teal);outline-offset:2px}
+  .dv-mine{
+    background:var(--card);border:2px solid var(--teal);border-radius:20px;padding:12px 14px;
+    box-shadow:var(--shadow);margin-top:12px;
+  }
+  .dv-mine .head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .dv-mine .head b{font-size:15.5px}
+  .dv-mine .head .pool{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:700}
+  .dv-pad{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:12px}
+  .dv-pad button{
+    min-height:48px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);
+    font-family:Jua,sans-serif;font-size:19px;transition:all .12s;
+  }
+  .dv-pad button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff;transform:translateY(-2px)}
+  .dv-pad button:disabled{opacity:.35}
+  .dv-log{margin-top:14px;color:var(--sub);font-size:13px;line-height:1.75}
+  .dv-log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dv-slotrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+  .dv-slot{
+    min-width:40px;min-height:52px;border-radius:11px;border:2px dashed var(--teal);background:rgba(18,144,122,.1);
+    font-weight:900;font-size:17px;color:var(--teal);padding:4px;
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
 </head>
 <body>
-<h1>보드게임 멀티툴</h1>
-<p class="sub">친구랑 링크로 같이 하는 보드게임 모음</p>
-<a class="game" href="bang.html"><b>뱅</b><span>서부 총잡이 카드게임 · 5~7명 · AI가 빈자리 채움</span></a>
+<!-- ===================== HUB ===================== -->
+<div id="viewHub">
+<div class="wrap">
+  <header>
+    <span class="cafe-sign"><span class="dot"></span>보드게임 카페</span>
+    <h1>게임<span class="hl">룸</span></h1>
+    <p class="intro">보드게임 카페처럼 골라서 바로 시작해. 친구들이랑 온라인으로 해도 되고, 혼자 AI랑 가볍게 한 판 해도 돼.</p>
+    <div class="stats">
+      <span class="stat"><b>3</b>개 지금 플레이 가능</span>
+      <span class="stat"><b>2</b>개 혼자 AI 가능</span>
+      <span class="stat"><b>7</b>개 준비 중</span>
+    </div>
+  </header>
+
+  <div class="filters" aria-label="게임 필터">
+    <div class="frow">
+      <span class="flabel">인원</span>
+      <div class="chips" id="playerChips">
+        <button class="chip" data-player="all" aria-pressed="true">전체</button>
+        <button class="chip" data-player="solo" aria-pressed="false">혼자 가능</button>
+        <button class="chip" data-player="2" aria-pressed="false">2명</button>
+        <button class="chip" data-player="4" aria-pressed="false">4명</button>
+        <button class="chip" data-player="5plus" aria-pressed="false">5명 이상</button>
+      </div>
+    </div>
+    <div class="frow">
+      <span class="flabel">장르</span>
+      <div class="chips" id="genreChips">
+        <button class="chip" data-genre="all" aria-pressed="true">전체</button>
+        <button class="chip" data-genre="추리" aria-pressed="false">추리</button>
+        <button class="chip" data-genre="카드" aria-pressed="false">카드</button>
+        <button class="chip" data-genre="주사위" aria-pressed="false">주사위</button>
+        <button class="chip" data-genre="블러핑" aria-pressed="false">블러핑</button>
+        <button class="chip" data-genre="기억력" aria-pressed="false">기억력</button>
+        <button class="chip" data-genre="운빨" aria-pressed="false">운빨</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="secPlayable">
+    <div class="shead">
+      <h2>지금 할 수 있어요</h2><span class="cnt" id="cntPlayable">3개</span>
+      <p>카드를 눌러 바로 입장</p>
+    </div>
+    <div class="grid playable" id="gridPlayable">
+
+      <a class="card" href="/bang.html" target="_blank" rel="noopener"
+         data-min="5" data-max="7" data-solo="0" data-genres="추리 카드">
+        <div class="art a-bang"><span class="ribbon live">온라인 멀티</span>
+          <svg viewBox="0 0 120 104" aria-hidden="true">
+            <rect x="18" y="26" width="42" height="60" rx="7" fill="#fff" transform="rotate(-12 39 56)"/>
+            <rect x="60" y="26" width="42" height="60" rx="7" fill="#ffe9d6" transform="rotate(12 81 56)"/>
+            <path d="M60 18l7.6 15.4 17 2.5-12.3 12 2.9 16.9L60 57l-15.2 7.8 2.9-16.9-12.3-12 17-2.5z" fill="#ffc53d" stroke="#17352b" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="60" cy="41" r="6" fill="#ff6b4a"/>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="title-row"><h3>뱅</h3>
+            <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          </div>
+          <p class="desc">보안관과 무법자의 서부 총격전. 숨은 역할을 추리하며 카드로 상대를 쓰러뜨려.</p>
+          <div class="meta">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.2a3.4 3.4 0 0 1 0 5.9M18.4 15.4c1.4.8 2.3 2.3 2.6 4.6"/></svg>5~7명</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>한 판 30~40분</span>
+          </div>
+          <div class="badges"><span class="badge b-multi">멀티 가능</span><span class="badge b-genre">역할 · 카드</span></div>
+        </div>
+      </a>
+
+      <button type="button" class="card" id="cardChacha" data-min="2" data-max="4" data-solo="1" data-genres="기억력">
+        <div class="art a-chacha"><span class="ribbon">혼자 AI 가능</span>
+          <svg viewBox="0 0 120 104" aria-hidden="true">
+            <ellipse cx="60" cy="86" rx="40" ry="9" fill="rgba(23,53,43,.18)"/>
+            <circle cx="60" cy="54" r="32" fill="#fff8ec" stroke="#17352b" stroke-width="3"/>
+            <path d="M48 26c-2-8 4-13 9-9 1-6 10-7 12-1 6-2 10 5 6 9" fill="none" stroke="#17352b" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="49" cy="52" r="3.4" fill="#17352b"/><circle cx="71" cy="52" r="3.4" fill="#17352b"/>
+            <path d="M54 61l6 5 6-5-6 9z" fill="#ff9f43" stroke="#17352b" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="41" cy="63" r="5" fill="#ffb3c1"/><circle cx="79" cy="63" r="5" fill="#ffb3c1"/>
+            <circle cx="22" cy="84" r="7" fill="#ff6b4a"/><circle cx="98" cy="84" r="7" fill="#12907a"/>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="title-row"><h3>치이카와 차차</h3>
+            <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+          </div>
+          <p class="desc">뒤집은 타일을 기억해서 앞으로 달려가. 남의 꼬리 리본을 뺏으면 승리.</p>
+          <div class="meta">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.2a3.4 3.4 0 0 1 0 5.9M18.4 15.4c1.4.8 2.3 2.3 2.6 4.6"/></svg>2~4명</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>한 판 15분</span>
+          </div>
+          <div class="badges"><span class="badge b-solo">혼자 가능</span><span class="badge b-multi">멀티 가능</span><span class="badge b-genre">기억력</span></div>
+        </div>
+      </button>
+
+      <button type="button" class="card" id="cardDavinci" data-min="2" data-max="4" data-solo="1" data-genres="추리">
+        <div class="art a-davinci"><span class="ribbon">혼자 AI 가능</span>
+          <svg viewBox="0 0 120 104" aria-hidden="true">
+            <rect x="16" y="20" width="40" height="64" rx="8" fill="#1c2438" stroke="#fff" stroke-width="2.5" transform="rotate(-8 36 52)"/>
+            <text x="36" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#fff" font-family="Pretendard,sans-serif" transform="rotate(-8 36 52)">7</text>
+            <rect x="64" y="20" width="40" height="64" rx="8" fill="#fff" transform="rotate(8 84 52)"/>
+            <text x="84" y="64" text-anchor="middle" font-size="30" font-weight="800" fill="#1c2438" font-family="Pretendard,sans-serif" transform="rotate(8 84 52)">11</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="title-row"><h3>다빈치코드</h3>
+            <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+          </div>
+          <p class="desc">상대 숫자 타일을 하나씩 맞혀서 전부 공개시켜. 틀리면 내 타일이 열려.</p>
+          <div class="meta">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.2a3.4 3.4 0 0 1 0 5.9M18.4 15.4c1.4.8 2.3 2.3 2.6 4.6"/></svg>2~4명</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>한 판 20분</span>
+          </div>
+          <div class="badges"><span class="badge b-solo">혼자 가능</span><span class="badge b-multi">멀티 가능</span><span class="badge b-genre">숫자 추리</span></div>
+        </div>
+      </button>
+
+    </div>
+  </section>
+
+  <section id="secSoon">
+    <div class="shead">
+      <h2>준비 중</h2><span class="cnt" id="cntSoon">7개</span>
+      <p>하나씩 추가될 예정</p>
+    </div>
+    <div class="grid soon" id="gridSoon"></div>
+  </section>
+
+  <div class="empty" id="empty">
+    <b>조건에 맞는 게임이 없어</b>
+    인원이나 장르 필터를 바꿔봐.
+  </div>
+
+  <footer>게임은 하나씩 추가될 예정이야.<br>다음 게임은 요트 다이스부터.</footer>
+</div>
+</div>
+
+<!-- ===================== CHACHA ===================== -->
+<div id="viewChacha" hidden>
+<div class="game-wrap">
+  <div class="backbar">
+    <button class="back-btn" data-back>‹ 게임룸</button>
+    <h2>치이카와 차차</h2>
+    <span class="sub">기억력 · 2~4명</span>
+  </div>
+
+  <div id="ccSetup">
+    <div class="panel">
+      <div class="field">
+        <span>플레이 방식</span>
+        <div class="seg" id="ccModeSeg">
+          <button data-v="solo" aria-pressed="true">혼자 AI랑<small>AI와 대결</small></button>
+          <button data-v="local" aria-pressed="false">같이 하기<small>한 기기로 번갈아</small></button>
+        </div>
+      </div>
+      <div class="field">
+        <span id="ccCountLabel">인원 (나 포함)</span>
+        <div class="seg" id="ccCountSeg">
+          <button data-v="2" aria-pressed="true">2명</button>
+          <button data-v="3" aria-pressed="false">3명</button>
+          <button data-v="4" aria-pressed="false">4명</button>
+        </div>
+      </div>
+      <div class="field" id="ccDiffField">
+        <span>AI 난이도</span>
+        <div class="seg" id="ccDiffSeg">
+          <button data-v="0" aria-pressed="false">쉬움<small>자주 까먹어</small></button>
+          <button data-v="1" aria-pressed="true">보통<small>적당히 기억해</small></button>
+          <button data-v="2" aria-pressed="false">어려움<small>거의 다 기억해</small></button>
+        </div>
+      </div>
+      <div class="field" id="ccCharField">
+        <span>내 캐릭터</span>
+        <div class="cc-chars" id="ccCharPick"></div>
+      </div>
+      <button class="start-btn" id="ccStartBtn">게임 시작</button>
+    </div>
+    <details class="rules">
+      <summary>게임 방법</summary>
+      <ul>
+        <li>길 타일 24개가 동그랗게 깔리고, 가운데에 팔각 타일 12개가 뒤집혀 있어.</li>
+        <li>내 차례에 가운데 타일을 하나 뒤집어. <b>바로 앞 칸 그림</b>과 같으면 그 칸으로 전진하고, 한 번 더 뒤집어.</li>
+        <li>틀리면 타일을 다시 뒤집고 차례가 넘어가. 뒤집힌 그림을 기억하는 게 핵심이야.</li>
+        <li>앞에 다른 말이 있으면 <b>그 말 너머 칸 그림</b>을 맞혀서 뛰어넘어. 성공하면 그 말의 <b>리본을 전부 뺏어</b> 와.</li>
+        <li>리본을 전부 모으면 승리.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div id="ccGame" hidden>
+    <div class="cc-players" id="ccPlayers"></div>
+    <div class="cc-target" id="ccTarget"></div>
+    <div class="cc-board" id="ccBoard">
+      <div class="cc-center" id="ccCenter"></div>
+    </div>
+    <div class="msgbar" id="ccMsg" style="margin-top:14px"></div>
+    <div class="row-btns">
+      <button id="ccRestartBtn">다시 시작</button>
+      <button id="ccToSetupBtn">설정으로</button>
+      <button data-back>게임룸으로</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== DAVINCI ===================== -->
+<div id="viewDavinci" hidden>
+<div class="game-wrap">
+  <div class="backbar">
+    <button class="back-btn" data-back>‹ 게임룸</button>
+    <h2>다빈치코드</h2>
+    <span class="sub">숫자 추리 · 2~4명</span>
+  </div>
+
+  <div id="dvSetup">
+    <div class="panel">
+      <div class="field">
+        <span>플레이 방식</span>
+        <div class="seg" id="dvModeSeg">
+          <button data-v="solo" aria-pressed="true">혼자 AI랑<small>AI와 대결</small></button>
+          <button data-v="local" aria-pressed="false">같이 하기<small>한 기기로 번갈아</small></button>
+        </div>
+      </div>
+      <div class="field">
+        <span id="dvCountLabel">인원 (나 포함)</span>
+        <div class="seg" id="dvCountSeg">
+          <button data-v="2" aria-pressed="true">2명</button>
+          <button data-v="3" aria-pressed="false">3명</button>
+          <button data-v="4" aria-pressed="false">4명</button>
+        </div>
+        <div class="hint">2~3명은 4장씩, 4명은 3장씩 나눠 가져.</div>
+      </div>
+      <div class="field" id="dvDiffField">
+        <span>AI 난이도</span>
+        <div class="seg" id="dvDiffSeg">
+          <button data-v="0" aria-pressed="false">쉬움<small>대충 찍어</small></button>
+          <button data-v="1" aria-pressed="true">보통<small>후보를 좁혀</small></button>
+          <button data-v="2" aria-pressed="false">어려움<small>확률 계산</small></button>
+        </div>
+      </div>
+      <div class="field">
+        <span>조커 타일</span>
+        <div class="seg" id="dvJokerSeg">
+          <button data-v="0" aria-pressed="true">없이 하기<small>검/흰 0~11만</small></button>
+          <button data-v="1" aria-pressed="false">넣고 하기<small>조커 2장 추가</small></button>
+        </div>
+        <div class="hint">조커는 원하는 자리에 끼워 넣을 수 있어.</div>
+      </div>
+      <button class="start-btn" id="dvStartBtn">게임 시작</button>
+    </div>
+    <details class="rules">
+      <summary>게임 방법</summary>
+      <ul>
+        <li>검은 타일과 흰 타일, 각각 0~11까지 있어. 내 타일은 작은 수부터 왼쪽에 세워. 같은 숫자면 검은 타일이 왼쪽이야.</li>
+        <li>내 차례에 타일을 한 장 뽑고, 상대 타일 하나를 골라 숫자를 맞혀.</li>
+        <li><b>맞히면</b> 그 타일이 공개돼. 계속 맞힐지, 여기서 멈출지 고를 수 있어. 멈추면 뽑은 타일을 숨긴 채로 내 줄에 끼워.</li>
+        <li><b>틀리면</b> 뽑은 타일을 공개한 채로 끼우고 차례가 넘어가.</li>
+        <li>내 타일이 전부 공개되면 탈락. 마지막까지 남은 사람이 승리.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div id="dvGame" hidden>
+    <div id="dvOpponents"></div>
+    <div class="msgbar" id="dvMsg"></div>
+    <div id="dvPadWrap" hidden>
+      <div class="dv-pad" id="dvPad"></div>
+      <div class="row-btns">
+        <button class="primary" id="dvGuessBtn">이 숫자로 맞히기</button>
+      </div>
+    </div>
+    <div class="row-btns" id="dvChoiceBtns" hidden>
+      <button class="primary" id="dvContinueBtn">계속 맞히기</button>
+      <button id="dvStopBtn">여기서 멈추기</button>
+    </div>
+    <div class="dv-mine" id="dvMine"></div>
+    <div class="dv-log" id="dvLog"></div>
+    <div class="row-btns">
+      <button id="dvRestartBtn">다시 시작</button>
+      <button id="dvToSetupBtn">설정으로</button>
+      <button data-back>게임룸으로</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="box" id="overlayBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ================= shared ================= */
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+var toastTimer=null;
+function showToast(msg){
+  var t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },3200);
+}
+function showOverlay(html){ $('overlayBox').innerHTML=html; $('overlay').hidden=false; }
+function hideOverlay(){ $('overlay').hidden=true; $('overlayBox').innerHTML=''; }
+
+var currentView='hub';
+function showView(name){
+  currentView=name;
+  $('viewHub').hidden = name!=='hub';
+  $('viewChacha').hidden = name!=='chacha';
+  $('viewDavinci').hidden = name!=='davinci';
+  hideOverlay();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-back]').forEach(function(b){
+  b.addEventListener('click',function(){
+    ccGameId++; dvGameId++;
+    showView('hub');
+  });
+});
+$('cardChacha').addEventListener('click',function(){ showView('chacha'); });
+$('cardDavinci').addEventListener('click',function(){ showView('davinci'); });
+
+function wireSeg(id,onChange){
+  var box=$(id);
+  box.addEventListener('click',function(e){
+    var btn=e.target.closest('button'); if(!btn) return;
+    box.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+    btn.setAttribute('aria-pressed','true');
+    onChange(btn.dataset.v);
+  });
+}
+function segVal(id){ var b=$(id).querySelector('[aria-pressed="true"]'); return b?b.dataset.v:null; }
+
+/* ================= hub ================= */
+var soonGames=[
+  {name:"요트 다이스",desc:"주사위 5개를 굴려 족보를 채우는 게임. 야추랑 같은 방식이야.",players:"2~6명",min:2,max:6,time:"한 판 20분",genre:"주사위",genres:"주사위",art:"a-yacht",
+   svg:'<rect x="18" y="30" width="46" height="46" rx="11" fill="#fff" transform="rotate(-10 41 53)"/><circle cx="31" cy="43" r="5" fill="#17352b"/><circle cx="51" cy="43" r="5" fill="#17352b"/><circle cx="41" cy="53" r="5" fill="#ff6b4a"/><circle cx="31" cy="63" r="5" fill="#17352b"/><circle cx="51" cy="63" r="5" fill="#17352b"/><rect x="62" y="22" width="40" height="40" rx="10" fill="#ffe9a8" transform="rotate(14 82 42)"/><circle cx="82" cy="42" r="6" fill="#17352b"/>'},
+  {name:"라스베가스",desc:"주사위를 카지노에 걸어 돈을 쓸어가는 영역 싸움.",players:"2~5명",min:2,max:5,time:"한 판 30분",genre:"주사위",genres:"주사위",art:"a-vegas",
+   svg:'<circle cx="42" cy="54" r="27" fill="#ff6b4a" stroke="#fff" stroke-width="6" stroke-dasharray="10 8"/><circle cx="42" cy="54" r="14" fill="#fff"/><text x="42" y="60" text-anchor="middle" font-size="15" font-weight="800" fill="#17352b" font-family="Pretendard,sans-serif">$</text><circle cx="80" cy="46" r="22" fill="#ffc53d" stroke="#fff" stroke-width="6" stroke-dasharray="9 7"/><circle cx="80" cy="46" r="11" fill="#fff"/>'},
+  {name:"인디언포커",desc:"내 카드는 나만 못 봐. 상대 숫자만 보고 베팅하는 블러핑.",players:"2~6명",min:2,max:6,time:"한 판 20분",genre:"블러핑",genres:"블러핑 카드",art:"a-indian",
+   svg:'<rect x="36" y="16" width="48" height="68" rx="8" fill="#fff" transform="rotate(-4 60 50)"/><text x="60" y="62" text-anchor="middle" font-size="36" font-weight="800" fill="#b84a39" font-family="Pretendard,sans-serif">9</text><path d="M84 14c10 4 12 16 5 26-9-3-13-14-5-26z" fill="#4ecdc4" stroke="#17352b" stroke-width="2.5"/>'},
+  {name:"셀레스티아",desc:"비행선을 타고 보물을 노려. 추락하기 전에 내릴지, 계속 탈지.",players:"2~6명",min:2,max:6,time:"한 판 30분",genre:"운빨 · 탐험",genres:"운빨",art:"a-celestia",
+   svg:'<ellipse cx="60" cy="36" rx="38" ry="22" fill="#fff"/><path d="M26 28h68M34 18c8 12 8 24 0 36M60 14v44M86 18c-8 12-8 24 0 36" stroke="#ff8fab" stroke-width="5" fill="none"/><path d="M46 56l6 14M74 56l-6 14" stroke="#17352b" stroke-width="2.5"/><rect x="44" y="70" width="32" height="14" rx="5" fill="#a9713f" stroke="#17352b" stroke-width="2.5"/>'},
+  {name:"초밥왕",desc:"카드 한 장 고르고 나머지는 옆으로. 초밥 세트를 모아 점수를 내.",players:"2~5명",min:2,max:5,time:"한 판 15분",genre:"카드 드래프트",genres:"카드",art:"a-sushi",
+   svg:'<ellipse cx="60" cy="78" rx="42" ry="9" fill="rgba(23,53,43,.16)"/><rect x="28" y="52" width="64" height="24" rx="12" fill="#fff"/><path d="M26 54c4-16 20-24 34-24s30 8 34 24c-12 6-56 6-68 0z" fill="#ff7d6b"/><circle cx="50" cy="44" r="3" fill="#17352b"/><circle cx="70" cy="44" r="3" fill="#17352b"/><circle cx="43" cy="51" r="4" fill="#ffb3c1"/><circle cx="77" cy="51" r="4" fill="#ffb3c1"/>'},
+  {name:"쿠",desc:"없는 캐릭터인 척 능력을 써. 들키면 카드 한 장을 잃어.",players:"2~6명",min:2,max:6,time:"한 판 15분",genre:"블러핑",genres:"블러핑 카드",art:"a-coup",
+   svg:'<path d="M28 62l-6-30 20 14 18-26 18 26 20-14-6 30z" fill="#ffc53d" stroke="#17352b" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="62" width="64" height="12" rx="5" fill="#ff6b4a" stroke="#17352b" stroke-width="3"/><circle cx="60" cy="46" r="6" fill="#ff8fab"/>'},
+  {name:"러브레터",desc:"카드 한 장 들고 상대 패를 맞히는 심리전. 공주에게 편지를 전해.",players:"2~6명",min:2,max:6,time:"한 판 20분",genre:"카드 심리전",genres:"카드 추리",art:"a-love",
+   svg:'<rect x="20" y="28" width="80" height="52" rx="8" fill="#fff" transform="rotate(-3 60 54)"/><path d="M22 32l38 28 38-28" fill="none" stroke="#f2b8c6" stroke-width="4" stroke-linecap="round"/><path d="M60 72c-10-8-15-13-15-19 0-5 4-8 8-8 3 0 6 2 7 4 1-2 4-4 7-4 4 0 8 3 8 8 0 6-5 11-15 19z" fill="#ff5d7e"/>'}
+];
+var usersIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.2a3.4 3.4 0 0 1 0 5.9M18.4 15.4c1.4.8 2.3 2.3 2.6 4.6"/></svg>';
+var clockIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+soonGames.forEach(function(g){
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='card is-soon';
+  btn.dataset.min=g.min; btn.dataset.max=g.max; btn.dataset.solo='1'; btn.dataset.genres=g.genres;
+  btn.dataset.note=g.name+', 아직 준비 중이야. 다음 업데이트를 기다려줘.';
+  btn.innerHTML=
+    '<div class="art '+g.art+'"><span class="ribbon soon-tag">준비 중</span>'+
+    '<svg viewBox="0 0 120 104" aria-hidden="true">'+g.svg+'</svg></div>'+
+    '<div class="body"><div class="title-row"><h3>'+g.name+'</h3></div>'+
+    '<p class="desc">'+g.desc+'</p>'+
+    '<div class="meta"><span>'+usersIcon+g.players+'</span><span>'+clockIcon+g.time+'</span></div>'+
+    '<div class="badges"><span class="badge b-solo">혼자 가능 예정</span>'+
+    '<span class="badge b-multi">멀티 가능 예정</span>'+
+    '<span class="badge b-genre">'+g.genre+'</span></div></div>';
+  btn.addEventListener('click',function(){ showToast(btn.dataset.note); });
+  $('gridSoon').appendChild(btn);
+});
+
+var playerFilter='all', genreFilter='all';
+function applyFilters(){
+  var total=0;
+  [['gridPlayable','secPlayable','cntPlayable'],['gridSoon','secSoon','cntSoon']].forEach(function(ids){
+    var visible=0;
+    document.querySelectorAll('#'+ids[0]+' .card').forEach(function(card){
+      var min=+card.dataset.min, max=+card.dataset.max, showP=true;
+      if(playerFilter==='solo') showP=card.dataset.solo==='1';
+      else if(playerFilter==='5plus') showP=max>=5;
+      else if(playerFilter!=='all'){ var n=+playerFilter; showP=n>=min&&n<=max; }
+      var showG=genreFilter==='all'||(' '+card.dataset.genres+' ').indexOf(' '+genreFilter+' ')>-1;
+      var show=showP&&showG;
+      card.classList.toggle('hidden',!show);
+      if(show) visible++;
+    });
+    $(ids[1]).classList.toggle('hidden',visible===0);
+    $(ids[2]).textContent=visible+'개';
+    total+=visible;
+  });
+  $('empty').classList.toggle('show',total===0);
+}
+function wireChips(id,attr,setter){
+  var box=$(id);
+  box.addEventListener('click',function(e){
+    var chip=e.target.closest('.chip'); if(!chip) return;
+    box.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+    chip.setAttribute('aria-pressed','true');
+    setter(chip.dataset[attr]); applyFilters();
+  });
+}
+wireChips('playerChips','player',function(v){ playerFilter=v; });
+wireChips('genreChips','genre',function(v){ genreFilter=v; });
+
+/* ================= chacha ================= */
+var CC_CHARS=[
+  {name:'치이카와',body:'#fff8ec',ear:'#fff8ec',cheek:'#ffb3c1'},
+  {name:'하치와레',body:'#ffffff',ear:'#7ec8e3',cheek:'#ffb3c1'},
+  {name:'우사기',body:'#ffe9a8',ear:'#ffe9a8',cheek:'#ffb3c1'},
+  {name:'모몽가',body:'#ffffff',ear:'#ffc7dd',cheek:'#ff9ec4'}
+];
+function ccFace(i){
+  var c=CC_CHARS[i], ears='';
+  if(i===2) ears='<ellipse cx="34" cy="16" rx="8" ry="16" fill="'+c.ear+'" stroke="#17352b" stroke-width="3"/><ellipse cx="66" cy="16" rx="8" ry="16" fill="'+c.ear+'" stroke="#17352b" stroke-width="3"/>';
+  else if(i===3) ears='<circle cx="22" cy="34" r="13" fill="'+c.ear+'" stroke="#17352b" stroke-width="3"/><circle cx="78" cy="34" r="13" fill="'+c.ear+'" stroke="#17352b" stroke-width="3"/>';
+  else ears='<circle cx="28" cy="28" r="11" fill="'+c.ear+'" stroke="#17352b" stroke-width="3"/><circle cx="72" cy="28" r="11" fill="'+c.ear+'" stroke="#17352b" stroke-width="3"/>';
+  var patch=i===1?'<path d="M28 30a24 24 0 0 1 44 0c-8 6-36 6-44 0z" fill="#7ec8e3"/>':'';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+ears+
+    '<circle cx="50" cy="56" r="34" fill="'+c.body+'" stroke="#17352b" stroke-width="3"/>'+patch+
+    '<circle cx="38" cy="56" r="3.6" fill="#17352b"/><circle cx="62" cy="56" r="3.6" fill="#17352b"/>'+
+    '<path d="M45 66q5 4 10 0" fill="none" stroke="#17352b" stroke-width="3" stroke-linecap="round"/>'+
+    '<circle cx="29" cy="67" r="5.5" fill="'+c.cheek+'"/><circle cx="71" cy="67" r="5.5" fill="'+c.cheek+'"/></svg>';
+}
+var CC_ITEMS=[
+  ['🍎','사과'],['🍓','딸기'],['🍇','포도'],['🍌','바나나'],
+  ['🥕','당근'],['🍄','버섯'],['🌸','꽃'],['🦋','나비'],
+  ['🐝','벌'],['🌙','달'],['⭐','별'],['🌈','무지개']
+];
+var ccGameId=0, cc=null, ccMyChar=0;
+
+(function buildCharPick(){
+  var box=$('ccCharPick');
+  CC_CHARS.forEach(function(c,i){
+    var b=document.createElement('button');
+    b.type='button'; b.setAttribute('aria-pressed',i===0?'true':'false');
+    b.innerHTML=ccFace(i)+'<span>'+c.name+'</span>';
+    b.addEventListener('click',function(){
+      ccMyChar=i;
+      box.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true');
+    });
+    box.appendChild(b);
+  });
+})();
+wireSeg('ccModeSeg',function(v){
+  $('ccDiffField').hidden=v!=='solo';
+  $('ccCharField').hidden=v!=='solo';
+  $('ccCountLabel').textContent=v==='solo'?'인원 (나 포함)':'인원';
+});
+wireSeg('ccCountSeg',function(){});
+wireSeg('ccDiffSeg',function(){});
+
+function ccLanding(pIdx){
+  var me=cc.players[pIdx], step=1, jumped=[];
+  while(step<24){
+    var pos=(me.pos+step)%24;
+    var occ=-1;
+    cc.players.forEach(function(p,i){ if(i!==pIdx&&p.pos===pos) occ=i; });
+    if(occ===-1) return {pos:pos,jumped:jumped};
+    jumped.push(occ); step++;
+  }
+  return {pos:me.pos,jumped:jumped};
+}
+function ccStart(){
+  ccGameId++;
+  var mode=segVal('ccModeSeg'), count=+segVal('ccCountSeg'), diff=+segVal('ccDiffSeg');
+  var order;
+  if(mode==='solo'){
+    order=[ccMyChar].concat([0,1,2,3].filter(function(i){ return i!==ccMyChar; }));
+  }else order=[0,1,2,3];
+  var spacing=Math.floor(24/count);
+  var players=[];
+  for(var i=0;i<count;i++){
+    players.push({
+      charIdx:order[i], name:CC_CHARS[order[i]].name,
+      isAI:mode==='solo'&&i>0, pos:i*spacing, ribbons:1, mem:{}
+    });
+  }
+  var path=[];
+  for(var k=0;k<12;k++){ path.push(k); path.push(k); }
+  shuffle(path);
+  var center=shuffle([0,1,2,3,4,5,6,7,8,9,10,11]);
+  cc={mode:mode,count:count,diff:diff,players:players,path:path,center:center,
+      turn:0,busy:false,over:false,upIdx:-1};
+  $('ccSetup').hidden=true; $('ccGame').hidden=false;
+  ccRenderBoard();
+  ccMsg('<b>'+esc(players[0].name)+'</b>부터 시작해. 가운데 타일을 뒤집어서 앞 칸 그림을 맞혀봐.');
+  ccRender();
+}
+function ccRenderBoard(){
+  var board=$('ccBoard');
+  board.querySelectorAll('.cc-path,.cc-pawn').forEach(function(el){ el.remove(); });
+  cc.path.forEach(function(item,i){
+    var ang=(i/24)*Math.PI*2-Math.PI/2;
+    var d=document.createElement('div');
+    d.className='cc-path'; d.id='ccPath'+i; d.textContent=CC_ITEMS[item][0];
+    d.style.left=(50+43.5*Math.cos(ang))+'%';
+    d.style.top=(50+43.5*Math.sin(ang))+'%';
+    board.appendChild(d);
+  });
+  cc.players.forEach(function(p,i){
+    var d=document.createElement('div');
+    d.className='cc-pawn'; d.id='ccPawn'+i;
+    d.innerHTML=ccFace(p.charIdx)+'<span class="rib-badge" id="ccRib'+i+'"></span>';
+    board.appendChild(d);
+  });
+  var center=$('ccCenter'); center.innerHTML='';
+  cc.center.forEach(function(item,i){
+    var b=document.createElement('button');
+    b.type='button'; b.className='cc-oct'; b.id='ccOct'+i; b.textContent='🐾';
+    b.setAttribute('aria-label','팔각 타일 '+(i+1));
+    b.addEventListener('click',function(){ ccFlip(i); });
+    center.appendChild(b);
+  });
+}
+function ccMsg(html){ $('ccMsg').innerHTML=html; }
+function ccRender(){
+  var box=$('ccPlayers'); box.innerHTML='';
+  cc.players.forEach(function(p,i){
+    var d=document.createElement('div');
+    d.className='cc-pcard'+(i===cc.turn&&!cc.over?' active':'');
+    var rib=p.ribbons>0?'🎀'.repeat(p.ribbons):'<span style="color:var(--sub);font-size:11px">리본 없음</span>';
+    d.innerHTML=ccFace(p.charIdx)+'<div class="nm">'+esc(p.name)+'</div>'+
+      '<div class="role">'+(p.isAI?'AI':(cc.mode==='solo'?'나':'플레이어'))+'</div>'+
+      '<div class="rib">'+rib+'</div>';
+    box.appendChild(d);
+    var ang=(p.pos/24)*Math.PI*2-Math.PI/2;
+    var pawn=$('ccPawn'+i);
+    if(pawn){
+      pawn.style.left=(50+43.5*Math.cos(ang))+'%';
+      pawn.style.top=(50+43.5*Math.sin(ang))+'%';
+      pawn.style.zIndex=i===cc.turn?7:5;
+    }
+    var badge=$('ccRib'+i);
+    if(badge) badge.textContent='🎀×'+p.ribbons;
+  });
+  document.querySelectorAll('.cc-path').forEach(function(el){ el.classList.remove('landing'); });
+  var cur=cc.players[cc.turn];
+  if(!cc.over){
+    var land=ccLanding(cc.turn);
+    var el=$('ccPath'+land.pos);
+    if(el) el.classList.add('landing');
+    var item=CC_ITEMS[cc.path[land.pos]];
+    var jumpTxt=land.jumped.length
+      ? ' 앞에 있는 '+land.jumped.map(function(j){ return esc(cc.players[j].name); }).join(', ')+'을(를) 뛰어넘으면 리본을 뺏어!'
+      : '';
+    $('ccTarget').innerHTML='<span class="pic">'+item[0]+'</span><div class="txt">'+
+      '<b>'+esc(cur.name)+'</b>'+(cur.isAI?' (AI)':'')+' 차례<br>다음 칸 그림은 <b>'+item[0]+' '+item[1]+'</b>야.'+jumpTxt+'</div>';
+  }
+  cc.center.forEach(function(item,i){
+    var b=$('ccOct'+i); if(!b) return;
+    b.disabled=cc.busy||cc.over||cur.isAI;
+  });
+}
+function ccRecord(item,idx){
+  var probs=[0.4,0.75,1];
+  cc.players.forEach(function(p){
+    if(p.isAI&&Math.random()<probs[cc.diff]) p.mem[idx]=item;
+  });
+}
+function ccFlip(idx){
+  if(!cc||cc.busy||cc.over) return;
+  var cur=cc.players[cc.turn];
+  cc.busy=true;
+  var item=cc.center[idx];
+  ccRecord(item,idx);
+  var land=ccLanding(cc.turn);
+  var target=cc.path[land.pos];
+  var btn=$('ccOct'+idx);
+  btn.textContent=CC_ITEMS[item][0];
+  btn.classList.add('up');
+  var gid=ccGameId;
+  if(item===target){
+    btn.classList.add('good');
+    setTimeout(function(){
+      if(gid!==ccGameId) return;
+      btn.textContent='🐾'; btn.classList.remove('up','good');
+      cur.pos=land.pos;
+      var stole=0, stoleNames=[];
+      land.jumped.forEach(function(j){
+        if(cc.players[j].ribbons>0){ stole+=cc.players[j].ribbons; stoleNames.push(cc.players[j].name); cc.players[j].ribbons=0; }
+      });
+      cur.ribbons+=stole;
+      cc.busy=false;
+      if(cur.ribbons>=cc.count){
+        cc.over=true; ccRender();
+        ccMsg('<b>'+esc(cur.name)+'</b> 승리! 리본을 전부 모았어 🎀');
+        showOverlay('<div style="width:96px;margin:0 auto">'+ccFace(cur.charIdx)+'</div>'+
+          '<h3>'+esc(cur.name)+' 승리!</h3><p>리본 '+cur.ribbons+'개를 전부 모았어.</p>'+
+          '<div class="row-btns"><button class="primary" id="ccWinAgain">한 판 더</button>'+
+          '<button id="ccWinHub">게임룸으로</button></div>');
+        $('ccWinAgain').addEventListener('click',function(){ hideOverlay(); ccStart(); });
+        $('ccWinHub').addEventListener('click',function(){ ccGameId++; showView('hub'); });
+        return;
+      }
+      ccMsg('<b>'+esc(cur.name)+'</b> 정답! '+CC_ITEMS[item][0]+' 칸으로 전진했어.'+
+        (stole>0?' '+esc(stoleNames.join(', '))+'의 리본 '+stole+'개를 뺏었어! 🎀':'')+
+        ' 한 번 더 뒤집어.');
+      ccRender();
+      if(cur.isAI) ccAiTurn();
+    },650);
+  }else{
+    btn.classList.add('bad');
+    ccMsg('<b>'+esc(cur.name)+'</b>는 '+CC_ITEMS[item][0]+' '+CC_ITEMS[item][1]+' 타일을 뒤집었어. 앞 칸은 '+
+      CC_ITEMS[target][0]+' '+CC_ITEMS[target][1]+'이라서 차례가 넘어가.');
+    setTimeout(function(){
+      if(gid!==ccGameId) return;
+      btn.textContent='🐾'; btn.classList.remove('up','bad');
+      cc.turn=(cc.turn+1)%cc.count;
+      cc.busy=false;
+      ccRender();
+      if(cc.players[cc.turn].isAI) ccAiTurn();
+    },1100);
+  }
+  ccRender();
+}
+function ccAiTurn(){
+  if(!cc||cc.over) return;
+  var gid=ccGameId, cur=cc.players[cc.turn];
+  if(!cur.isAI) return;
+  var forget=[0.25,0.1,0][cc.diff];
+  Object.keys(cur.mem).forEach(function(k){ if(Math.random()<forget) delete cur.mem[k]; });
+  setTimeout(function(){
+    if(gid!==ccGameId||!cc||cc.over||cc.players[cc.turn]!==cur) return;
+    var land=ccLanding(cc.turn), target=cc.path[land.pos];
+    var known=-1;
+    Object.keys(cur.mem).forEach(function(k){ if(cur.mem[k]===target) known=+k; });
+    var recall=[0.35,0.7,0.95][cc.diff];
+    var pick;
+    if(known>=0&&Math.random()<recall) pick=known;
+    else{
+      var cands=[];
+      for(var i=0;i<12;i++){
+        if(cc.diff===0||cur.mem[i]===undefined||cur.mem[i]===target) cands.push(i);
+      }
+      if(!cands.length) cands=[0,1,2,3,4,5,6,7,8,9,10,11];
+      pick=cands[Math.floor(Math.random()*cands.length)];
+    }
+    ccFlip(pick);
+  },850);
+}
+$('ccStartBtn').addEventListener('click',ccStart);
+$('ccRestartBtn').addEventListener('click',function(){ hideOverlay(); ccStart(); });
+$('ccToSetupBtn').addEventListener('click',function(){
+  ccGameId++; $('ccGame').hidden=true; $('ccSetup').hidden=false; window.scrollTo(0,0);
+});
+</script>
+<script>
+/* ================= davinci ================= */
+var dvGameId=0, dv=null;
+wireSeg('dvModeSeg',function(v){
+  $('dvDiffField').hidden=v!=='solo';
+  $('dvCountLabel').textContent=v==='solo'?'인원 (나 포함)':'인원';
+});
+wireSeg('dvCountSeg',function(){});
+wireSeg('dvDiffSeg',function(){});
+wireSeg('dvJokerSeg',function(){});
+
+function dvTileKey(t){ return t.color+':'+t.num; }
+function dvCmp(a,b){ /* a<b ? -1 : a>b ? 1 : 0 ; joker handled by caller */
+  if(a.num!==b.num) return a.num<b.num?-1:1;
+  if(a.color===b.color) return 0;
+  return a.color==='b'?-1:1;
+}
+function dvSortHand(hand){
+  var normal=hand.filter(function(t){ return t.num>=0; }).sort(dvCmp);
+  var jokers=hand.filter(function(t){ return t.num<0; });
+  return normal.concat(jokers);
+}
+function dvInsertSorted(hand,tile){
+  for(var i=0;i<hand.length;i++){
+    if(hand[i].num>=0&&dvCmp(tile,hand[i])<0){ hand.splice(i,0,tile); return; }
+  }
+  hand.push(tile);
+}
+function dvTileLabel(t){ return t.num<0?'★':String(t.num); }
+function dvTileName(t){ return (t.color==='b'?'검은 ':'흰 ')+(t.num<0?'조커':t.num); }
+
+function dvStart(){
+  dvGameId++;
+  var mode=segVal('dvModeSeg'), count=+segVal('dvCountSeg'),
+      diff=+segVal('dvDiffSeg'), joker=segVal('dvJokerSeg')==='1';
+  var pool=[];
+  ['b','w'].forEach(function(c){
+    for(var n=0;n<=11;n++) pool.push({color:c,num:n,revealed:false});
+    if(joker) pool.push({color:c,num:-1,revealed:false});
+  });
+  shuffle(pool);
+  var deal=count===4?3:4, players=[];
+  for(var i=0;i<count;i++){
+    var hand=pool.splice(0,deal);
+    players.push({
+      name:mode==='solo'?(i===0?'나':'AI '+i):'플레이어 '+(i+1),
+      isAI:mode==='solo'&&i>0,
+      tiles:dvSortHand(hand), alive:true
+    });
+  }
+  dv={mode:mode,count:count,diff:diff,joker:joker,players:players,pool:pool,
+      turn:0,viewer:0,drawn:null,phase:'setup',sel:null,selNum:null,log:[],over:false};
+  $('dvSetup').hidden=true; $('dvGame').hidden=false;
+  dvLog('게임 시작! '+(joker?'조커 포함, ':'')+count+'명이서 해.');
+  dvRender();
+  /* initial joker placement queue */
+  var queue=[];
+  players.forEach(function(p,pi){
+    p.tiles.forEach(function(t){ if(t.num<0) queue.push({p:pi,tile:t}); });
+  });
+  dvPlaceInitialJokers(queue,function(){ dvBeginTurn(0); });
+}
+function dvPlaceInitialJokers(queue,done){
+  if(!queue.length){ done(); return; }
+  var item=queue.shift(), p=dv.players[item.p];
+  p.tiles=p.tiles.filter(function(t){ return t!==item.tile; });
+  if(p.isAI){
+    p.tiles.splice(Math.floor(Math.random()*(p.tiles.length+1)),0,item.tile);
+    dvPlaceInitialJokers(queue,done); return;
+  }
+  var showPicker=function(){
+    dvJokerPicker(item.p,item.tile,function(){
+      dvPlaceInitialJokers(queue,done);
+    });
+  };
+  if(dv.mode==='local'){
+    showOverlay('<h3>'+esc(p.name)+'</h3><p>조커 타일을 받았어.<br>자리를 정할 차례야. 기기를 넘겨줘.</p>'+
+      '<div class="row-btns"><button class="primary" id="dvPassOk">내 차례 시작</button></div>');
+    $('dvPassOk').addEventListener('click',showPicker);
+  }else showPicker();
+}
+function dvJokerPicker(pIdx,tile,done){
+  var p=dv.players[pIdx];
+  var html='<h3>조커 자리 정하기</h3><p>'+esc(p.name)+', '+dvTileName(tile)+'를 어디에 끼울래?<br>★ 자리를 눌러줘.</p><div class="dv-slotrow">';
+  for(var i=0;i<=p.tiles.length;i++){
+    html+='<button class="dv-slot" data-slot="'+i+'">★</button>';
+    if(i<p.tiles.length){
+      var t=p.tiles[i];
+      html+='<span class="dv-tile '+(t.color==='b'?'black':'white')+(t.revealed?' revealed':'')+'">'+dvTileLabel(t)+'</span>';
+    }
+  }
+  html+='</div>';
+  showOverlay(html);
+  $('overlayBox').querySelectorAll('.dv-slot').forEach(function(b){
+    b.addEventListener('click',function(){
+      p.tiles.splice(+b.dataset.slot,0,tile);
+      hideOverlay(); dvRender(); done();
+    });
+  });
+}
+function dvLog(s){
+  dv.log.unshift(s);
+  if(dv.log.length>6) dv.log.pop();
+}
+function dvMsg(html){ $('dvMsg').innerHTML=html; }
+
+function dvBeginTurn(i){
+  if(!dv||dv.over) return;
+  dv.turn=i; dv.sel=null; dv.selNum=null; dv.drawn=null;
+  var p=dv.players[i];
+  if(dv.mode==='local'&&!p.isAI){
+    dv.phase='pass'; dvRender();
+    showOverlay('<h3>'+esc(p.name)+' 차례</h3><p>기기를 넘기고 눌러줘.<br>내 타일은 나만 봐야 해.</p>'+
+      '<div class="row-btns"><button class="primary" id="dvPassOk">내 차례 시작</button></div>');
+    $('dvPassOk').addEventListener('click',function(){ hideOverlay(); dvStartTurn(); });
+  }else dvStartTurn();
+}
+function dvStartTurn(){
+  var p=dv.players[dv.turn];
+  dv.viewer=dv.mode==='solo'?0:dv.turn;
+  dv.drawn=dv.pool.length?dv.pool.pop():null;
+  dv.phase=p.isAI?'ai':'guess';
+  dvMsg('<b>'+esc(p.name)+'</b> 차례.'+
+    (dv.drawn?' 타일을 한 장 뽑았어.':' 남은 타일이 없어서 바로 맞혀야 해.')+
+    (p.isAI?'': ' 상대 타일을 골라 숫자를 맞혀봐.'));
+  dvRender();
+  if(p.isAI){
+    var gid=dvGameId;
+    setTimeout(function(){ if(gid===dvGameId) dvAiGuess(); },950);
+  }
+}
+function dvNextTurn(){
+  if(dv.over) return;
+  var n=dv.turn;
+  do{ n=(n+1)%dv.count; }while(!dv.players[n].alive);
+  dvBeginTurn(n);
+}
+function dvCheckEnd(){
+  var alive=dv.players.filter(function(p){ return p.alive; });
+  if(alive.length===1){
+    dv.over=true; dv.phase='over';
+    var w=alive[0];
+    dvMsg('<b>'+esc(w.name)+'</b> 승리! 마지막까지 남았어 🏆');
+    dvLog(w.name+' 승리!');
+    dvRender();
+    showOverlay('<div style="font-size:52px">🏆</div><h3>'+esc(w.name)+' 승리!</h3>'+
+      '<p>마지막까지 타일을 숨긴 사람이 이겼어.</p>'+
+      '<div class="row-btns"><button class="primary" id="dvWinAgain">한 판 더</button>'+
+      '<button id="dvWinHub">게임룸으로</button></div>');
+    $('dvWinAgain').addEventListener('click',function(){ hideOverlay(); dvStart(); });
+    $('dvWinHub').addEventListener('click',function(){ dvGameId++; showView('hub'); });
+    return true;
+  }
+  return false;
+}
+function dvReveal(pIdx,tileIdx){
+  var p=dv.players[pIdx], t=p.tiles[tileIdx];
+  t.revealed=true;
+  if(p.alive&&p.tiles.every(function(x){ return x.revealed; })){
+    p.alive=false;
+    dvLog(p.name+' 탈락! 타일이 전부 공개됐어.');
+  }
+}
+/* returns true if guess correct */
+function dvResolveGuess(pIdx,tileIdx,guess){
+  var guesser=dv.players[dv.turn], target=dv.players[pIdx], t=target.tiles[tileIdx];
+  var guessName=guess<0?'조커':String(guess);
+  if(t.num===guess){
+    dvReveal(pIdx,tileIdx);
+    dvLog(guesser.name+' → '+target.name+'의 '+dvTileName(t)+' 정답!');
+    dvMsg('<b>정답!</b> '+esc(target.name)+'의 타일은 '+dvTileName(t)+'였어.');
+    dvRender();
+    return true;
+  }
+  dvLog(guesser.name+' → '+target.name+'의 타일을 '+guessName+'라고 찍었지만 틀렸어. (실제 '+dvTileName(t)+')');
+  dvMsg('<b>틀렸어.</b> 그 숫자가 아니야.');
+  dvRender();
+  return false;
+}
+function dvInsertDrawn(revealed,done){
+  var p=dv.players[dv.turn], tile=dv.drawn;
+  dv.drawn=null;
+  if(!tile){ done(); return; }
+  tile.revealed=revealed;
+  if(tile.num<0&&!p.isAI){
+    dvJokerPicker(dv.turn,tile,function(){ dvRender(); done(); });
+  }else if(tile.num<0){
+    p.tiles.splice(Math.floor(Math.random()*(p.tiles.length+1)),0,tile);
+    dvRender(); done();
+  }else{
+    dvInsertSorted(p.tiles,tile);
+    dvRender(); done();
+  }
+}
+function dvAfterCorrect(){
+  if(dvCheckEnd()) return;
+  var p=dv.players[dv.turn];
+  if(p.isAI){
+    var gid=dvGameId;
+    setTimeout(function(){
+      if(gid!==dvGameId||dv.over) return;
+      if(dvAiShouldContinue()){
+        dvMsg('<b>'+esc(p.name)+'</b>가 계속 맞히기로 했어.');
+        setTimeout(function(){ if(gid===dvGameId) dvAiGuess(); },750);
+      }else{
+        dvMsg('<b>'+esc(p.name)+'</b>가 여기서 멈췄어. 뽑은 타일을 숨겨서 끼워.');
+        dvLog(p.name+' 멈춤.');
+        dvInsertDrawn(false,function(){ dvNextTurn(); });
+      }
+    },900);
+  }else{
+    dv.phase='choice'; dvRender();
+  }
+}
+function dvAfterWrong(){
+  var p=dv.players[dv.turn];
+  if(dv.drawn){
+    dvMsg(dvMsgHtmlWrong()+' 뽑은 타일을 공개해서 끼워.');
+    var gid=dvGameId;
+    setTimeout(function(){
+      if(gid!==dvGameId) return;
+      dvInsertDrawn(true,function(){
+        dvRevealCheckSelf();
+        if(!dvCheckEnd()) dvNextTurn();
+      });
+    },900);
+  }else{
+    /* no drawn tile: reveal one of own */
+    if(p.isAI){
+      var hidden=p.tiles.map(function(t,i){ return t.revealed?-1:i; }).filter(function(i){ return i>=0; });
+      var pick=hidden[Math.floor(Math.random()*hidden.length)];
+      dvReveal(dv.turn,pick);
+      dvLog(p.name+'의 '+dvTileName(p.tiles[pick])+' 공개.');
+      dvMsg('<b>'+esc(p.name)+'</b>가 틀려서 자기 타일 '+dvTileName(p.tiles[pick])+'를 공개했어.');
+      dvRender();
+      var gid2=dvGameId;
+      setTimeout(function(){ if(gid2===dvGameId&&!dvCheckEnd()) dvNextTurn(); },1000);
+    }else{
+      dv.phase='revealOwn';
+      dvMsg('<b>틀렸어.</b> 뽑은 타일이 없으니, 내 타일 중 하나를 골라 공개해줘.');
+      dvRender();
+    }
+  }
+}
+function dvMsgHtmlWrong(){ return $('dvMsg').innerHTML; }
+function dvRevealCheckSelf(){
+  var p=dv.players[dv.turn];
+  if(p.alive&&p.tiles.every(function(x){ return x.revealed; })){
+    p.alive=false;
+    dvLog(p.name+' 탈락! 타일이 전부 공개됐어.');
+  }
+}
+
+/* ----- AI ----- */
+function dvCandidates(aiIdx,pIdx,tileIdx){
+  var known={};
+  dv.players[aiIdx].tiles.forEach(function(t){ known[dvTileKey(t)]=1; });
+  if(dv.drawn&&dv.turn===aiIdx) known[dvTileKey(dv.drawn)]=1;
+  dv.players.forEach(function(p){
+    p.tiles.forEach(function(t){ if(t.revealed) known[dvTileKey(t)]=1; });
+  });
+  var target=dv.players[pIdx], tile=target.tiles[tileIdx], out=[];
+  var nums=[];
+  for(var n=0;n<=11;n++) nums.push(n);
+  if(dv.joker) nums.push(-1);
+  nums.forEach(function(num){
+    if(known[tile.color+':'+num]) return;
+    if(num>=0){
+      var cand={color:tile.color,num:num}, ok=true;
+      target.tiles.forEach(function(t,i){
+        if(!t.revealed||t.num<0) return;
+        if(i<tileIdx&&dvCmp(cand,t)<=0) ok=false;
+        if(i>tileIdx&&dvCmp(cand,t)>=0) ok=false;
+      });
+      if(!ok) return;
+    }
+    out.push(num);
+  });
+  return out.length?out:nums;
+}
+function dvAiOptions(){
+  var opts=[];
+  dv.players.forEach(function(p,pi){
+    if(pi===dv.turn||!p.alive) return;
+    p.tiles.forEach(function(t,ti){
+      if(t.revealed) return;
+      var cands=dvCandidates(dv.turn,pi,ti);
+      opts.push({p:pi,t:ti,cands:cands,prob:1/cands.length});
+    });
+  });
+  return opts;
+}
+function dvAiPick(){
+  var opts=dvAiOptions();
+  if(!opts.length) return null;
+  var randomPick=function(){
+    var o=opts[Math.floor(Math.random()*opts.length)];
+    return {p:o.p,t:o.t,guess:o.cands[Math.floor(Math.random()*o.cands.length)]};
+  };
+  if(dv.diff===0) return randomPick();
+  if(dv.diff===1&&Math.random()<0.3) return randomPick();
+  var best=Math.max.apply(null,opts.map(function(o){ return o.prob; }));
+  var tops=opts.filter(function(o){ return o.prob===best; });
+  var o=tops[Math.floor(Math.random()*tops.length)];
+  return {p:o.p,t:o.t,guess:o.cands[Math.floor(Math.random()*o.cands.length)]};
+}
+function dvAiShouldContinue(){
+  var opts=dvAiOptions();
+  if(!opts.length) return false;
+  var best=Math.max.apply(null,opts.map(function(o){ return o.prob; }));
+  if(dv.diff===0) return Math.random()<0.5;
+  if(dv.diff===1) return best>=0.34;
+  return best>=0.4;
+}
+function dvAiGuess(){
+  if(!dv||dv.over||!dv.players[dv.turn].isAI) return;
+  var pick=dvAiPick();
+  if(!pick){ dvCheckEnd(); return; }
+  var target=dv.players[pick.p];
+  dvMsg('<b>'+esc(dv.players[dv.turn].name)+'</b>가 '+esc(target.name)+'의 타일을 노려보고 있어…');
+  var gid=dvGameId;
+  setTimeout(function(){
+    if(gid!==dvGameId||dv.over) return;
+    var correct=dvResolveGuess(pick.p,pick.t,pick.guess);
+    if(correct) dvAfterCorrect(); else dvAfterWrong();
+  },800);
+}
+
+/* ----- human input ----- */
+$('dvOpponents').addEventListener('click',function(e){
+  if(!dv||dv.phase!=='guess'||dv.players[dv.turn].isAI) return;
+  var el=e.target.closest('[data-p]'); if(!el) return;
+  dv.sel={p:+el.dataset.p,t:+el.dataset.t};
+  dvRender();
+});
+$('dvPad').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b||b.disabled) return;
+  dv.selNum=+b.dataset.num;
+  dvRender();
+});
+$('dvGuessBtn').addEventListener('click',function(){
+  if(!dv||dv.phase!=='guess') return;
+  if(!dv.sel){ showToast('먼저 상대 타일을 골라줘.'); return; }
+  if(dv.selNum===null||dv.selNum===undefined){ showToast('숫자를 골라줘.'); return; }
+  var sel=dv.sel, guess=dv.selNum;
+  dv.sel=null; dv.selNum=null; dv.phase='busy';
+  var correct=dvResolveGuess(sel.p,sel.t,guess);
+  if(correct) dvAfterCorrect(); else dvAfterWrong();
+});
+$('dvContinueBtn').addEventListener('click',function(){
+  dv.phase='guess'; dv.sel=null; dv.selNum=null;
+  dvMsg('좋아, 한 번 더 맞혀봐. 틀리면 뽑은 타일이 공개돼.');
+  dvRender();
+});
+$('dvStopBtn').addEventListener('click',function(){
+  dv.phase='busy';
+  dvLog(dv.players[dv.turn].name+' 멈춤.');
+  dvInsertDrawn(false,function(){ dvNextTurn(); });
+});
+$('dvMine').addEventListener('click',function(e){
+  if(!dv||dv.phase!=='revealOwn') return;
+  var el=e.target.closest('[data-mine]'); if(!el) return;
+  var idx=+el.dataset.mine, p=dv.players[dv.turn];
+  if(p.tiles[idx].revealed) return;
+  dvReveal(dv.turn,idx);
+  dvLog(p.name+'의 '+dvTileName(p.tiles[idx])+' 공개.');
+  dv.phase='busy'; dvRender();
+  var gid=dvGameId;
+  setTimeout(function(){ if(gid===dvGameId&&!dvCheckEnd()) dvNextTurn(); },800);
+});
+$('dvStartBtn').addEventListener('click',dvStart);
+$('dvRestartBtn').addEventListener('click',function(){ hideOverlay(); dvStart(); });
+$('dvToSetupBtn').addEventListener('click',function(){
+  dvGameId++; $('dvGame').hidden=true; $('dvSetup').hidden=false; window.scrollTo(0,0);
+});
+
+/* ----- render ----- */
+function dvTileHtml(t,opts){
+  opts=opts||{};
+  var cls='dv-tile '+(t.color==='b'?'black':'white');
+  var label;
+  if(opts.hidden){ cls+=' hidden-tile'; label='?'; }
+  else label=dvTileLabel(t);
+  if(t.revealed&&!opts.hidden) cls+=' revealed';
+  if(opts.pickable) cls+=' pickable';
+  if(opts.selected) cls+=' selected';
+  if(opts.drawn) cls+=' drawn';
+  var attrs='';
+  if(opts.dataP!==undefined) attrs=' data-p="'+opts.dataP+'" data-t="'+opts.dataT+'" role="button" tabindex="0" aria-label="상대 타일"';
+  if(opts.dataMine!==undefined) attrs=' data-mine="'+opts.dataMine+'" role="button" tabindex="0" aria-label="내 타일"';
+  return '<span class="'+cls+'"'+attrs+'>'+label+'</span>';
+}
+function dvRender(){
+  if(!dv) return;
+  var humanTurn=!dv.players[dv.turn].isAI&&!dv.over;
+  /* opponents */
+  var html='';
+  dv.players.forEach(function(p,pi){
+    if(pi===dv.viewer) return;
+    var hiddenCount=p.tiles.filter(function(t){ return !t.revealed; }).length;
+    html+='<div class="dv-opp'+(pi===dv.turn?' active':'')+(p.alive?'':' out')+'">'+
+      '<div class="head"><b>'+esc(p.name)+'</b>'+
+      (pi===dv.turn&&!dv.over?'<span class="tag turn">차례</span>':'')+
+      (!p.alive?'<span class="tag">탈락</span>':'')+
+      '<span class="left">숨은 타일 '+hiddenCount+'장</span></div><div class="dv-row">';
+    p.tiles.forEach(function(t,ti){
+      var pickable=humanTurn&&dv.phase==='guess'&&p.alive&&!t.revealed;
+      html+=dvTileHtml(t,{
+        hidden:!t.revealed,
+        pickable:pickable,
+        selected:!!(dv.sel&&dv.sel.p===pi&&dv.sel.t===ti),
+        dataP:pickable?pi:undefined, dataT:ti
+      });
+    });
+    html+='</div></div>';
+  });
+  $('dvOpponents').innerHTML=html;
+  /* pad */
+  var showPad=humanTurn&&dv.phase==='guess';
+  $('dvPadWrap').hidden=!showPad;
+  if(showPad){
+    var pad='';
+    for(var n=0;n<=11;n++){
+      pad+='<button data-num="'+n+'" aria-pressed="'+(dv.selNum===n)+'">'+n+'</button>';
+    }
+    if(dv.joker) pad+='<button data-num="-1" aria-pressed="'+(dv.selNum===-1)+'">★ 조커</button>';
+    $('dvPad').innerHTML=pad;
+  }
+  $('dvChoiceBtns').hidden=!(humanTurn&&dv.phase==='choice');
+  /* mine */
+  var me=dv.players[dv.viewer];
+  var mineHtml='<div class="head"><b>'+esc(me.name)+' 타일</b>'+
+    (dv.viewer===dv.turn&&!dv.over?'<span class="tag turn" style="font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--coral);color:#fff">차례</span>':'')+
+    '<span class="pool">남은 타일 '+dv.pool.length+'장</span></div><div class="dv-row">';
+  if(dv.phase==='pass'){
+    mineHtml+='<span style="color:var(--sub);font-size:14px">차례인 사람만 볼 수 있어.</span>';
+  }else{
+    me.tiles.forEach(function(t,ti){
+      var pickable=dv.phase==='revealOwn'&&dv.viewer===dv.turn&&!t.revealed;
+      mineHtml+=dvTileHtml(t,{pickable:pickable,dataMine:pickable?ti:undefined});
+    });
+    if(dv.drawn&&dv.viewer===dv.turn){
+      mineHtml+='<span style="align-self:center;color:var(--sub);font-weight:800;font-size:12px;margin-left:6px">뽑은 타일</span>'+
+        dvTileHtml(dv.drawn,{drawn:true});
+    }
+  }
+  mineHtml+='</div>';
+  $('dvMine').innerHTML=mineHtml;
+  $('dvLog').innerHTML=dv.log.map(function(s){ return '<div>· '+esc(s)+'</div>'; }).join('');
+}
+</script>
 </body>
 </html>

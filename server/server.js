@@ -51,6 +51,7 @@ function genCode() {
  * 받으면 되고 연결 주소도 같은 도메인이라 설정이 단순해진다.
  * 서빙 파일은 bang.html 하나로 고정한다 (경로 조작 불가). */
 const BANG_HTML = path.join(__dirname, "..", "bang.html");
+const INDEX_HTML = path.join(__dirname, "..", "index.html");
 const httpServer = http.createServer((req, res) => {
   const url = String(req.url || "/").split("?")[0];
   if (url === "/healthz") {
@@ -58,8 +59,8 @@ const httpServer = http.createServer((req, res) => {
     res.end("ok");
     return;
   }
-  if (url === "/" || url === "/bang.html") {
-    fs.readFile(BANG_HTML, (err, data) => {
+  if (url === "/" || url === "/index.html" || url === "/bang.html") {
+    fs.readFile(url === "/bang.html" ? BANG_HTML : INDEX_HTML, (err, data) => {
       if (err) {
         res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
         res.end("bang server is running");
