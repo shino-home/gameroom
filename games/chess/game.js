@@ -188,7 +188,6 @@ NG.chess={
     if(ch.mode==='solo'&&ch.st.turn!==ch.human)ngLater(chAiTurn,650);
   }
 };
-function chPosKey(st){ return st.b.join(',')+st.turn+st.castle+st.ep; }
 function chIsHumanTurn(){
   return !ch.over&&(ch.mode==='local'||ch.st.turn===ch.human);
 }

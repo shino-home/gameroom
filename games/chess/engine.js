@@ -202,10 +202,10 @@ function chAiPick(st,diff){
     for(var ci=0;ci<scored.length&&checked<6;ci++){
       if(scored[ci].sc<scored[0].sc-400)break;
       checked++;
-      var ns=jgApply(st,scored[ci].m);
-      var replies=jgLegal(ns,ns.turn),allows=false;
+      var ns=chApply(st,scored[ci].m);
+      var replies=chLegal(ns,ns.turn),allows=false;
       for(var ri=0;ri<replies.length;ri++){
-        if(jgIsMate(jgApply(ns,replies[ri]),st.turn)){ allows=true; break; }
+        if(chIsMate(chApply(ns,replies[ri]),st.turn)){ allows=true; break; }
       }
       if(allows)scored[ci].sc-=60000;
     }
@@ -225,3 +225,11 @@ function chAiPick(st,diff){
   return near3[Math.floor(Math.random()*near3.length)].m;
 }
 
+
+function chIsMate(st,color){
+  return chInCheck(st,color) && !chLegal(st,color).length;
+}
+function chPosKey(st){
+  const ep=st.ep>=0 && chLegal(st,st.turn).some(move=>move.ep) ? st.ep : -1;
+  return [st.b.join(','),st.turn,st.castle,ep].join('|');
+}

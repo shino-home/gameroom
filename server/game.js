@@ -1803,7 +1803,7 @@ class Room {
     }
     /* 같은 자리의 옛 연결은 교체한다 */
     for (const [id, m] of [...this.members]) {
-      if (id !== connId && seat >= 0 && m.seat === seat) this.members.delete(id);
+      if (id !== connId && (m.tokenHash === hash || (seat >= 0 && m.seat === seat))) this.members.delete(id);
     }
     this.members.set(connId, { send: send, seat: seat, name: name, tokenHash: hash });
     if (seat >= 0) this.connectedSeats.add(seat);
@@ -1850,6 +1850,7 @@ class Room {
     for (const peer of [...this.members.values()]) {
       if (peer.seat >= 0) continue;
       const humans = st.players.filter(p => p.kind === "human");
+      if (humans.some(p => p.tokenHash === peer.tokenHash)) continue;
       const n = peer.name || "";
       const duplicate = st.players.some(p => p.kind === "human" &&
         normalizeName(p.name) === normalizeName(n));

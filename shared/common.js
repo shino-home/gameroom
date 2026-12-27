@@ -32,3 +32,6 @@ function wireSeg(id,onChange){
 }
 function segVal(id){ var b=$(id).querySelector('[aria-pressed="true"]'); return b?b.dataset.v:null; }
 
+
+// 뒤로 가기 캐시가 종료한 판과 AI 타이머를 되살리지 않도록 한다.
+window.addEventListener("pageshow", e=>{ if(e.persisted) location.reload(); });

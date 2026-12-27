@@ -197,3 +197,5 @@
     .ce-ship .bob,.ce-cloud,.ce-die.rolling,.ce-settle,.ce-setup-art .ce-ship-art{animation:none !important}
     .ce-ship{transition:none}
   }
+
+@media(max-width:350px){#viewNg.ce-mode .game-wrap{padding-inline:6px}}

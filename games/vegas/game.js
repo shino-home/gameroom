@@ -94,7 +94,7 @@ function vgRollDice(p){
   return dice;
 }
 function vgHumanRoll(){
-  if(vg.turn!==0||vg.rolled) return;
+  if(vg.over||vg.settle||vg.turn!==0||vg.rolled) return;
   vg.rolled=vgRollDice(vg.players[0]);
   vg.rollAnim=true;
   ngLater(function(){ if(vg) vg.rollAnim=false; },700);
@@ -104,6 +104,7 @@ function vgHumanRoll(){
   ngActions([]);
 }
 function vgPlace(playerIdx,value){
+  if(vg.turn!==playerIdx||!vg.rolled||!vg.rolled.some(d=>d.v===value)) return;
   var p=vg.players[playerIdx];
   var mine=vg.rolled.filter(function(d){ return d.v===value&&!d.white; }).length;
   var white=vg.rolled.filter(function(d){ return d.v===value&&d.white; }).length;
@@ -116,8 +117,8 @@ function vgPlace(playerIdx,value){
   vgSound('place');
   vg.rolled=null;
   vg.turn=(vg.turn+1)%vg.count;
-  vgRender();
-  ngLater(vgTurn,420);
+  // 다음 차례의 입력을 열기 전에 건너뛸 좌석과 주사위 상태를 확정한다.
+  vgTurn();
 }
 function vgAiTurn(){
   if(vg.over||vg.turn===0) return;

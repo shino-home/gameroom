@@ -206,6 +206,8 @@ function cpTurn(idx){
   if(cp.over) return;
   if(cpAlivePlayers().length<=1){ cpEnd(); return; }
   cp.turn=idx;
+  cp.action=null;
+  cp.advancing=false;
   var p=cp.players[idx];
   if(cpAlive(p)===0){ cpTurn((idx+1)%cp.count); return; }
   cpRender();
@@ -217,6 +219,8 @@ function cpTurn(idx){
   }
 }
 function cpNextTurn(){
+  if(cp.advancing||cp.over) return;
+  cp.advancing=true;
   ngLater(function(){ cpTurn((cp.turn+1)%cp.count); },650);
 }
 function cpHumanMenu(){
@@ -293,6 +297,8 @@ function cpBlockRoles(a){
   return [];
 }
 function cpDoAction(a){
+  if(cp.over||cp.action||cp.turn!==a.actor) return;
+  cp.action=a;
   var actor=cp.players[a.actor];
   if(a.type==='assassinate') actor.coins-=3;
   if(a.type==='coup') actor.coins-=7;
@@ -341,6 +347,18 @@ function cpRespond(a,responders){
       });
     }
     acts.push({label:cpIcon('pass')+'통과',cls:'primary',sub:'선언을 인정해',fn:function(){ cpRespond(a,rest); }});
+    // 통과, 도전, 막기 중 하나만 이 응답을 소비한다.
+    const pending={};
+    a.pending=pending;
+    for(const choice of acts){
+      const respond=choice.fn;
+      choice.fn=function(){
+        if(cp.action!==a||a.pending!==pending||a.resolved) return;
+        a.pending=null;
+        ngActions([]);
+        respond();
+      };
+    }
     ngActions(acts);
     return;
   }
@@ -475,6 +493,8 @@ function cpChallengeBlock(a,blockerIdx,role){
   }
 }
 function cpResolve(a){
+  if(cp.action!==a||a.resolved) return;
+  a.resolved=true;
   var actor=cp.players[a.actor];
   ngActions([]);
   if(cpAlive(actor)===0){ cpNextTurn(); return; }
