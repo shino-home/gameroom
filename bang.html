@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>뱅 실시간 링크</title>
+<title>뱅</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -3185,6 +3185,37 @@ html.forced-landscape #check-float{top:47%;padding:8px 13px 9px}
 html.forced-landscape #check-float .check-card{width:44px;height:62px}
 html.forced-landscape #check-float .check-card b{font-size:17px}
 
+
+/* ===== 뱅 전용 미니앱 고도화 (복사본) ===== */
+/* 개발용 미리보기: 작은 보조 링크로 */
+.mp-link{display:block;margin:12px auto 0;padding:6px 14px;background:none;border:none;
+  color:rgba(255,233,184,.75);font-size:12.5px;font-weight:700;text-decoration:underline;
+  text-underline-offset:3px;cursor:pointer;min-height:36px}
+.mp-link:hover{color:#ffe9b8}
+#mp-overlay-btn{opacity:.75;font-size:13px}
+/* 솔로 시작 버튼 강조 */
+#solo-btn{padding:15px 20px;font-size:17px}
+/* 내 자리 중복 축소: 캐릭터·역할 상세는 내 상태창에만 */
+.seat.me .schar,.seat.me .role-line{display:none}
+/* 자리 테두리 간소화 */
+.seat .seat-card{border-width:2px;padding:4px 4px 5px}
+.seat.current .seat-card{border-width:3px}
+/* 카드 그림 확대 + 설명 잘림 방지 (넓은 화면) */
+@media (min-width:1024px) and (orientation:landscape){
+  #hand .hcard{justify-content:flex-start;padding:21px 3px 4px}
+  #hand .hcard .icon.wc{width:46px;height:46px}
+  #hand.dense .hcard .icon.wc{width:40px;height:40px}
+  #hand .hcard .cname{font-size:14px;margin-top:3px}
+  #hand .hcard .cdesc{font-size:10px;line-height:1.25}
+  #event-float .store-cards .hcard .icon.wc{width:52px;height:52px}
+  /* 중앙 덱·버린 더미 키우기 (빈 테이블 공간 활용) */
+  #table-wrap[data-count="5"] .pile,#table-wrap[data-count="6"] .pile{width:62px}
+  #table-wrap[data-count="5"] .pile img,#table-wrap[data-count="5"] .discard-card,
+  #table-wrap[data-count="6"] .pile img,#table-wrap[data-count="6"] .discard-card{width:62px;height:88px}
+  #table-wrap[data-count="7"] .pile{width:56px}
+  #table-wrap[data-count="7"] .pile img,#table-wrap[data-count="7"] .discard-card{width:56px;height:80px}
+}
+@media (prefers-reduced-motion:reduce){.seat.current .seat-card{transform:none}}
 </style>
 </head>
 <body>
@@ -3208,6 +3239,7 @@ html.forced-landscape #check-float .check-card b{font-size:17px}
       </div>
       <input id="player-name" class="input" style="margin-top:6px" maxlength="12" placeholder="이름을 입력해줘" autocomplete="off" />
       <p id="name-error" class="hint" style="color:#b3341f;font-weight:800" hidden></p>
+      <div class="divider" style="margin-top:14px"><span class="label"><span style="color:#b3341f">◆</span> 친구와 온라인 <span style="color:#b3341f">◆</span></span></div>
       <div class="home-actions">
         <button id="create-btn" type="button" class="btn-primary">★ 방 만들기 ★</button>
         <p class="home-sub">방을 만들면 영문 4자리 방 코드가 나와. 친구한테 알려줘.</p>
@@ -3217,11 +3249,10 @@ html.forced-landscape #check-float .check-card b{font-size:17px}
         </div>
         <p id="join-code-warning" class="hint" style="color:#b3341f;font-weight:800;margin:6px 0 0" hidden>방 코드에는 I와 O가 없어. 숫자 1, 0과 헷갈리지 않게 확인해줘.</p>
         <p class="home-sub">친구가 알려준 영문 4자리 코드를 입력하면 같은 방에 들어가.</p>
-        <button id="mp-btn" type="button" class="btn-secondary">모바일 크기로 보기</button>
-        <p class="home-sub">폰 가로 화면(844×390) 틀 안에서 모바일 배치를 그대로 검사할 수 있어.</p>
+        <button id="mp-btn" type="button" class="mp-link">폰 가로 화면으로 미리 보기</button>
       </div>
       <p id="conn-status" class="hint" style="text-align:center;margin:8px 0 0;font-weight:800;color:#8c2412" hidden></p>
-      <p class="home-sub" style="margin-top:8px">연결 버전 11 · 서버가 심판이라 방장이 나가도 게임은 계속돼.</p>
+      <p class="home-sub" style="margin-top:8px">서버가 심판이라 방장이 나가도 게임은 계속돼.</p>
     </div>
     <div>
       <div class="divider" style="margin-top:2px"><span class="label"><span style="color:#b3341f">◆</span> 총 인원 <span style="color:#b3341f">◆</span></span></div>
@@ -3237,7 +3268,8 @@ html.forced-landscape #check-float .check-card b{font-size:17px}
         <button type="button" class="chip diff-chip" data-diff="normal" aria-pressed="true">★★ 보통<small>적당한 도전</small></button>
         <button type="button" class="chip diff-chip" data-diff="hard" aria-pressed="false">★★★ 어려움<small>전략 플레이</small></button>
       </div>
-      <button id="solo-btn" type="button" class="btn-secondary" style="width:100%;margin-top:16px">혼자 AI랑 하기</button>
+      <div class="divider"><span class="label"><span style="color:#b3341f">◆</span> 혼자 연습 <span style="color:#b3341f">◆</span></span></div>
+      <button id="solo-btn" type="button" class="btn-primary" style="width:100%">혼자 AI랑 하기</button>
       <p class="home-sub" style="margin-top:7px">혼자 하기는 코드 없이 바로 시작해.</p>
       <p id="home-notice" class="notice" role="alert" hidden></p>
     </div>
@@ -3245,7 +3277,7 @@ html.forced-landscape #check-float .check-card b{font-size:17px}
 
   <div id="home-info-howto" hidden>
     <ol>
-      <li>전원 같은 링크(연결 버전 11)를 브라우저(크롬·삼성 인터넷·사파리)로 열어. 미니앱과 깃허브 링크 버전은 연결 버전이 같아서 서로 연결돼.</li>
+      <li>전원 이 게임을 브라우저(크롬·삼성 인터넷·사파리)로 열어.</li>
       <li>누구든 <b>방 만들기</b>를 누르면 영문 4자리 <b>방 코드</b>가 나와.</li>
       <li>친구는 그 코드를 입력하고 <b>코드로 들어가기</b>를 눌러.</li>
       <li>같은 와이파이가 아니어도 돼. 어디서든 서버로 연결돼.</li>
@@ -3258,8 +3290,8 @@ html.forced-landscape #check-float .check-card b{font-size:17px}
       <li>서버가 심판 역할을 맡아서 실시간으로 돌아가. 방 만든 사람도 같이 플레이해. 게임 데이터는 서버를 거쳐 오가고, 서버에 저장되지는 않아.</li>
       <li>나가기를 누르지 않으면 다른 화면을 다녀와도 게임이 그대로 남아 있어. 방 만든 사람이 나가거나 새로고침해도 그 판은 계속되고, 방 코드로 다시 들어오면 자리로 돌아와. 창을 완전히 닫으면 그 판은 끝나.</li>
       <li>친구 연결이 끊기면 같은 기기에서 같은 방 코드로 다시 들어오면 자리로 돌아올 수 있어. 이름만 같아서는 남의 자리를 가져갈 수 없어.</li>
-      <li>카카오톡 안에서 열면 연결이 막힐 수 있어. 브라우저로 열어줘. 연결 버전 숫자가 서로 다르면 연결이 안 돼. 전원 연결 버전 11으로 맞춰줘. 미니앱과 깃허브 링크 버전은 둘 다 연결 버전 11이라 서로 연결돼.</li>
-      <li>폰은 가로로 들고 해줘. 세로로 들면 안내가 뜨는데, 자동회전이 꺼져 있으면 안내 화면의 <b>가로 화면으로 시작</b> 버튼을 누르면 바로 가로로 돌아가. 그래도 안 되면 <b>세로로 그냥 시작</b>을 눌러줘.</li>
+      <li>카카오톡 안에서 열면 연결이 막힐 수 있어. 브라우저로 열어줘. 친구와 연결이 안 되면 서로 같은 버전인지 확인해줘.</li>
+      <li>폰은 가로로 들고 해줘. 세로로 들면 안내가 뜨는데, 자동회전이 꺼져 있으면 안내 화면의 <b>가로 화면으로 시작</b> 버튼을 누르면 바로 가로로 돌아가. 그래도 안 되면 <b>세로로 시작</b>을 눌러줘.</li>
     </ul>
   </div>
   <div id="home-info-rules" hidden>
@@ -3333,12 +3365,12 @@ html.forced-landscape #check-float .check-card b{font-size:17px}
 
 <div id="rotate-overlay" role="alertdialog" aria-label="폰을 가로로 돌려줘">
   <div class="rotate-phone" aria-hidden="true"></div>
-  <h2>폰을 가로로 돌려줘</h2>
-  <p>이 게임은 가로 화면 전용이야.<br />가로로 돌리면 바로 이어서 할 수 있어.</p>
+  <h2>가로로 돌리면 더 넓게 보여</h2>
+  <p>세로로도 할 수 있어.<br />가로로 돌리면 테이블이 한눈에 들어와.</p>
   <button id="rotate-start-btn" type="button" class="btn-primary">가로 화면으로 시작</button>
   <p class="rotate-sub">자동회전이 꺼져 있어도 돼.<br />누르면 바로 화면을 돌려서 가로로 보여줄게.</p>
-  <button id="rotate-escape-btn" type="button">세로로 그냥 시작</button>
-  <button id="mp-overlay-btn" type="button">모바일 크기로 보기 (검사)</button>
+  <button id="rotate-escape-btn" type="button">세로로 시작</button>
+  <button id="mp-overlay-btn" type="button">폰 가로 크기로 미리 보기</button>
 </div>
 
 <div id="mp-bar" role="status" aria-label="모바일 크기 검사 모드">
@@ -6008,7 +6040,7 @@ function serverUrl(){
   var h=location.hostname;
   if(h.endsWith(".onrender.com")||h==="localhost"||h==="127.0.0.1")
     return (location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws";
-  return "wss://bang-relay.onrender.com/ws";
+  return "wss://gameroom-7n1h.onrender.com/ws";
 }
 function sendServer(obj){
   if(!serverWs||serverWs.readyState!==1) return false;
@@ -7728,7 +7760,7 @@ function setMobilePreview(on){
   }
   document.documentElement.classList.toggle("mobile-preview",mobilePreview);
   var btn=$("mp-btn");
-  if(btn) btn.textContent=mobilePreview?"모바일 크기 보기 끄기":"모바일 크기로 보기";
+  if(btn) btn.textContent=mobilePreview?"미리 보기 끄기":"폰 가로 화면으로 미리 보기";
   if(mobilePreview) mpFit();
   updateRotateOverlay();
   /* 자리 좌표를 새 틀 크기로 다시 잡게 한다 */
