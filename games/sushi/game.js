@@ -127,26 +127,13 @@ var SU_ART={
 function suArt(key){
   return '<svg viewBox="0 0 100 100" aria-hidden="true">'+SU_ART[key]()+'</svg>';
 }
-var SU_AVATARS=[
-  {bg:'#ffe3d6',top:'#fff',label:'주방장'},
-  {bg:'#dff2d8',top:'#6a9a4f',label:'말차'},
-  {bg:'#f3e2cf',top:'#8a5a34',label:'코코아'},
-  {bg:'#fff6e8',top:'#f2d5a0',label:'두부'},
-  {bg:'#ffe3ee',top:'#ff9ec4',label:'모찌'}
-];
+/* 플레이어 초상 : 공통 프로필 캐릭터 얼굴 */
+var suPreview=null;
 function suAvatar(i){
-  var a=SU_AVATARS[i%SU_AVATARS.length];
-  var hat=i===0
-    ? '<path d="M28 34c-6-2-8-11-3-16 3-3 8-3 11 0 2-5 8-8 14-8s12 3 14 8c3-3 8-3 11 0 5 5 3 14-3 16z" fill="#ffffff"'+SU_S+'/>'+
-      '<rect x="27" y="32" width="46" height="9" rx="4" fill="#f26d4d"'+SU_S+'/>'
-    : '<path d="M50 12c8 0 13 6 12 13-8 2-16 2-24 0-1-7 4-13 12-13z" fill="'+a.top+'"'+SU_S+'/>'+
-      '<circle cx="50" cy="13" r="4.4" fill="#e05260"'+SU_S+'/>';
-  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+
-    '<circle cx="50" cy="52" r="42" fill="'+a.bg+'" stroke="#ecd9bd" stroke-width="3"/>'+hat+
-    '<ellipse cx="50" cy="62" rx="27" ry="24" fill="#fffdf6"'+SU_S+'/>'+
-    suFace(50,60,1.05)+'</svg>';
+  var id=(typeof su!=='undefined'&&su&&su.players&&su.players[i])?su.players[i].profileId
+    :(suPreview||(suPreview=BangProfile.assign(5)))[i%5];
+  return BangProfile.avatarHtml(id);
 }
-
 var su=null;
 function suDeck(){
   var d=[];
@@ -200,19 +187,19 @@ function suBreakdown(p,makiPts,makiRank){
   function line(key,label,detail,pts){ lines.push({key:key,label:label,detail:detail,pts:pts}); }
   var nTemp=suCount(t,'tempura');
   if(nTemp) line('tempura','튀김 ×'+nTemp,
-    Math.floor(nTemp/2)+'세트 완성'+(nTemp%2?' · 1장 남음 (0점)':''),
+    Math.floor(nTemp/2)+'세트 완성'+(nTemp%2?' · 1장 남음':''),
     Math.floor(nTemp/2)*5);
   var nSash=suCount(t,'sashimi');
   if(nSash) line('sashimi','사시미 ×'+nSash,
-    Math.floor(nSash/3)+'세트 완성'+(nSash%3?' · '+(nSash%3)+'장 남음 (0점)':''),
+    Math.floor(nSash/3)+'세트 완성'+(nSash%3?' · '+(nSash%3)+'장 남음':''),
     Math.floor(nSash/3)*10);
   var nDum=suCount(t,'dumpling');
   if(nDum) line('dumpling','만두 ×'+nDum,
-    nDum>=5?'5장 이상은 15점이 상한이야':nDum+'장 누적 점수',
+    nDum>=5?'15점 상한':'누적 점수',
     SU_DUMPLING_PTS[Math.min(nDum,5)]);
   var icons=suMakiIcons(t);
   if(icons) line('maki2','김초밥 아이콘 '+icons+'개',
-    makiPts>0?(makiRank===1?'가장 많아서':'두 번째로 많아서')+' 순위 점수':'순위 점수 없음',
+    makiPts>0?(makiRank===1?'1위':'2위')+' 순위 점수':'순위 없음',
     makiPts);
   ['egg','salmon','squid'].forEach(function(k){
     var total=suCount(t,k);
@@ -220,14 +207,14 @@ function suBreakdown(p,makiPts,makiRank){
     var base=SUSHI_DEFS[k].pts;
     var pts=pair.plain[k]*base+pair.paired[k]*base*3;
     line(k,SUSHI_DEFS[k].name+' ×'+total,
-      pair.paired[k]?'와사비 결합 '+pair.paired[k]+'장 ('+base+'점→'+(base*3)+'점)':base+'점씩',
+      pair.paired[k]?'와사비 ×3 ('+pair.paired[k]+'장)':base+'점씩',
       pts);
   });
   var nWas=suCount(t,'wasabi');
   if(nWas&&pair.waiting>0) line('wasabi','와사비 ×'+nWas,
-    '초밥과 결합 못 한 와사비 '+pair.waiting+'장',0);
+    '결합 못 한 와사비 '+pair.waiting+'장',0);
   var nChop=suCount(t,'chopsticks');
-  if(nChop) line('chopsticks','젓가락 ×'+nChop,'안 쓴 젓가락은 0점',0);
+  if(nChop) line('chopsticks','젓가락 ×'+nChop,'안 씀',0);
   if(!lines.length) line('pudding','깐 카드 없음','',0);
   return {lines:lines,total:lines.reduce(function(s,l){ return s+l.pts; },0)};
 }
@@ -284,7 +271,7 @@ function suCardValue(p,card,handSize,playerIdx){
       var othersP=su.players.filter(function(q,j){ return j!==playerIdx; })
         .map(function(q){ return q.pudding; });
       var maxOther=othersP.length?Math.max.apply(null,othersP):0;
-      var v=su.round===3?2.6:1.5;
+      var v=su.round===su.rounds?2.6:1.5;
       if(p.pudding<=maxOther) v+=0.7;             /* 뒤처지면 챙겨 */
       if(su.count===2) v*=0.8;                    /* 2인전은 감점 없음 */
       return v;
@@ -331,7 +318,7 @@ function suCardHtml(key,opts){
   else if(d.pts) badge='<span class="cbadge">'+d.pts+'점</span>';
   var inner=badge+'<span class="cn">'+d.name+'</span>'+
     '<span class="cart">'+suArt(key)+'</span>'+
-    '<span class="cds">'+d.ds+'</span>';
+    (opts.noDesc?'':'<span class="cds">'+d.ds+'</span>');
   var style='style="--bgc:'+d.bg+';--ac:'+d.ac+(opts.delay!=null?';--d:'+opts.delay+'ms':'')+'"';
   if(opts.button){
     return '<button type="button" class="su-card'+(opts.sel?' sel':'')+(opts.deal?' deal':'')+
@@ -357,73 +344,74 @@ function suPlatesHtml(p,playerIdx){
     nSash,nSash>=3);
   var nDum=suCount(t,'dumpling');
   if(nDum) plate('dumpling','dumpling','만두',
-    SU_DUMPLING_PTS[Math.min(nDum,5)]+'점'+(mine?(nDum<5?' · 다음 장 +'+(SU_DUMPLING_PTS[nDum+1]-SU_DUMPLING_PTS[nDum]):' · 상한'):''),
+    SU_DUMPLING_PTS[Math.min(nDum,5)]+'점'+(mine&&nDum<5?' · 다음 +'+(SU_DUMPLING_PTS[nDum+1]-SU_DUMPLING_PTS[nDum]):''),
     nDum,nDum>=3);
   var icons=suMakiIcons(t);
   if(icons){
     var rank=suMakiRanks(su.players)[playerIdx];
     plate('maki','maki2','김초밥',
-      mine?'카드 '+suMakiCards(t)+'장 · '+(rank===1?'<b>현재 1위</b>':'현재 '+rank+'위'):(rank===1?'<b>현재 1위</b>':'현재 '+rank+'위'),
+      rank===1?'<b>현재 1위</b>':'현재 '+rank+'위',
       icons,rank===1);
   }
   ['egg','salmon','squid'].forEach(function(k){
     var n=suCount(t,k);
     if(!n) return;
     plate(k,k,SUSHI_DEFS[k].name,
-      pair.paired[k]?(mine?'<b>와사비 결합 ×3</b> ('+pair.paired[k]+'장)':'<b>와사비 ×3</b>'):SUSHI_DEFS[k].pts+'점씩',
+      pair.paired[k]?'<b>와사비 ×3</b>':SUSHI_DEFS[k].pts+'점씩',
       n,pair.paired[k]>0);
   });
   var nWas=suCount(t,'wasabi');
   if(nWas) plate('wasabi','wasabi','와사비',
-    pair.waiting>0?'<b>대기 '+pair.waiting+'장</b>'+(mine?' · 다음 초밥 3배':''):(mine?'전부 결합 완료':'결합 완료'),
+    pair.waiting>0?'<b>대기 '+pair.waiting+'장</b>':'결합 완료',
     nWas,pair.waiting>0);
   var nChop=suCount(t,'chopsticks');
-  if(nChop) plate('chopsticks','chopsticks','젓가락',mine?'다음에 2장 고르기':'2장 고르기',nChop,true);
-  if(p.pudding>0) plate('pudding','pudding','푸딩',mine?'누적 · 끝에 정산':'누적',p.pudding,false);
+  if(nChop) plate('chopsticks','chopsticks','젓가락','2장 고르기',nChop,true);
   if(!plates.length){
-    return '<div class="su-empty"><span class="ring"></span>아직 빈 접시야</div>';
+    return '<span class="su-none">아직 모은 카드 없음</span>';
   }
-  return '<div class="su-plates">'+plates.map(function(pl){
-    return '<div class="su-plate'+(pl.done?' done':'')+(pl.pop?' pop':'')+'">'+
-      '<div class="su-dish" style="--ac:'+SUSHI_DEFS[pl.art].ac+'">'+suArt(pl.art)+
-      '<span class="su-cnt">×'+pl.cnt+'</span></div>'+
-      '<div class="pl">'+pl.label+'</div><div class="ps">'+pl.sub+'</div></div>';
-  }).join('')+'</div>';
+  /* 모은 카드는 가로 한 줄로, ×숫자는 그림 오른쪽 위에 작게 */
+  return plates.map(function(pl){
+    var title=pl.label+' ×'+pl.cnt+' · '+pl.sub.replace(/<[^>]*>/g,'');
+    return '<span class="su-chip'+(pl.done?' done':'')+(pl.pop?' pop':'')+'" title="'+esc(title)+'">'+
+      '<span class="su-dish" style="--ac:'+SUSHI_DEFS[pl.art].ac+'">'+suArt(pl.art)+
+      '<span class="su-cnt">×'+pl.cnt+'</span></span></span>';
+  }).join('');
 }
-function suTrayHtml(p,i,mine){
-  var est=su._est?su._est[i]:0;
-  var head=mine
-    ? '<div class="su-tray-head"><span class="av">'+suAvatar(0)+'</span>'+
-      '<span class="nm">내 한 상</span>'+
-      '<span class="su-est">지금 기준 +'+est+'점</span></div>'
-    : '<div class="su-tray-head"><span class="av">'+suAvatar(i)+'</span>'+
-      '<span class="nm">'+esc(p.name)+'</span>'+
-      '<span class="info">지금 <b>+'+est+'점</b></span></div>';
-  return '<div class="su-tray'+(mine?' mine':'')+'"><div class="su-tray-in">'+head+
-    suPlatesHtml(p,i)+'</div></div>';
+/* 선수 한 줄 : 이름·총점·푸딩·지금 예상·모은 카드를 한 번만 보여준다 */
+function suRowHtml(p,i){
+  var mine=i===0, est=su._est?su._est[i]:0;
+  var kinds={};
+  p.table.forEach(function(c){ kinds[c.indexOf('maki')===0?'maki':c]=1; });
+  var many=Object.keys(kinds).length>3;
+  return '<div class="su-row'+(mine?' mine':'')+(many?' many':'')+'">'+
+    '<span class="who"><span class="av">'+suAvatar(i)+'</span>'+
+    '<span class="wt"><span class="nm">'+esc(p.name)+(mine?' · 내 한 상':'')+'</span>'+
+    '<span class="meta"><b>'+p.score+'점</b>'+
+    '<span class="mi" title="푸딩 개수 (점수는 마지막에만 정산)">'+suArt('pudding')+'푸딩 '+p.pudding+'개</span>'+
+    '</span></span></span>'+
+    '<span class="chips">'+suPlatesHtml(p,i)+'</span>'+
+    '<span class="su-est'+(mine?' mine':'')+'" title="지금 기준 예상 점수">+'+est+'점</span></div>';
 }
-function suPlayersHtml(){
-  var status,cls;
-  if(su.phase==='pick'){ status='고르는 중'; cls='thinking'; }
-  else if(su.phase==='reveal'){ status='선택 완료!'; cls='done'; }
-  else if(su.phase==='pass'){ status='손패 넘기는 중'; cls='thinking'; }
-  else if(su.phase==='over'){ status='최종 결과'; cls='done'; }
-  else { status='라운드 종료'; cls='done'; }
-  return '<div class="su-players">'+su.players.map(function(p,i){
-    return '<div class="su-pcard'+(i===0?' me':'')+'">'+
-      '<div class="top"><span class="av">'+suAvatar(i)+'</span>'+
-      '<span class="nm">'+esc(p.name)+'</span></div>'+
-      '<div class="sc">'+p.score+'<small>점</small></div>'+
-      '<div class="meta"><span class="mi">'+suArt('pudding')+p.pudding+'</span>'+
-      '<span class="backs"><i></i>'+p.hand.length+'장</span></div>'+
-      '<span class="su-status '+cls+'"><i></i>'+status+'</span></div>';
-  }).join('')+'</div>';
+function suHelpOverlay(){
+  var order=['tempura','sashimi','dumpling','maki1','maki2','maki3','egg','salmon','squid','wasabi','chopsticks','pudding'];
+  var html='<div class="su-pop"><h3>카드 도움말</h3>'+
+    '<div class="su-help-list">'+order.map(function(k){
+      var d=SUSHI_DEFS[k];
+      return '<div class="su-help-row"><span class="hic" style="--ac:'+d.ac+'">'+suArt(k)+'</span>'+
+        '<span class="hn">'+d.name+'</span><span class="hd">'+d.ds+'</span></div>';
+    }).join('')+'</div>'+
+    '<p>김초밥은 아이콘이 가장 많으면 6점, 두 번째면 3점. 푸딩은 게임 끝에 가장 많으면 +6점, 가장 적으면 -6점이야.</p>'+
+    '<div class="row-btns"><button class="primary" id="suHelpClose">닫기</button></div></div>';
+  showOverlay(html);
+  $('suHelpClose').addEventListener('click',hideOverlay);
 }
 function suHandHtml(){
   var me=su.players[0],need=su.useChop?2:1;
-  var cols=me.hand.length>5?5:Math.max(me.hand.length,1);
   var canChop=suCount(me.table,'chopsticks')>0&&me.hand.length>1;
-  var selNames=su.selected.map(function(i){ return SUSHI_DEFS[me.hand[i]].name; });
+  var selNames=su.selected.map(function(i){
+    var d=SUSHI_DEFS[me.hand[i]];
+    return d.name+' · '+d.ds;
+  });
   var selTxt;
   if(!su.selected.length){
     selTxt=su.useChop?'젓가락 사용 중이야. 카드 <b>2장</b>을 골라.'
@@ -431,19 +419,21 @@ function suHandHtml(){
   }else if(su.selected.length<need){
     selTxt='<b>'+esc(selNames.join(', '))+'</b> 선택 · 한 장 더 골라.';
   }else{
-    selTxt='<b>'+esc(selNames.join(', '))+'</b> 낼까?';
+    selTxt='<b>'+esc(selNames.join(' + '))+'</b> 낼까?';
   }
   var html='<div class="su-dock"><div class="su-dock-head">'+
     '<span class="t">내 손패 '+me.hand.length+'장</span>'+
     '<span class="su-pass-pill">남은 손패 <span class="arr">→</span> 옆으로</span>';
   if(canChop){
     html+='<button type="button" class="su-chop-btn'+(su.useChop?' on':'')+'" data-su-chop>'+
-      suArt('chopsticks')+(su.useChop?'젓가락 사용 중':'젓가락 쓰기')+'</button>';
+      suArt('chopsticks')+(su.useChop?'젓가락 사용 중 · 2장':'젓가락 쓰기')+'</button>';
   }
+  html+='<button type="button" class="su-help-btn" data-su-help>? 도움말</button>';
+  var cols=me.hand.length>4?Math.ceil(me.hand.length/2):Math.max(me.hand.length,1);
   html+='</div><div class="su-hand" style="--cols:'+cols+'">';
   me.hand.forEach(function(c,i){
     html+=suCardHtml(c,{button:true,idx:i,sel:su.selected.indexOf(i)>-1,
-      deal:su.dealAnim,delay:i*32});
+      deal:su.dealAnim,delay:i*32,noDesc:true});
   });
   html+='</div><div class="su-confirm"><div class="sel-txt">'+selTxt+'</div>'+
     '<button type="button" class="su-confirm-btn" data-su-confirm'+
@@ -453,7 +443,7 @@ function suHandHtml(){
 }
 function suRevealHtml(){
   return '<div class="su-stage"><h4>동시에 공개!<span class="sub">각자 고른 카드가 한 상에 올라가</span></h4>'+
-    '<div class="su-reveal-row">'+su.players.map(function(p,i){
+    '<div class="su-reveal-row n'+su.count+'">'+su.players.map(function(p,i){
       var r=su.reveal[i];
       return '<div class="su-reveal-unit"><div class="who"><span class="av">'+suAvatar(i)+'</span>'+
         esc(p.name)+'</div><div class="su-reveal-cards">'+
@@ -479,8 +469,7 @@ function suSettleHtml(){
   var scores=su.history[su.history.length-1]||[];
   var cap=su.phase==='over'
     ? esc(su.puddingMsg)
-    : '푸딩은 그대로 들고 다음 라운드로 가. 지금 푸딩: '+
-      su.players.map(function(p){ return esc(p.name)+' '+p.pudding+'개'; }).join(' · ');
+    : '푸딩은 그대로 들고 다음 라운드로 가. 개수는 각자 이름 옆에 있어.';
   var html='<div class="su-settle"><h4>'+su.round+'라운드 정산</h4>'+
     '<div class="cap">'+cap+'</div>';
   su.players.forEach(function(p,i){
@@ -490,12 +479,12 @@ function suSettleHtml(){
       '<span class="nm">'+esc(p.name)+'</span>'+
       '<span class="pts"><span class="rp">+'+(scores[i]!=null?scores[i]:bd.total)+'점</span>'+
       '<span class="tp">누적 '+p.score+'점 · 푸딩 '+p.pudding+'개</span></span></div>'+
-      bd.lines.map(function(l){
+      '<div class="su-bd-grid">'+bd.lines.map(function(l){
         return '<div class="su-bd-row"><span class="bic" style="--ac:'+SUSHI_DEFS[l.key].ac+'">'+
           suArt(l.key)+'</span><span class="bl">'+esc(l.label)+
           (l.detail?'<small>'+esc(l.detail)+'</small>':'')+'</span>'+
           '<span class="bp'+(l.pts?'':' zero')+'">'+(l.pts?'+'+l.pts:'0')+'점</span></div>';
-      }).join('')+'</div>';
+      }).join('')+'</div></div>';
   });
   if(su.phase==='settle'){
     html+='<button type="button" class="su-next-btn" data-su-next>'+(su.round+1)+'라운드 시작</button>';
@@ -504,23 +493,22 @@ function suSettleHtml(){
 }
 function suRender(){
   su._est=suRoundScores(su.players);
-  var html=suPlayersHtml();
-  var opps=su.players.slice(1);
-  if(opps.length){
-    html+='<div class="su-trays">'+opps.map(function(p,j){
-      return suTrayHtml(p,j+1,false);
-    }).join('')+'</div>';
-  }
-  html+=suTrayHtml(su.players[0],0,true);
-  if(su.phase==='pick') html+=suHandHtml();
-  else if(su.phase==='reveal') html+=suRevealHtml();
-  else if(su.phase==='pass') html+=suPassHtml();
-  else html+=suSettleHtml();
+  var side=su.players.slice(1).map(function(p,j){ return suRowHtml(p,j+1); }).join('');
+  side+=suRowHtml(su.players[0],0);
+  var main='';
+  if(su.phase==='pick') main+=suHandHtml();
+  else main+='<div class="su-dock su-wait"><div class="su-wait-txt">'+
+    (su.phase==='reveal'?'동시에 공개 중…':su.phase==='pass'?'손패를 넘기는 중…':
+     su.phase==='settle'?'라운드 정산 중…':'게임 종료')+'</div></div>';
+  var html='<div class="su-layout n'+su.count+'"><div class="su-side">'+side+'</div>'+
+    '<div class="su-main">'+main+'</div></div>';
   html+='<div class="su-foot"><button type="button" data-su-restart>다시 시작</button>'+
     '<button type="button" data-su-setup>설정으로</button></div>';
   ngArea(html);
   ngActions([]);
   var area=$('ngArea');
+  var helpBtn=area.querySelector('[data-su-help]');
+  if(helpBtn) helpBtn.addEventListener('click',suHelpOverlay);
   area.querySelectorAll('[data-su]').forEach(function(b){
     b.addEventListener('click',function(){ suToggleCard(+b.dataset.su); });
   });
@@ -530,8 +518,17 @@ function suRender(){
   if(chopBtn) chopBtn.addEventListener('click',function(){
     su.useChop=!su.useChop; su.selected=[]; suRender();
   });
-  var nextBtn=area.querySelector('[data-su-next]');
-  if(nextBtn) nextBtn.addEventListener('click',suStartRound);
+  /* 공개·넘김·정산은 팝업으로 띄운다 */
+  if(su.phase==='reveal'||su.phase==='pass'){
+    showOverlay('<div class="su-stage-pop">'+
+      (su.phase==='reveal'?suRevealHtml():suPassHtml())+'</div>');
+  }else if(su.phase==='settle'){
+    showOverlay('<div class="su-stage-pop">'+suSettleHtml()+'</div>');
+    var nextBtn=document.querySelector('[data-su-next]');
+    if(nextBtn) nextBtn.addEventListener('click',function(){ hideOverlay(); suStartRound(); });
+  }else if(su.phase==='pick'){
+    hideOverlay();
+  }
   area.querySelector('[data-su-restart]').addEventListener('click',function(){
     suConfirmDialog('restart');
   });
@@ -567,7 +564,7 @@ function suStartRound(){
     p.table=[]; p.hand=su.deck.splice(0,handSize);
   });
   su.dealAnim=true;
-  ngMsg('<b>'+su.round+' / 3라운드</b> 시작! 손패에서 카드 1장을 골라. 남은 손패는 옆으로 넘어가.');
+  ngMsg('<b>'+su.round+' / '+su.rounds+'라운드</b> 시작! 카드 1장을 골라.');
   ngLog(su.round+'라운드 시작 (손패 '+handSize+'장)');
   suRender();
   su.dealAnim=false;
@@ -654,7 +651,7 @@ function suEndRound(){
   ngLog(su.round+'라운드 점수: '+su.players.map(function(p,i){
     return esc(p.name)+' +'+scores[i];
   }).join(', '));
-  if(su.round<3){
+  if(su.round<su.rounds){
     su.phase='settle';
     ngMsg('<b>'+su.round+'라운드 종료.</b> 카드별 정산을 확인해. 푸딩은 그대로 들고 가.');
     suRender();
@@ -672,20 +669,24 @@ function suEndRound(){
   ngMsg(esc(settle.msg)+' <b>'+esc(winNames)+'</b> 승리!');
   suRender();
   ngLater(function(){
-    var table='<div class="su-final-table"><div class="frow2 head"><span>플레이어</span>'+
-      '<span class="c">1R</span><span class="c">2R</span><span class="c">3R</span>'+
+    var cols='1fr repeat('+(su.history.length+2)+',42px)';
+    var table='<div class="su-final-table"><div class="frow2 head" style="grid-template-columns:'+cols+'"><span>플레이어</span>'+
+      su.history.map(function(h,ri){ return '<span class="c">'+(ri+1)+'R</span>'; }).join('')+
       '<span class="c">푸딩</span><span class="c">합계</span></div>'+
       rows.map(function(r){
         var rank=1+rows.filter(function(x){ return x.p.score>r.p.score; }).length;
         var d=su.puddingDelta[r.i];
-        return '<div class="frow2"><span class="who"><span class="av">'+suAvatar(r.i)+'</span>'+
+        return '<div class="frow2" style="grid-template-columns:'+cols+'"><span class="who"><span class="av">'+suAvatar(r.i)+'</span>'+
           rank+'위 '+esc(r.p.name)+'</span>'+
           su.history.map(function(h){ return '<span class="c">'+h[r.i]+'</span>'; }).join('')+
           '<span class="c">'+(d>0?'+'+d:d)+'</span>'+
           '<span class="c tot">'+r.p.score+'점</span></div>';
       }).join('')+'</div>';
+    var winFigs='<div class="su-win-figs">'+winners.map(function(r){
+      return '<span class="su-win-fig">'+BangProfile.figureHtml(r.p.profileId)+'</span>';
+    }).join('')+'</div>';
     ngResult(esc(winNames)+' 승리!',
-      '<div class="su-pop"><div class="pop-art">'+suArt('pudding')+'</div>'+
+      '<div class="su-pop">'+winFigs+
       '<p>'+esc(settle.msg)+'<br>푸딩 보유: '+
       su.players.map(function(p){ return esc(p.name)+' '+p.pudding+'개'; }).join(' · ')+
       '</p>'+table+'</div>');
@@ -705,7 +706,10 @@ NG.sushi={
   setup:[
     {key:'count',label:'인원 (나 포함)',def:'3',
      options:[['2','2명','손패 10장'],['3','3명','손패 9장'],['4','4명','손패 8장'],['5','5명','손패 7장']],
-     hint:'3라운드 진행해. 푸딩은 라운드가 끝나도 그대로 들고 가.'},
+     hint:'푸딩은 라운드가 끝나도 그대로 들고 가.'},
+    {key:'rounds',label:'라운드',def:'3',
+     options:[['3','정석','3라운드'],['1','빠른게임','1라운드']],
+     hint:'푸딩은 마지막 라운드가 끝나고 정산해.'},
     {key:'diff',label:'AI 난이도',def:'1',
      options:[['0','쉬움','가끔 엉뚱하게 골라'],['1','보통','세트와 순위를 챙겨'],['2','어려움','상대 한 상까지 견제해']]}
   ],
@@ -715,16 +719,16 @@ NG.sushi={
     '초밥은 계란 1점, 연어 2점, 오징어 3점. 와사비를 먼저 깔면 다음 초밥이 3배야.',
     '김초밥 아이콘이 가장 많은 사람이 6점, 두 번째가 3점. 동점이면 나눠 가져.',
     '젓가락을 깔아두면 다음 차례에 카드 2장을 고를 수 있어. 젓가락은 손패로 돌아가.',
-    '푸딩은 3라운드가 끝난 뒤 정산해. 가장 많으면 +6점, 가장 적으면 -6점.'
+    '푸딩은 마지막 라운드가 끝난 뒤 정산해. 가장 많으면 +6점, 가장 적으면 -6점.'
   ],
   rulesHtml:function(){
     var rows=[
-      ['salmon','모두 동시에 손패에서 <b>카드 1장</b>을 골라 앞에 놓고, 남은 손패는 옆 사람에게 넘겨. 손패가 다 떨어지면 라운드 종료, 총 3라운드야.'],
+      ['salmon','모두 동시에 손패에서 <b>카드 1장</b>을 골라 앞에 놓고, 남은 손패는 옆 사람에게 넘겨. 손패가 다 떨어지면 라운드 종료야. 정석은 3라운드, 빠른게임은 1라운드.'],
       ['tempura','<b>튀김</b> 2장 5점, <b>사시미</b> 3장 10점, <b>만두</b>는 1·3·6·10·15점으로 늘어나. 세트를 못 채운 카드는 0점이야.'],
       ['egg','<b>초밥</b>은 계란 1점, 연어 2점, 오징어 3점. <b>와사비</b>를 먼저 깔아두면 그다음에 놓는 초밥 1장이 3배가 돼.'],
       ['maki3','<b>김초밥</b> 아이콘이 가장 많은 사람이 6점, 두 번째가 3점. 동점이면 점수를 나눠 가져(내림).'],
       ['chopsticks','<b>젓가락</b>을 깔아둔 다음 차례에는 카드 2장을 고를 수 있어. 쓴 젓가락은 남은 손패에 넣어 옆으로 넘겨.'],
-      ['pudding','<b>푸딩</b>은 라운드가 끝나도 들고 가서 3라운드 뒤 정산해. 가장 많으면 +6점, 가장 적으면 -6점. 동점이면 나눠 갖고, 2인전은 최하 감점이 없어.']
+      ['pudding','<b>푸딩</b>은 라운드가 끝나도 들고 가서 마지막 라운드 뒤 정산해. 가장 많으면 +6점, 가장 적으면 -6점. 동점이면 나눠 갖고, 2인전은 최하 감점이 없어.']
     ];
     return rows.map(function(r){
       return '<li class="su-rule"><span class="ric">'+suArt(r[0])+'</span><span>'+r[1]+'</span></li>';
@@ -732,12 +736,15 @@ NG.sushi={
   },
   start:function(opts){
     var count=+opts.count;
-    su={count:count,diff:+opts.diff,round:0,deck:suDeck(),over:false,
+    su={count:count,diff:+opts.diff,rounds:+opts.rounds||3,round:0,deck:suDeck(),over:false,
         phase:'pick',selected:[],useChop:false,reveal:null,lastAdded:{},
         history:[],puddingDelta:[],puddingMsg:'',scoredRound:0,dealAnim:false,
-        players:ngPlayerNames(count).map(function(n,i){
-          return {name:n,isAI:i>0,score:0,pudding:0,table:[],hand:[]};
-        })};
+        players:(function(){
+          var ids=BangProfile.assign(count);
+          return ngPlayerNames(count).map(function(n,i){
+            return {name:n,isAI:i>0,profileId:ids[i],score:0,pudding:0,table:[],hand:[]};
+          });
+        })()};
     suStartRound();
   }
 };
