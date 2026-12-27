@@ -232,10 +232,6 @@ function mjEval5(hand,doraType){
 NG.sparrow={
   name:'참새작',desc:'패 6장으로 몸통 두 개. 5점 이상이면 오를 수 있는 미니 마작.',
   players:'2~5명',min:2,max:5,time:'한 판 20분',genreLabel:'패 · 마작',genres:'전략 카드',art:'a-sparrow',
-  svg:'<ellipse cx="60" cy="94" rx="46" ry="7" fill="rgba(23,53,35,.25)"/>'+
-    '<g transform="translate(6,16) scale(.78)">'+mjTileSvg({t:'1',red:false})+'</g>'+
-    '<g transform="translate(52,10) scale(.86)">'+mjTileSvg({t:'중',red:true})+'</g>'+
-    '<g transform="translate(78,38) scale(.72)">'+mjSparrow(1,'happy').replace(/<\/?svg[^>]*>/g,'')+'</g>',
   setupArt:function(){
     return '<div class="mjx-setup-art"><div class="mjx-noren"><i></i><i></i><i></i><i></i><i></i></div>'+
       '<div class="mjx-setup-scene">'+

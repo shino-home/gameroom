@@ -3,10 +3,6 @@ var ip=null;
 NG.indian={
   name:'인디언포커',desc:'내 카드는 나만 못 봐. 상대 숫자만 보고 베팅하는 블러핑.',
   players:'2~4명',min:2,max:4,time:'한 판 15분',genreLabel:'블러핑 · 배팅',genres:'블러핑 카드',art:'a-indian',
-  svg:'<circle cx="42" cy="58" r="26" fill="#fff3f6"/><path d="M28 40q-4-24 6-30q8 8 6 26z" fill="#fff3f6"/><path d="M56 40q4-24-6-30q-8 8-6 26z" fill="#fff3f6"/>'+
-      '<circle cx="33" cy="58" r="3.2" fill="#3d2b56"/><circle cx="51" cy="58" r="3.2" fill="#3d2b56"/>'+
-      '<rect x="74" y="18" width="34" height="50" rx="6" fill="#fffdf6" stroke="#c9a44a" stroke-width="2.5" transform="rotate(8 91 43)"/>'+
-      '<text x="91" y="54" text-anchor="middle" font-size="26" font-weight="800" fill="#c23a58" font-family="Pretendard,sans-serif" transform="rotate(8 91 43)">9</text>',
   setupArt:function(){
     var cast=[0,1,2,3].map(function(i){
       return '<span class="cast">'+ipCardHtml(i===0?0:[9,4,7][i-1],i===0)+

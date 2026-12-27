@@ -135,7 +135,6 @@ function omSound(kind){
 NG.omok={
   name:'오목',desc:'15×15 바둑판에 돌 다섯 개를 먼저 이으면 승리.',
   players:'2명',min:2,max:2,time:'한 판 10분',genreLabel:'전략',genres:'전략',art:'a-omok',
-  svg:'<rect x="24" y="16" width="72" height="72" rx="8" fill="#eec27f"/><path d="M36 16v72M48 16v72M60 16v72M72 16v72M84 16v72M24 28h72M24 40h72M24 52h72M24 64h72M24 76h72" stroke="#8a5a20" stroke-width="1.6"/><circle cx="48" cy="52" r="8" fill="#141414"/><circle cx="60" cy="52" r="8" fill="#fff" stroke="#bbb"/><circle cx="72" cy="40" r="8" fill="#141414"/>',
   setup:[
     {key:'mode',label:'플레이 방식',def:'solo',options:[
       ['solo','혼자 AI랑','AI와 대결'],['local','같이 하기','한 기기로 번갈아']]},

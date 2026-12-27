@@ -149,13 +149,6 @@ function ceSound(kind){
 NG.celestia={
   name:'셀레스티아',desc:'비행선을 타고 보물을 노려. 추락하기 전에 내릴지, 계속 탈지.',
   players:'2~6명',min:2,max:6,time:'한 판 20분',genreLabel:'운빨 · 탐험',genres:'운빨',art:'a-celestia',
-  svg:'<ellipse cx="30" cy="76" rx="24" ry="8" fill="#69c46a"/><path d="M10 78h40l-11 16q-9 6-18 0z" fill="#a97c50"/>'+
-      '<ellipse cx="94" cy="66" rx="22" ry="7.5" fill="#e8c84a"/><path d="M76 68h36l-10 15q-8 5-16 0z" fill="#c49a3a"/>'+
-      '<path d="M34 66q26-26 52-4" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" fill="none"/>'+
-      '<ellipse cx="62" cy="30" rx="34" ry="20" fill="#fff3d6"/><path d="M44 12q6 18 0 36M72 12q-6 18 0 36" stroke="#e86a5a" stroke-width="9" fill="none"/>'+
-      '<ellipse cx="62" cy="30" rx="34" ry="20" fill="none" stroke="#b8553f" stroke-width="2.5"/>'+
-      '<path d="M46 46l6 12M78 46l-6 12" stroke="#7a4a26" stroke-width="2.4"/>'+
-      '<path d="M44 58h36l-5 12q-13 4-26 0z" fill="#a9713f" stroke="#7a4a26" stroke-width="2.4"/>',
   setupArt:function(){
     return '<div class="ce-setup-art"><div class="ce-ship-art">'+ceShipSvg()+'</div>'+
       '<div class="ce-setup-isles"><span class="isle">'+ceCitySvg(1)+'</span><span class="isle">'+ceCitySvg(5)+'</span>'+

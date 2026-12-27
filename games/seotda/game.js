@@ -60,8 +60,6 @@ function sdStrength(cards,deck){
 NG.seotda={
   name:'섯다',desc:'화투 두 장 족보와 배팅 심리전. 광땡부터 망통까지.',
   players:'2~4명',min:2,max:4,time:'한 판 15분',genreLabel:'화투 · 배팅',genres:'화투 카드 블러핑',art:'a-seotda',
-  svg:'<g transform="translate(14 16) rotate(-9 24 36) scale(.8)">'+gsCardSvg(gsFakeCard(3,'광'))+'</g>'+
-      '<g transform="translate(58 12) rotate(9 24 36) scale(.8)">'+gsCardSvg(gsFakeCard(8,'광'))+'</g>',
   setupArt:function(){
     return '<div class="sd-setup-art"><span class="sd-lantern l"></span><span class="sd-lantern r"></span>'+
       '<div class="sd-setup-fan">'+

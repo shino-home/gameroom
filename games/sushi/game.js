@@ -694,9 +694,6 @@ function suEndRound(){
 NG.sushi={
   name:'초밥왕',desc:'카드 한 장 고르고 나머지는 옆으로. 초밥 세트를 모아 점수를 내.',
   players:'2~5명',min:2,max:5,time:'한 판 15분',genreLabel:'카드 드래프트',genres:'카드',art:'a-sushi',
-  svg:'<ellipse cx="60" cy="92" rx="44" ry="8" fill="rgba(107,74,47,.20)"/>'+
-    '<g transform="translate(2,2) scale(.82)">'+SU_ART.salmon()+'</g>'+
-    '<g transform="translate(56,24) scale(.64)">'+SU_ART.maki3()+'</g>',
   setupArt:function(){
     return '<div class="su-setup-art"><div class="su-noren"><i></i><i></i><i></i><i></i><i></i></div>'+
       '<div class="su-counter">'+

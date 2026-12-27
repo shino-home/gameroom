@@ -3,10 +3,6 @@ var vg=null;
 NG.vegas={
   name:'라스베가스',desc:'주사위를 카지노에 걸어 돈을 쓸어가는 영역 싸움. 동점이면 둘 다 못 받아.',
   players:'2~5명',min:2,max:5,time:'한 판 20분',genreLabel:'주사위',genres:'주사위 운빨',art:'a-vegas',
-  svg:'<text x="60" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Cinzel,serif" letter-spacing="3">VEGAS</text>'+
-      '<circle cx="34" cy="66" r="17" fill="#ff5d8f"/><circle cx="28" cy="60" r="3.4" fill="#fff"/><circle cx="40" cy="72" r="3.4" fill="#fff"/>'+
-      '<circle cx="66" cy="66" r="17" fill="#ffd166"/><circle cx="59" cy="59" r="3.2" fill="#fff"/><circle cx="73" cy="59" r="3.2" fill="#fff"/><circle cx="66" cy="66" r="3.2" fill="#fff"/><circle cx="59" cy="73" r="3.2" fill="#fff"/><circle cx="73" cy="73" r="3.2" fill="#fff"/>'+
-      '<circle cx="94" cy="66" r="14" fill="#3ee6c4"/><circle cx="89" cy="61" r="2.8" fill="#fff"/><circle cx="99" cy="71" r="2.8" fill="#fff"/>',
   setupArt:function(){
     var dice=[1,2,3,4,5].map(function(v,i){
       return vgDieHtml(v,i,'width:44px;height:44px');

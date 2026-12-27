@@ -156,7 +156,6 @@ function chRulesHtml(){
 NG.chess={
   name:'체스',desc:'캐슬링·앙파상·프로모션까지 정식 규칙. AI 3단계 난이도.',
   players:'2명',min:2,max:2,time:'한 판 20분',genreLabel:'전략',genres:'전략',art:'a-chess',
-  svg:'<path d="M34 78 L38 62 H66 L70 78 Z" fill="#f6ecd4" stroke="#4a3820" stroke-width="3"/><path d="M40 62 Q36 40 52 36 Q68 40 64 62 Z" fill="#f6ecd4" stroke="#4a3820" stroke-width="3"/><path d="M49 18 h6 v6 h6 v6 h-6 v6 h-6 v-6 h-6 v-6 h6z" fill="#f6ecd4" stroke="#4a3820" stroke-width="2.6"/><path d="M78 78 L81 66 h14 l3 12z" fill="#2b2119"/><circle cx="88" cy="54" r="9" fill="#2b2119"/>',
   setup:[
     {key:'mode',label:'플레이 방식',def:'solo',options:[
       ['solo','혼자 AI랑','AI와 대결'],['local','같이 하기','한 기기로 번갈아']]},

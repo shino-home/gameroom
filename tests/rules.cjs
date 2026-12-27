@@ -1,0 +1,40 @@
+const {Room}=require('../server/game');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const chess={};
+vm.runInNewContext(fs.readFileSync('games/chess/engine.js','utf8'),chess);
+const {chInitState,chAiPick,chPosKey,chLegal}=chess;
+const st=chInitState();
+assert.equal(chLegal(st,'w').length,20);
+const move=chAiPick(st,2);
+assert(chLegal(st,'w').some(m=>m.from===move.from&&m.to===move.to));
+assert.notEqual(chPosKey(st),chPosKey({...st,castle:''}));
+assert.notEqual(chPosKey(st),chPosKey({...st,turn:'b'}));
+const ep={...st,b:Array(64).fill(''),castle:'',ep:19};
+ep.b[60]='K';ep.b[0]='k';ep.b[27]='p';
+const plain=()=>chPosKey({...ep,ep:-1});
+assert.equal(chPosKey(ep),plain());
+ep.b[28]='P';
+assert.notEqual(chPosKey(ep),plain());
+ep.b[4]='r'; // e5 pawn is pinned against the king on e1
+assert.equal(chPosKey(ep),plain());
+console.log('Chess OK');
+const room=new Room('ABCD',5,'normal');
+try {
+  const join=(id,token)=>room.hello(id,()=>{},id,token.repeat(20));
+  join('host','h');
+  assert.equal(room.start('host'),null);
+  assert.equal(join('first','s').seat,-1);
+  assert.equal(join('second','s').seat,-1);
+  room.state.status='finished';
+  assert.equal(room.start('host'),null);
+  const seat=room.members.get('second').seat;
+  assert(seat>=0);
+  assert.equal(room.members.has('first'),false);
+  assert.equal(room.connectedSeats.size,2);
+  assert.equal(room.humanCount(),2);
+  assert.equal(join('return','s').seat,seat);
+  assert.equal(room.members.has('second'),false);
+  console.log('BANG OK');
+} finally {room.destroy()}

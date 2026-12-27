@@ -157,7 +157,6 @@ function jgSound(kind){
 NG.janggi={
   name:'장기',desc:'포·마·상 이동과 궁성, 빅장까지. 한 수 쉼과 점수 표시.',
   players:'2명',min:2,max:2,time:'한 판 20분',genreLabel:'전략',genres:'전략',art:'a-janggi',
-  svg:'<polygon points="42,14 66,26 72,52 60,76 36,82 14,68 10,42 22,20" fill="#1e5aa8"/><polygon points="42,20 61,30 66,51 56,70 37,75 20,64 17,43 26,26" fill="#f7e7c0"/><text x="41" y="60" text-anchor="middle" font-size="27" font-weight="800" fill="#143d73" font-family="\'Noto Serif KR\',serif">楚</text><polygon points="90,30 106,40 109,60 99,78 81,80 68,66 68,46 78,33" fill="#b3352a"/><polygon points="89,36 101,44 103,59 96,72 83,73 74,63 74,48 81,39" fill="#f7e7c0"/><text x="88" y="66" text-anchor="middle" font-size="21" font-weight="800" fill="#7e2018" font-family="\'Noto Serif KR\',serif">漢</text>',
   setup:[
     {key:'mode',label:'플레이 방식',def:'solo',options:[
       ['solo','혼자 AI랑','AI와 대결'],['local','같이 하기','한 기기로 번갈아']]},

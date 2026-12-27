@@ -143,7 +143,6 @@ function cpIcon(kind){
 NG.coup={
   name:'쿠',desc:'없는 캐릭터인 척 능력을 써. 들키면 카드 한 장을 잃어.',
   players:'2~6명',min:2,max:6,time:'한 판 15분',genreLabel:'블러핑',genres:'블러핑 카드',art:'a-coup',
-  svg:'<path d="M28 62l-6-30 20 14 18-26 18 26 20-14-6 30z" fill="#e8c87a" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="62" width="64" height="12" rx="5" fill="#7c2438" stroke="#2b2118" stroke-width="3"/><circle cx="60" cy="46" r="6" fill="#9c3049"/>',
   setup:[ngCountField(2,6,4,'각자 카드 2장과 코인 2개로 시작해.'),ngDiffField()],
   setupArt:function(){
     return '<div class="cp-setup-art"><div class="cp-setup-fan">'+

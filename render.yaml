@@ -1,13 +1,19 @@
-# Render 배포 설정 (저장소 루트에 둔다)
-# Render 대시보드에서 New > Blueprint 로 이 저장소를 고르면 이 파일대로 만들어진다.
-# 수동으로 만들 거면: New > Web Service > 저장소 선택 후
-#   Root Directory: server / Build Command: npm install / Start Command: npm start
+# 기존 gameroom 서비스의 설정 참고용. 새 서비스를 만들지 않는다.
 services:
   - type: web
-    name: bang-relay
+    name: gameroom
     runtime: node
     plan: free
     rootDir: server
+    buildFilter:
+      paths:
+        - server/**
+        - games/**
+        - shared/**
+        - lobby/**
+        - config/games.json
+        - index.html
+        - bang.html
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz

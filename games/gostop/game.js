@@ -102,8 +102,6 @@ function gsCardValue(card,captured){
 NG.gostop={
   name:'고스톱',desc:'같은 달 패를 맞춰 먹고, 7점이 나면 고 할지 스톱 할지 골라.',
   players:'2명',min:2,max:2,time:'한 판 15분',genreLabel:'화투 · 맞고',genres:'화투 카드',art:'a-gostop',
-  svg:'<g transform="translate(14 16) rotate(-9 24 36) scale(.8)">'+gsCardSvg(gsFakeCard(1,'광'))+'</g>'+
-      '<g transform="translate(58 12) rotate(9 24 36) scale(.8)">'+gsCardSvg(gsFakeCard(8,'광'))+'</g>',
   setupArt:function(){
     return '<div class="gs-setup-art"><div class="gs-setup-fan">'+
       gsCardHtml(gsFakeCard(3,'광'))+gsCardHtml(gsFakeCard(1,'광'))+gsCardHtml(gsFakeCard(8,'광'))+
