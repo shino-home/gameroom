@@ -99,30 +99,13 @@ function ceShipSvg(){
     '<g transform="translate(128 94)"><ellipse cx="0" cy="-13" rx="4.5" ry="14" fill="#8a5a33" opacity=".85"/>'+
     '<ellipse cx="0" cy="13" rx="4.5" ry="14" fill="#8a5a33" opacity=".85"/><circle r="4" fill="#5f3c1f"/></g></svg>';
 }
+/* 플레이어 초상 : 공통 프로필 캐릭터 얼굴 */
+var cePreview=null;
 function ceExplorerSvg(i){
-  var kinds=[
-    {face:'#fff6f8',ear:'<path d="M34 34q-7-28 3-34 9 8 5 32z" fill="#fff6f8" stroke="#e3c3ce" stroke-width="2.4"/><path d="M66 34q7-28-3-34-9 8-5 32z" fill="#fff6f8" stroke="#e3c3ce" stroke-width="2.4"/><path d="M36 28q-3-17 1-22 5 6 3 20z" fill="#ffb3c9"/><path d="M64 28q3-17-1-22-5 6-3 20z" fill="#ffb3c9"/>'},
-    {face:'#cfd6e4',ear:'<path d="M26 38L22 14l20 12z" fill="#cfd6e4"/><path d="M74 38l4-24-20 12z" fill="#cfd6e4"/><path d="M28 32l-2-12 10 7z" fill="#ffb3c9"/><path d="M72 32l2-12-10 7z" fill="#ffb3c9"/>'},
-    {face:'#c98d5e',ear:'<circle cx="27" cy="28" r="12" fill="#c98d5e"/><circle cx="73" cy="28" r="12" fill="#c98d5e"/><circle cx="27" cy="28" r="6" fill="#e8c39a"/><circle cx="73" cy="28" r="6" fill="#e8c39a"/>'},
-    {face:'#f2994a',ear:'<path d="M24 40L18 10l24 16z" fill="#f2994a"/><path d="M76 40l6-30-24 16z" fill="#f2994a"/><path d="M27 32l-3-14 12 9z" fill="#7a4a26"/><path d="M73 32l3-14-12 9z" fill="#7a4a26"/>'},
-    {face:'#5fb8ad',ear:'<path d="M28 30l-6-16 16 8z" fill="#3f8f85"/><path d="M72 30l6-16-16 8z" fill="#3f8f85"/>'},
-    {face:'#fdfdf8',ear:'<circle cx="26" cy="27" r="12" fill="#3d3d4d"/><circle cx="74" cy="27" r="12" fill="#3d3d4d"/>'}
-  ];
-  var k=kinds[i%kinds.length];
-  var extra='';
-  if(i%6===3) extra='<ellipse cx="50" cy="72" rx="17" ry="12" fill="#fff3e6"/>';
-  if(i%6===2) extra='<ellipse cx="50" cy="71" rx="15" ry="11" fill="#e8c39a"/>';
-  if(i%6===5) extra='<ellipse cx="36" cy="57" rx="8" ry="10" fill="#3d3d4d" transform="rotate(-18 36 57)"/><ellipse cx="64" cy="57" rx="8" ry="10" fill="#3d3d4d" transform="rotate(18 64 57)"/>';
-  if(i%6===4) extra='<path d="M44 66l6 7 6-7z" fill="#e8a91c"/>';
-  return '<svg class="ava" viewBox="0 0 100 100" aria-hidden="true">'+k.ear+
-    '<circle cx="50" cy="58" r="34" fill="'+k.face+'"/>'+extra+
-    '<circle cx="38" cy="58" r="3.6" fill="#33302e"/><circle cx="62" cy="58" r="3.6" fill="#33302e"/>'+
-    (i%6===4?'':'<path d="M43 72q7 6 14 0" stroke="#33302e" stroke-width="3" fill="none" stroke-linecap="round"/>')+
-    '<circle cx="29" cy="68" r="5" fill="#ffb3c9" opacity=".75"/><circle cx="71" cy="68" r="5" fill="#ffb3c9" opacity=".75"/>'+
-    '<path d="M15 40h70" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/>'+
-    '<circle cx="37" cy="40" r="10" fill="#bfe8fa" fill-opacity=".75" stroke="#b97a06" stroke-width="3.4"/>'+
-    '<circle cx="63" cy="40" r="10" fill="#bfe8fa" fill-opacity=".75" stroke="#b97a06" stroke-width="3.4"/>'+
-    '<path d="M47 40h6" stroke="#b97a06" stroke-width="3.4"/></svg>';
+  var id=(typeof ce!=='undefined'&&ce&&ce.players&&ce.players[i])
+    ?ce.players[i].profileId
+    :(cePreview||(cePreview=BangProfile.assign(6)))[i%6];
+  return BangProfile.avatarHtml(id,'ava');
 }
 var ceAudio=null;
 function ceSound(kind){
@@ -183,11 +166,14 @@ NG.celestia={
     ce={count:count,diff:+opts.diff,voyage:0,captain:Math.floor(Math.random()*count),over:false,
         sound:true,city:1,prevCity:1,dice:null,phase:'decide',crashed:false,fx:false,
         justRolled:false,settleInfo:null,deciding:[],
-        players:ngPlayerNames(count).map(function(n,i){
-          var hand=[];
-          for(var k=0;k<6;k++) hand.push(ceDrawCard());
-          return {name:n,isAI:i>0,score:0,hand:hand,aboard:true,leftCity:0,voyageGain:0};
-        })};
+        players:(function(){
+          var ids=BangProfile.assign(count);
+          return ngPlayerNames(count).map(function(n,i){
+            var hand=[];
+            for(var k=0;k<6;k++) hand.push(ceDrawCard());
+            return {name:n,isAI:i>0,profileId:ids[i],score:0,hand:hand,aboard:true,leftCity:0,voyageGain:0};
+          });
+        })()};
     ceStartVoyage();
   }
 };
@@ -356,7 +342,7 @@ function ceFinal(){
     rows.map(function(r){
       var rank=1+rows.filter(function(x){ return x.score>r.score; }).length;
       return '<div class="ce-final-row'+(rank===1?' first':'')+'"><span class="rk">'+rank+'위</span>'+
-        ceExplorerSvg(r.idx)+'<span>'+esc(r.name)+(r.idx===0?' (나)':'')+'</span>'+
+        ceExplorerSvg(r.idx)+'<span>'+esc(r.name)+(r.idx===0&&r.name!=='나'?' (나)':'')+'</span>'+
         '<span class="sc">'+r.score+'점</span></div>';
     }).join('')+
     '<div class="row-btns" style="margin-top:14px"><button class="primary" id="ceAgain">다시 시작</button>'+
@@ -504,7 +490,7 @@ function ceRender(){
             ce.settleInfo.kind==='arrive9'?'선장 · 9번 도시 도착':'선장 · '+ce.settleInfo.city+'번 도시 보물'):
           p.leftCity?p.leftCity+'번 도시에서 하선':
           ce.settleInfo.kind==='crash'?'탑승 중 추락 · 보물 없음':'9번 도시 도착';
-        return '<div class="ce-srow">'+ceExplorerSvg(i)+'<span>'+esc(p.name)+(i===0?' (나)':'')+
+        return '<div class="ce-srow">'+ceExplorerSvg(i)+'<span>'+esc(p.name)+(i===0&&p.name!=='나'?' (나)':'')+
           '<br><span class="where">'+where+' · 합계 '+p.score+'점</span></span>'+
           '<span class="gain'+(p.voyageGain?'':' zero')+'">+'+p.voyageGain+'점</span></div>';
       }).join('')+'</div>';
