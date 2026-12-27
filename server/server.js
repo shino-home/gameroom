@@ -1,16 +1,17 @@
 "use strict";
 /*
- * 뱅 서버 심판 (Render Web Service용)
+ * 보드방앗간 서버 (Render Web Service용)
  *
- * 서버가 게임 상태를 들고 규칙 판정·AI 차례·60초 타이머를 돌린다.
- * 방 만든 사람이 나가도 판은 계속되고, 시작·설정 권한은 연결돼 있는
- * 다른 사람에게 넘어간다. 친구들은 방 코드(영문 4자리)만으로 들어온다.
- *
- * - 각 사람 화면(view)은 그 사람에게만 간다. 자기 손패·역할만 보인다.
- * - 자리 복귀는 기기 토큰 해시로만 한다. 이름만 같아서는 남의 자리를
- *   가져갈 수 없다.
+ * - 뱅: 기존 server/game.js의 Room이 그대로 심판을 본다.
+ * - 핵심 6종(다빈치코드·요트 다이스·초밥왕·동숲 차차·참새작·오목):
+ *   server/multi.js의 MultiRoom이 심판을 본다.
+ * - 방 코드는 영문 4자리, 게임 종류와 무관하게 한 공간에서 겹치지 않는다.
+ * - 자리 복귀는 기기 토큰 해시로만 한다.
  * - 개인정보는 받지 않는다. 이름·채팅·게임 상태는 메모리에만 있고
  *   저장·기록하지 않는다. 서버가 재시작되면 방은 사라진다.
+ *
+ * 배포: 이 파일과 multi.js를 gameroom 저장소 server/에 복사한다.
+ * (기존 server.js를 이 파일로 교체, game.js는 그대로 둔다)
  */
 const http = require("http");
 const fs = require("fs");
@@ -18,18 +19,19 @@ const path = require("path");
 const crypto = require("crypto");
 const { WebSocketServer, WebSocket } = require("ws");
 const { Room } = require("./game");
+const { MultiRoom, GAMES } = require("./multi");
 
 const PORT = Number(process.env.PORT) || 3000;
-const MAX_PAYLOAD = 64 * 1024;        // 행동·채팅 메시지는 작다
-const RATE_LIMIT = 600;               // 연결당 10초에 600개
+const MAX_PAYLOAD = 64 * 1024;
+const RATE_LIMIT = 600;
 const RATE_WINDOW_MS = 10 * 1000;
-const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;  // I, O 제외 (기존과 동일)
+const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
 const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
-const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;  // 2시간 아무도 없으면 방 정리
+const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
 const MAX_ROOMS = 200;
 
-const rooms = new Map();  // code -> Room
+const rooms = new Map();  // code -> Room | MultiRoom
 
 function send(ws, obj) {
   if (ws && ws.readyState === WebSocket.OPEN) {
@@ -46,7 +48,6 @@ function genCode() {
   return null;
 }
 
-
 const root = path.resolve(__dirname, "..");
 const mime = {
   html: "text/html; charset=utf-8", css: "text/css; charset=utf-8",
@@ -58,21 +59,24 @@ const mime = {
 function isPublic(url) {
   return ["/index.html", "/bang.html", "/config/games.json"].includes(url)
     || /^\/(shared|lobby)\/[a-z0-9-]+\.(js|css)$/.test(url)
+    || /^\/shared\/characters\/(face\/)?[a-z0-9-]+\.webp$/.test(url)
     || /^\/games\/[a-z0-9-]+\/((card|index)\.html|style\.css|[a-z0-9-]+\.js)$/.test(url)
+    || /^\/games\/[a-z0-9-]+\/icons\/[\w-]+\.webp$/.test(url)
     || /^\/games\/[a-z0-9-]+\/assets\/([\w-]+\/)*[\w-]+\.(png|webp|jpe?g|gif|avif|svg|woff2|mp3|ogg|wav|webm)$/.test(url);
 }
 const httpServer = http.createServer((req, res) => {
   const raw = req.url.split("?")[0];
   const url = raw === "/" ? "/index.html" : raw;
-  if (!["GET","HEAD"].includes(req.method)) return res.writeHead(405).end();
-  if (url === "/healthz") return res.writeHead(200, {"Content-Type":"text/plain"}).end("ok");
+  if (!["GET", "HEAD"].includes(req.method)) return res.writeHead(405).end();
+  if (url === "/healthz") return res.writeHead(200, { "Content-Type": "text/plain" }).end("ok");
   if (!isPublic(url)) return res.writeHead(404).end();
   const file = path.join(root, url);
   fs.stat(file, (err, stat) => {
     if (err || !stat.isFile()) return res.writeHead(404).end();
-    const tag = 'W/"' + stat.size + '-' + stat.mtimeMs + '"';
+    const tag = 'W/"' + stat.size + "-" + stat.mtimeMs + '"';
     res.setHeader("ETag", tag);
-    res.setHeader("Cache-Control", url.includes("/assets/") ? "public, max-age=86400" : "no-cache");
+    res.setHeader("Cache-Control", url.includes("/assets/") || url.includes("/icons/") || url.includes("/characters/")
+      ? "public, max-age=86400" : "no-cache");
     res.setHeader("X-Content-Type-Options", "nosniff");
     if (req.headers["if-none-match"] === tag) return res.writeHead(304).end();
     res.setHeader("Content-Type", mime[path.extname(file).slice(1)]);
@@ -82,8 +86,7 @@ const httpServer = http.createServer((req, res) => {
   });
 });
 
-/* 방 코드 대입 방지: 같은 주소에서 없는 방을 반복해 찌르면 잠시 끊는다 */
-const failedJoins = new Map();  // ip -> [시각...]
+const failedJoins = new Map();
 function joinAttemptAllowed(ip) {
   const now = Date.now();
   const arr = (failedJoins.get(ip) || []).filter((t) => t > now - 60000);
@@ -102,7 +105,6 @@ function noteFailedJoin(ip) {
   }
 }
 
-/* 오래 비어 있는 방 정리 */
 const sweeper = setInterval(() => {
   const now = Date.now();
   for (const [code, room] of [...rooms]) {
@@ -142,14 +144,12 @@ wss.on("connection", (ws, req) => {
       send(ws, { k: "reject", text: "연결 정보가 이상해. 새로고침해서 다시 들어와줘." });
       return;
     }
-    const res = targetRoom.hello(connId, sender, obj.name, obj.seatToken);
+    const res = targetRoom.hello(connId, sender, obj.name, obj.seatToken, obj.profileId);
     if (res.reject) {
       send(ws, { k: "reject", text: res.reject });
       return;
     }
     room = targetRoom;
-    /* hello 안의 broadcast가 이미 view를 보냈지만, 방 코드를 확실히
-       알려주기 위해 한 번 더 보낸다 (클라이언트는 같은 화면을 다시 그린다) */
     send(ws, { k: "view", code: room.code, view: room.buildView(res.seat) });
   }
 
@@ -170,10 +170,18 @@ wss.on("connection", (ws, req) => {
         send(ws, { k: "reject", text: "방 코드를 만들지 못했어. 다시 해줘." });
         return;
       }
-      const newRoom = new Room(code, obj.totalPlayers, obj.difficulty);
+      let newRoom;
+      if (obj.game && GAMES[obj.game]) {
+        newRoom = new MultiRoom(code, obj.game, obj.totalPlayers, obj.options);
+      } else if (!obj.game || obj.game === "bang") {
+        newRoom = new Room(code, obj.totalPlayers, obj.difficulty);
+      } else {
+        send(ws, { k: "reject", text: "모르는 게임이야. 새로고침해줘." });
+        return;
+      }
       rooms.set(code, newRoom);
       enterRoom(newRoom, obj);
-      if (!room) { /* 이름 중복 등으로 못 들어갔으면 빈 방 정리 */
+      if (!room) {
         newRoom.destroy();
         rooms.delete(code);
       }
@@ -197,6 +205,10 @@ wss.on("connection", (ws, req) => {
         send(ws, { k: "error", reason: "no-room", code: obj.code });
         return;
       }
+      if (obj.game && target.gameId && target.gameId !== obj.game) {
+        send(ws, { k: "reject", text: "그 방은 다른 게임 방이야. 코드를 확인해줘." });
+        return;
+      }
       enterRoom(target, obj);
       return;
     }
@@ -208,7 +220,10 @@ wss.on("connection", (ws, req) => {
       const err = room.start(connId);
       if (err) send(ws, { k: "notice", text: err });
     }
-    else if (obj.k === "settings") room.settings(connId, obj.total, obj.diff);
+    else if (obj.k === "settings") {
+      if (room.gameId) room.settings(connId, obj.total, obj.options);
+      else room.settings(connId, obj.total, obj.diff);
+    }
     else if (obj.k === "ping") {
       const m = room.members.get(connId);
       if (m) send(ws, { k: "view", code: room.code, view: room.buildView(m.seat) });
@@ -229,7 +244,6 @@ wss.on("connection", (ws, req) => {
   ws.on("error", () => { /* close에서 정리된다 */ });
 });
 
-/* 죽은 연결 정리 (폰이 갑자기 꺼진 경우 등) */
 const heartbeat = setInterval(() => {
   wss.clients.forEach((ws) => {
     if (ws.isAlive === false) { try { ws.terminate(); } catch (e) {} return; }
@@ -240,5 +254,5 @@ const heartbeat = setInterval(() => {
 heartbeat.unref();
 
 httpServer.listen(PORT, () => {
-  console.log("bang server (referee) listening on port " + PORT);
+  console.log("board-bangatgan server (referee) listening on port " + PORT);
 });
