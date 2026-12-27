@@ -96,6 +96,8 @@
   .gs-seatbar.active{background:rgba(240,205,126,.16);border-color:var(--gs-gold-l);
     box-shadow:0 0 0 2px rgba(240,205,126,.45),0 6px 18px rgba(4,24,14,.35)}
   .gs-seatbar .av{flex:0 0 auto;width:36px;height:36px}
+  .gs-ava-sm{width:26px;height:26px;vertical-align:-7px;margin-right:6px}
+  .gs-totals .nm{display:flex;align-items:center;justify-content:center}
   .gs-seatbar .av svg{width:100%;height:100%;display:block}
   .gs-seatbar.active .av{animation:gsBob 1s ease-in-out infinite}
   @keyframes gsBob{50%{transform:translateY(-3px) rotate(-2deg)}}

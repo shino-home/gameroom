@@ -142,7 +142,11 @@ NG.gostop={
         labels:opts.labels!=='0',sound:true,sel:-1,busy:false,stage:null,stamp:null,
         hlIds:[],settle:null,pending:null,pendingFlip:null,turnInfo:null,dealAnim:false,
         suppressClick:false,
-        players:[{name:'나',isAI:false,total:0},{name:AI_NAMES[0],isAI:true,total:0}]};
+        players:(function(){
+          var ids=BangProfile.assign(2);
+          return [{name:BangProfile.get().nickname,isAI:false,profileId:ids[0],total:0},
+                  {name:AI_NAMES[0],isAI:true,profileId:ids[1],total:0}];
+        })()};
     gsStartRound();
   }
 };
@@ -613,7 +617,7 @@ function gsSettleHtml(){
     head='<span class="stamp">나가리</span>'+gs.round+'판 무승부';
     cap='아무도 7점을 못 냈어. 이번 판은 점수 없이 넘어가.';
   }else{
-    var wname=s.winner===0?'나':gs.players[1].name;
+    var wname=gs.players[s.winner].name;
     head='<span class="stamp">스톱</span>'+esc(wname)+' 승리!';
     cap=gs.round+'판 결과야. 점수가 어떻게 계산됐는지 확인해 봐.';
     rows='<div class="gs-break">'+
@@ -624,7 +628,8 @@ function gsSettleHtml(){
   }
   var totals=gs.players.map(function(p,i){
     var win=!s.nagari&&s.winner===i;
-    return '<div class="tcell'+(win?' win':'')+'"><div class="nm">'+esc(p.name)+(i===1?' (AI)':'')+'</div>'+
+    return '<div class="tcell'+(win?' win':'')+'"><div class="nm">'+
+      BangProfile.avatarHtml(p.profileId,'gs-ava-sm')+'<span>'+esc(p.name)+(i===1?' (AI)':'')+'</span></div>'+
       '<div class="sc">'+p.total+'<small>점 합계</small></div></div>';
   }).join('');
   return '<div class="gs-settle"><h4>'+head+'</h4><p class="cap">'+cap+'</p>'+rows+
