@@ -388,28 +388,11 @@ function gsBackHtml(cls,style){
   return '<span class="gs-back'+(cls?' '+cls:'')+'"'+(style?' style="'+style+'"':'')+' aria-hidden="true">'+gsBackSvg()+'</span>';
 }
 function gsAvatar(who,mood){
-  // who: 0 = 나, 1 = AI(갓 쓴 상대)
-  var mouth=mood==='happy'?'<path d="M42 62q8 8 16 0" fill="none" stroke="#6b4226" stroke-width="3.4" stroke-linecap="round"/>'
-    :mood==='sad'?'<path d="M43 66q7-6 14 0" fill="none" stroke="#6b4226" stroke-width="3.4" stroke-linecap="round"/>'
-    :'<path d="M44 63q6 5 12 0" fill="none" stroke="#6b4226" stroke-width="3.2" stroke-linecap="round"/>';
-  var hat=who===1
-    ?'<path d="M22 34q28-14 56 0l4 7q-32-10-64 0z" fill="#2b2118"/>'+
-     '<path d="M36 30q2-16 14-18q12 2 14 18q-14-6-28 0z" fill="#3a2c1e"/>'+
-     '<circle cx="50" cy="20" r="3.4" fill="#d9a441"/>'
-    :'<path d="M26 40q4-20 24-20t24 20q-12-9-24-9t-24 9z" fill="#4a3421"/>'+
-     '<circle cx="50" cy="17" r="6" fill="#4a3421"/>';
-  var clothes=who===1
-    ?'<path d="M24 100q4-22 26-22t26 22z" fill="#2e5fa3"/><path d="M42 80l8 12 8-12-8-3z" fill="#fff8ea"/>'
-    :'<path d="M24 100q4-22 26-22t26 22z" fill="#c0392b"/><path d="M42 80l8 12 8-12-8-3z" fill="#fff8ea"/>';
-  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+
-    '<circle cx="50" cy="50" r="47" fill="'+(who===1?'#dce9f5':'#fde8d8')+'"/>'+
-    clothes+
-    '<circle cx="50" cy="52" r="25" fill="#f7d9b8"/>'+
-    hat+
-    '<circle cx="41" cy="53" r="3" fill="#2b2118"/><circle cx="59" cy="53" r="3" fill="#2b2118"/>'+
-    '<ellipse cx="34" cy="61" rx="5" ry="3.2" fill="#f2a0a8" opacity=".8"/>'+
-    '<ellipse cx="66" cy="61" rx="5" ry="3.2" fill="#f2a0a8" opacity=".8"/>'+
-    mouth+'</svg>';
+  // who: 0 = 나, 1 = AI. 공통 프로필 캐릭터 얼굴
+  var id=(typeof gs!=='undefined'&&gs&&gs.players&&gs.players[who])
+    ?gs.players[who].profileId
+    :BangProfile.assign(2)[who];
+  return BangProfile.avatarHtml(id,mood==='sad'?'bp-sad':'');
 }
 function gsFakeCard(m,type,sub){
   return {id:900+m*10+(type==='광'?0:type==='열'?1:type==='띠'?2:3),m:m,type:type,sub:sub||'',

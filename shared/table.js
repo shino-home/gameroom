@@ -3,7 +3,9 @@ var NG={};               // id -> {name,desc,...,setup:[],rules:[],start:fn}
 var ngId=null, ngOpts={}, ngGameId=0, ngTimers=[];
 var AI_NAMES=['민트','코코','두부','모찌','라떼'];
 function ngPlayerNames(count){
-  var names=['나'];
+  /* 첫 번째가 나: 로비에서 정한 닉네임을 쓴다 (없으면 '나') */
+  var mine=(typeof BangProfile!=='undefined')?BangProfile.get().nickname:'나';
+  var names=[mine];
   for(var i=1;i<count;i++) names.push(AI_NAMES[i-1]);
   return names;
 }
@@ -36,7 +38,8 @@ function ngActions(list){
 function ngPlayersHtml(players){
   return '<div class="ng-players">'+players.map(function(p){
     var tag=p.tag||'';
-    if(p.name==='나') tag=tag.replace(/\s*나\s*$/,'').trim();
+    var mine=(typeof BangProfile!=='undefined')?BangProfile.get().nickname:'나';
+    if(p.name==='나'||p.name===mine) tag=tag.replace(/\s*나\s*$/,'').trim();
     return '<div class="ng-pcard'+(p.active?' active':'')+(p.out?' out':'')+'">'+
       '<div class="nm">'+esc(p.name)+(tag?' <span style="color:var(--coral);font-size:11px">'+esc(tag)+'</span>':'')+'</div>'+
       '<div class="main">'+p.main+'</div>'+

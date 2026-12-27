@@ -14,7 +14,7 @@ function hideOverlay(){ $('overlay').hidden=true; $('overlayBox').innerHTML=''; 
 
 var currentView='hub';
 function showView(name){
-  if(name==='hub'){ location.assign(location.search==='?lab' ? '/?lab' : '/'); return; }
+  if(name==='hub'){ location.assign('/'+(location.search==='?lab' ? '?lab' : '')); return; }
   currentView=name;
   document.querySelector('body > [id^="view"]').hidden=false;
   hideOverlay();

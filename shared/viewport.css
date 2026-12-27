@@ -6,6 +6,19 @@ html.game-playing .backbar { margin-bottom: 6px; }
 html.game-playing .row-btns { margin-top: 6px; }
 html.game-playing .ng-log, html.game-playing .dv-logbox, html.game-playing .yt-logbox { display: none; }
 .game-history-button { margin-left: auto; min-height: 36px; border: 1px solid currentColor; background: transparent; border-radius: 10px; padding: 4px 8px; }
+/* 상단 구석 작은 메뉴 버튼 (다시 시작·설정으로 등, viewport.js가 옮긴다) */
+.top-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.top-actions[hidden] { display: none; }
+.top-actions button {
+  min-height: 32px; padding: 5px 11px; border-radius: 999px;
+  border: 1.5px solid currentColor; background: rgba(127,127,127,.14);
+  color: inherit; font-weight: 800; font-size: 12.5px; line-height: 1.2;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+.top-actions button svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.top-actions button:active { transform: scale(.96); }
+.top-actions button.on { background: rgba(127,127,127,.34); }
+.top-dup-hide, .top-emptied { display: none !important; }
 .game-history { max-width: min(90vw, 600px); max-height: 80dvh; overflow: auto; border: 1px solid currentColor; border-radius: 16px; padding: 16px; color: #332b22; background: #fffaf0; }
 .game-history::backdrop { background: #0008; }
 .game-history article { margin-block: 12px; }

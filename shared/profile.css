@@ -1,0 +1,14 @@
+/* 공통 프로필 얼굴: 얼굴 전용 파일(characters/face/)을 동그란 칸에 그대로 넣는다.
+   귀 포함 얼굴이 원 안에 들어가게 잘려 있어 확대·이동이 필요 없다.
+   크기는 각 게임의 자리 표시 요소(.av, .ava 등)가 정한다. */
+.bp-avatar{
+  display:inline-block;flex:none;width:100%;height:100%;aspect-ratio:1;
+  border-radius:50%;overflow:hidden;vertical-align:middle;
+  background:linear-gradient(160deg,#fff3d6,#ffe3ec);
+}
+.bp-avatar img{
+  display:block;width:100%;height:100%;object-fit:cover;
+}
+/* 전신으로 보여줄 때 (말 등) */
+.bp-figure{display:block;width:100%;height:100%;object-fit:contain}
+.bp-avatar.bp-sad{filter:saturate(.55) brightness(.9)}
