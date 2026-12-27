@@ -46,36 +46,40 @@ function genCode() {
   return null;
 }
 
-/* ---------- HTTP: 상태 확인 + bang.html 같이 서빙 ----------
- * Render 주소 하나로 게임 페이지와 서버가 같이 열리면, 친구는 그 주소만
- * 받으면 되고 연결 주소도 같은 도메인이라 설정이 단순해진다.
- * 서빙 파일은 bang.html 하나로 고정한다 (경로 조작 불가). */
-const BANG_HTML = path.join(__dirname, "..", "bang.html");
-const INDEX_HTML = path.join(__dirname, "..", "index.html");
+
+const root = path.resolve(__dirname, "..");
+const mime = {
+  html: "text/html; charset=utf-8", css: "text/css; charset=utf-8",
+  js: "text/javascript; charset=utf-8", json: "application/json",
+  png: "image/png", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg",
+  gif: "image/gif", avif: "image/avif", svg: "image/svg+xml", woff2: "font/woff2",
+  mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", webm: "video/webm"
+};
+function isPublic(url) {
+  return ["/index.html", "/bang.html", "/config/games.json"].includes(url)
+    || /^\/(shared|lobby)\/[a-z0-9-]+\.(js|css)$/.test(url)
+    || /^\/games\/[a-z0-9-]+\/((card|index)\.html|style\.css|[a-z0-9-]+\.js)$/.test(url)
+    || /^\/games\/[a-z0-9-]+\/assets\/([\w-]+\/)*[\w-]+\.(png|webp|jpe?g|gif|avif|svg|woff2|mp3|ogg|wav|webm)$/.test(url);
+}
 const httpServer = http.createServer((req, res) => {
-  const url = String(req.url || "/").split("?")[0];
-  if (url === "/healthz") {
-    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("ok");
-    return;
-  }
-  if (url === "/" || url === "/index.html" || url === "/bang.html") {
-    fs.readFile(url === "/bang.html" ? BANG_HTML : INDEX_HTML, (err, data) => {
-      if (err) {
-        res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-        res.end("bang server is running");
-        return;
-      }
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache",
-      });
-      res.end(data);
-    });
-    return;
-  }
-  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end("not found");
+  const raw = req.url.split("?")[0];
+  const url = raw === "/" ? "/index.html" : raw;
+  if (!["GET","HEAD"].includes(req.method)) return res.writeHead(405).end();
+  if (url === "/healthz") return res.writeHead(200, {"Content-Type":"text/plain"}).end("ok");
+  if (!isPublic(url)) return res.writeHead(404).end();
+  const file = path.join(root, url);
+  fs.stat(file, (err, stat) => {
+    if (err || !stat.isFile()) return res.writeHead(404).end();
+    const tag = 'W/"' + stat.size + '-' + stat.mtimeMs + '"';
+    res.setHeader("ETag", tag);
+    res.setHeader("Cache-Control", url.includes("/assets/") ? "public, max-age=86400" : "no-cache");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (req.headers["if-none-match"] === tag) return res.writeHead(304).end();
+    res.setHeader("Content-Type", mime[path.extname(file).slice(1)]);
+    res.setHeader("Content-Length", stat.size);
+    if (req.method === "HEAD") return res.end();
+    fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
+  });
 });
 
 /* 방 코드 대입 방지: 같은 주소에서 없는 방을 반복해 찌르면 잠시 끊는다 */

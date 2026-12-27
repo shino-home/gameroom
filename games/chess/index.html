@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>체스 · 보드방앗간</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/game.css">
+<link rel="stylesheet" href="/shared/table.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===================== NEW GAMES (generic) ===================== -->
+<div id="viewNg" hidden>
+<div class="game-wrap">
+  <div class="backbar">
+    <button class="back-btn" data-back>‹ 보드방앗간</button>
+    <h2 id="ngTitle"></h2>
+    <span class="sub" id="ngSub"></span>
+  </div>
+  <div id="ngSetup">
+    <div class="panel" id="ngSetupPanel"></div>
+    <details class="rules">
+      <summary>게임 방법</summary>
+      <ul id="ngRulesList"></ul>
+    </details>
+  </div>
+  <div id="ngGame" hidden>
+    <div class="msgbar" id="ngMsg" style="margin-bottom:12px"></div>
+    <div id="ngArea"></div>
+    <div class="ng-actions" id="ngActions"></div>
+    <div class="ng-log" id="ngLog"></div>
+    <div class="row-btns">
+      <button id="ngRestartBtn">다시 시작</button>
+      <button id="ngToSetupBtn">설정으로</button>
+      <button data-back>보드방앗간으로</button>
+    </div>
+  </div>
+</div>
+</div>
+<div class="overlay" id="overlay" hidden>
+  <div class="box" id="overlayBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/shared/common.js"></script>
+<script src="/shared/table.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body></html>

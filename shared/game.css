@@ -1,0 +1,54 @@
+  /* ---------- shared game UI ---------- */
+  .game-wrap{max-width:760px;margin:0 auto;padding:18px 16px 56px}
+  .backbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .back-btn{
+    min-height:42px;padding:9px 16px 9px 12px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--card);font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;gap:5px;box-shadow:var(--shadow);
+  }
+  .back-btn:active{transform:scale(.96)}
+  .backbar h2{font-family:Jua,sans-serif;font-weight:400;font-size:27px;margin:0;white-space:nowrap}
+  .back-btn{white-space:nowrap;flex:0 0 auto}
+  .backbar .sub{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:700;text-align:right}
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:20px 18px;box-shadow:var(--shadow)}
+  .field{margin-bottom:18px}
+  .field>span{display:block;font-weight:800;font-size:14px;margin-bottom:9px}
+  .field .hint{color:var(--sub);font-size:12.5px;margin-top:7px;line-height:1.5}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{
+    flex:1;min-width:76px;min-height:46px;padding:10px 6px;border-radius:15px;border:1.5px solid var(--line);
+    background:var(--bg);font-weight:700;font-size:15px;color:var(--sub);transition:all .13s;
+  }
+  .seg button small{display:block;font-weight:500;font-size:11.5px;margin-top:2px}
+  .seg button[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+  .start-btn{
+    width:100%;min-height:56px;margin-top:6px;border:none;border-radius:18px;
+    background:var(--coral);color:#fff;font-family:Jua,sans-serif;font-size:22px;
+    box-shadow:0 5px 0 #cf4a2c,var(--shadow);transition:transform .1s,box-shadow .1s;
+  }
+  .start-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #cf4a2c}
+  details.rules{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:2px 18px}
+  details.rules summary{font-family:Jua,sans-serif;font-size:17px;padding:13px 0;cursor:pointer;min-height:42px}
+  details.rules ul{margin:0 0 16px;padding-left:1.15rem;line-height:1.75;font-size:14px}
+  .msgbar{
+    background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:13px 16px;font-size:15px;line-height:1.55;word-break:keep-all;
+  }
+  .msgbar b{color:var(--coral)}
+  .row-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .row-btns button{
+    flex:1;min-height:50px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);
+    font-weight:800;font-size:15px;padding:10px 8px;
+  }
+  .row-btns button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .row-btns button:active{transform:scale(.97)}
+  .overlay{
+    position:fixed;inset:0;z-index:80;background:rgba(15,31,25,.55);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .overlay .box{
+    background:var(--card);border-radius:26px;padding:28px 24px;max-width:400px;width:100%;
+    text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  .overlay h3{font-family:Jua,sans-serif;font-weight:400;font-size:30px;margin:8px 0 6px}
+  .overlay p{color:var(--sub);line-height:1.6;margin:0 0 6px;word-break:keep-all}
+

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>치이카와 차차 · 보드방앗간</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/game.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===================== CHACHA ===================== -->
+<div id="viewChacha" hidden>
+<div class="game-wrap">
+  <div class="backbar">
+    <button class="back-btn" id="ccBackBtn">‹ 보드방앗간</button>
+    <h2>치이카와 차차</h2>
+    <span class="sub">기억력 · 2~4명</span>
+  </div>
+
+  <div id="ccSetup">
+    <div class="panel">
+      <div class="cc-setup-art" id="ccSetupArt" aria-hidden="true"></div>
+      <div class="field">
+        <span>플레이 방식</span>
+        <div class="seg" id="ccModeSeg">
+          <button data-v="solo" aria-pressed="true">혼자 AI랑<small>AI와 대결</small></button>
+          <button data-v="local" aria-pressed="false">같이 하기<small>한 기기로 번갈아</small></button>
+        </div>
+      </div>
+      <div class="field">
+        <span id="ccCountLabel">인원 (나 포함)</span>
+        <div class="seg" id="ccCountSeg">
+          <button data-v="2" aria-pressed="true">2명</button>
+          <button data-v="3" aria-pressed="false">3명</button>
+          <button data-v="4" aria-pressed="false">4명</button>
+        </div>
+      </div>
+      <div class="field" id="ccDiffField">
+        <span>AI 난이도</span>
+        <div class="seg" id="ccDiffSeg">
+          <button data-v="0" aria-pressed="false">쉬움<small>자주 까먹어</small></button>
+          <button data-v="1" aria-pressed="true">보통<small>적당히 기억해</small></button>
+          <button data-v="2" aria-pressed="false">어려움<small>거의 다 기억해</small></button>
+        </div>
+      </div>
+      <div class="field" id="ccCharField">
+        <span>내 캐릭터</span>
+        <div class="cc-chars" id="ccCharPick"></div>
+      </div>
+      <button class="start-btn" id="ccStartBtn">게임 시작</button>
+    </div>
+    <details class="rules">
+      <summary>게임 방법</summary>
+      <ul>
+        <li>정원 길 타일 24개가 동그랗게 깔리고, 가운데에 팔각 타일 12개가 뒤집혀 있어.</li>
+        <li>내 차례에 가운데 타일을 하나 뒤집어. <b>바로 앞 칸 그림</b>과 같으면 그 칸으로 전진하고, 한 번 더 뒤집어.</li>
+        <li>틀리면 타일을 다시 뒤집고 차례가 넘어가. 뒤집힌 그림을 기억하는 게 핵심이야.</li>
+        <li>앞에 다른 말이 있으면 <b>그 말 너머 칸 그림</b>을 맞혀서 뛰어넘어. 성공하면 그 말의 <b>리본을 전부 뺏어</b> 와.</li>
+        <li>리본을 전부 모으면 승리.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div id="ccGame" hidden>
+    <div class="cc-players" id="ccPlayers"></div>
+    <div class="cc-target" id="ccTarget"></div>
+    <div class="cc-board" id="ccBoard">
+      <div class="cc-mat" aria-hidden="true"></div>
+      <div class="cc-center" id="ccCenter"></div>
+    </div>
+    <div class="cc-msg" id="ccMsg" aria-live="polite"></div>
+    <div class="row-btns">
+      <button id="ccRestartBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>다시 시작</button>
+      <button id="ccToSetupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>설정으로</button>
+      <button id="ccHubBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>보드방앗간으로</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="box" id="overlayBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/shared/common.js"></script>
+<script src="game.js"></script>
+</body></html>

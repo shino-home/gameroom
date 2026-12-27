@@ -1,0 +1,34 @@
+/* ================= shared ================= */
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+var toastTimer=null;
+function showToast(msg){
+  var t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },3200);
+}
+function showOverlay(html){ $('overlayBox').innerHTML=html; $('overlay').hidden=false; }
+function hideOverlay(){ $('overlay').hidden=true; $('overlayBox').innerHTML=''; }
+
+var currentView='hub';
+function showView(name){
+  if(name==='hub'){ location.assign(location.search==='?lab' ? '/?lab' : '/'); return; }
+  currentView=name;
+  document.querySelector('body > [id^="view"]').hidden=false;
+  hideOverlay();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showView('hub')));
+function wireSeg(id,onChange){
+  var box=$(id);
+  box.addEventListener('click',function(e){
+    var btn=e.target.closest('button'); if(!btn) return;
+    box.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+    btn.setAttribute('aria-pressed','true');
+    onChange(btn.dataset.v);
+  });
+}
+function segVal(id){ var b=$(id).querySelector('[aria-pressed="true"]'); return b?b.dataset.v:null; }
+

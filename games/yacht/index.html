@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>요트 다이스 · 보드방앗간</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/game.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===================== YACHT ===================== -->
+<div id="viewYacht" hidden>
+<div class="game-wrap">
+  <div class="backbar">
+    <button class="back-btn" data-back data-yt-back>‹ 보드방앗간</button>
+    <h2>요트 다이스</h2>
+    <span class="sub">주사위 족보 · 2~4명</span>
+  </div>
+  <div class="yt-club-line" aria-hidden="true">YACHT CLUB</div>
+
+  <div id="ytSetup">
+    <div class="panel">
+      <div class="yt-setup-art" id="ytSetupArt" aria-hidden="true"></div>
+      <div class="field">
+        <span>플레이 방식</span>
+        <div class="seg" id="ytModeSeg">
+          <button data-v="solo" aria-pressed="true">혼자 AI랑<small>AI와 대결</small></button>
+          <button data-v="local" aria-pressed="false">같이 하기<small>한 기기로 번갈아</small></button>
+        </div>
+      </div>
+      <div class="field">
+        <span id="ytCountLabel">인원 (나 포함)</span>
+        <div class="seg" id="ytCountSeg">
+          <button data-v="2" aria-pressed="true">2명</button>
+          <button data-v="3" aria-pressed="false">3명</button>
+          <button data-v="4" aria-pressed="false">4명</button>
+        </div>
+        <div class="hint">12라운드 동안 족보 한 칸씩 채우면 게임이 끝나.</div>
+      </div>
+      <div class="field" id="ytDiffField">
+        <span>AI 난이도</span>
+        <div class="seg" id="ytDiffSeg">
+          <button data-v="0" aria-pressed="false">쉬움<small>대충 골라</small></button>
+          <button data-v="1" aria-pressed="true">보통<small>기댓값 계산</small></button>
+          <button data-v="2" aria-pressed="false">어려움<small>최적 선택</small></button>
+        </div>
+      </div>
+      <button class="start-btn" id="ytStartBtn">게임 시작</button>
+    </div>
+    <details class="rules">
+      <summary>게임 방법</summary>
+      <ul>
+        <li>내 차례에 주사위 5개를 <b>최대 3번</b> 굴려. 남길 주사위는 눌러서 <b>보관</b>하고, 나머지만 다시 굴릴 수 있어.</li>
+        <li>굴리기를 마치면 점수카드의 빈 족보 하나를 골라 점수를 기록해. 족보마다 게임 중 <b>한 번만</b> 쓸 수 있어. 초록 숫자가 지금 넣으면 받는 예상 점수야.</li>
+        <li><b>윗단</b> (에이스~식스)은 해당 눈의 합이야. 윗단 합계가 <b>63점 이상</b>이면 보너스 <b>35점</b>을 받아.</li>
+        <li><b>초이스</b>는 주사위 합, <b>포카인드</b>는 같은 눈 4개 이상일 때 합, <b>풀하우스</b>는 같은 눈 3개+2개일 때 합이야. 같은 눈 5개도 풀하우스와 포카인드로 인정해.</li>
+        <li><b>스몰 스트레이트</b>는 1·2·3·4·5로 15점, <b>라지 스트레이트</b>는 2·3·4·5·6으로 30점, <b>요트</b>는 같은 눈 5개로 50점이야.</li>
+        <li>족보가 안 맞으면 그 칸에 0점을 기록해야 해. 12칸을 다 채운 뒤 총점이 가장 높은 사람이 승리.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div id="ytGame" hidden>
+    <div class="yt-players" id="ytPlayers"></div>
+    <div class="yt-tray">
+      <span class="yt-screw tl"></span><span class="yt-screw tr"></span>
+      <span class="yt-screw bl"></span><span class="yt-screw br"></span>
+      <div class="yt-tray-in" id="ytTrayIn">
+        <div class="tray-head">
+          <b id="ytTurnLabel"></b>
+          <span class="yt-rolls" id="ytRolls"></span>
+        </div>
+        <div class="yt-dice" id="ytDice"></div>
+        <button class="yt-roll-btn" id="ytRollBtn"></button>
+        <p class="yt-hint" id="ytHint"></p>
+      </div>
+    </div>
+    <div class="msgbar" id="ytMsg"></div>
+    <div class="yt-sheet" id="ytSheet"></div>
+    <div class="yt-logbox">
+      <h3>기록</h3>
+      <div class="entries" id="ytLog"></div>
+    </div>
+    <div class="row-btns">
+      <button id="ytRestartBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>다시 시작</button>
+      <button id="ytToSetupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>설정으로</button>
+      <button data-back data-yt-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>보드방앗간으로</button>
+    </div>
+    <div class="yt-spacer" id="ytSpacer" hidden></div>
+  </div>
+</div>
+<div class="yt-confirm" id="ytConfirm" hidden>
+  <span id="ytConfirmText"></span>
+  <button class="ok" id="ytConfirmBtn">기록하기</button>
+  <button class="cancel" id="ytConfirmCancel">취소</button>
+</div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="box" id="overlayBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/shared/common.js"></script>
+<script src="/shared/pips.js"></script>
+<script src="game.js"></script>
+</body></html>

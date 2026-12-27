@@ -1,0 +1,42 @@
+  :root{
+    --bg:#e8f4ec; --bg2:#d9ecdf; --card:#ffffff; --ink:#17352b; --sub:#5b7268;
+    --line:#cfe3d6; --coral:#ff6b4a; --yellow:#ffc53d; --teal:#12907a; --pink:#ff8fab;
+    --chip:#ffffff; --chip-on:#17352b; --chip-on-ink:#fff;
+    --shadow:0 10px 24px rgba(23,53,43,.10);
+    --toast:#17352b; --toast-ink:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1f19; --bg2:#12271f; --card:#1a2f27; --ink:#eef7f1; --sub:#a7beb2;
+      --line:#2a463a; --chip:#1a2f27; --chip-on:#ffc53d; --chip-on-ink:#17352b;
+      --shadow:0 10px 24px rgba(0,0,0,.35);
+      --toast:#ffc53d; --toast-ink:#17352b;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(255,197,61,.35), transparent 34%),
+      radial-gradient(circle at 92% 6%, rgba(255,143,171,.28), transparent 30%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,a{-webkit-tap-highlight-color:transparent}
+  button{font:inherit;cursor:pointer;color:inherit}
+  [hidden]{display:none !important}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 18px 56px}
+
+  .hidden{display:none !important}
+  footer{margin-top:40px;text-align:center;color:var(--sub);font-size:13px;line-height:1.7}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:90;
+    background:var(--toast);color:var(--toast-ink);font-size:14.5px;font-weight:600;line-height:1.5;
+    padding:14px 20px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.28);
+    max-width:min(92vw,440px);text-align:center;transition:opacity .22s,transform .22s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}

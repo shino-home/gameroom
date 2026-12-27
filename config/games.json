@@ -1,0 +1,242 @@
+[
+  {
+    "id": "bang",
+    "name": "뱅",
+    "status": "active",
+    "focus": false,
+    "visible": true,
+    "order": 1,
+    "version": "2.0.0",
+    "entry": "/bang.html",
+    "assets": "/games/bang/assets/",
+    "multiplayer": "online",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "davinci",
+    "name": "다빈치코드",
+    "status": "active",
+    "focus": false,
+    "visible": true,
+    "order": 2,
+    "version": "0.1.0",
+    "entry": "/games/davinci/index.html",
+    "assets": "/games/davinci/assets/",
+    "multiplayer": "local",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "yacht",
+    "name": "요트 다이스",
+    "status": "active",
+    "focus": false,
+    "visible": true,
+    "order": 3,
+    "version": "0.1.0",
+    "entry": "/games/yacht/index.html",
+    "assets": "/games/yacht/assets/",
+    "multiplayer": "local",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "sushi",
+    "name": "초밥왕",
+    "status": "active",
+    "focus": false,
+    "visible": true,
+    "order": 4,
+    "version": "0.1.0",
+    "entry": "/games/sushi/index.html",
+    "assets": "/games/sushi/assets/",
+    "multiplayer": "none",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "chacha",
+    "name": "치이카와 차차",
+    "status": "active",
+    "focus": true,
+    "visible": true,
+    "order": 5,
+    "version": "0.1.0",
+    "entry": "/games/chacha/index.html",
+    "assets": "/games/chacha/assets/",
+    "multiplayer": "local",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "sparrow",
+    "name": "참새작",
+    "status": "active",
+    "focus": true,
+    "visible": true,
+    "order": 6,
+    "version": "0.1.0",
+    "entry": "/games/sparrow/index.html",
+    "assets": "/games/sparrow/assets/",
+    "multiplayer": "none",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "omok",
+    "name": "오목",
+    "status": "active",
+    "focus": true,
+    "visible": true,
+    "order": 7,
+    "version": "0.1.0",
+    "entry": "/games/omok/index.html",
+    "assets": "/games/omok/assets/",
+    "multiplayer": "local",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "vegas",
+    "name": "라스베가스",
+    "status": "beta",
+    "focus": false,
+    "visible": true,
+    "order": 8,
+    "version": "0.1.0",
+    "entry": "/games/vegas/index.html",
+    "assets": "/games/vegas/assets/",
+    "multiplayer": "none",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "indian",
+    "name": "인디언포커",
+    "status": "beta",
+    "focus": false,
+    "visible": true,
+    "order": 9,
+    "version": "0.1.0",
+    "entry": "/games/indian/index.html",
+    "assets": "/games/indian/assets/",
+    "multiplayer": "none",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "celestia",
+    "name": "셀레스티아",
+    "status": "beta",
+    "focus": false,
+    "visible": true,
+    "order": 10,
+    "version": "0.1.0",
+    "entry": "/games/celestia/index.html",
+    "assets": "/games/celestia/assets/",
+    "multiplayer": "none",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "coup",
+    "name": "쿠",
+    "status": "beta",
+    "focus": false,
+    "visible": true,
+    "order": 11,
+    "version": "0.1.0",
+    "entry": "/games/coup/index.html",
+    "assets": "/games/coup/assets/",
+    "multiplayer": "none",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "janggi",
+    "name": "장기",
+    "status": "archived",
+    "focus": false,
+    "visible": false,
+    "order": 12,
+    "version": "0.1.0",
+    "entry": "/games/janggi/index.html",
+    "assets": "/games/janggi/assets/",
+    "multiplayer": "local",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "chess",
+    "name": "체스",
+    "status": "archived",
+    "focus": false,
+    "visible": false,
+    "order": 13,
+    "version": "0.1.0",
+    "entry": "/games/chess/index.html",
+    "assets": "/games/chess/assets/",
+    "multiplayer": "local",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "gostop",
+    "name": "고스톱",
+    "status": "archived",
+    "focus": false,
+    "visible": false,
+    "order": 14,
+    "version": "0.1.0",
+    "entry": "/games/gostop/index.html",
+    "assets": "/games/gostop/assets/",
+    "multiplayer": "none",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  {
+    "id": "seotda",
+    "name": "섯다",
+    "status": "archived",
+    "focus": false,
+    "visible": false,
+    "order": 15,
+    "version": "0.1.0",
+    "entry": "/games/seotda/index.html",
+    "assets": "/games/seotda/assets/",
+    "multiplayer": "none",
+    "orientation": [
+      "portrait",
+      "landscape"
+    ]
+  }
+]
