@@ -19,7 +19,7 @@
     background:linear-gradient(180deg,#dff3ff 0%,#eef9e4 62%,#b7e2a8 62.5%,#9fd48f 100%)}
   @media(prefers-color-scheme:dark){.cc-setup-art{background:linear-gradient(180deg,#274b5c 0%,#2c5340 62%,#3d6b4a 62.5%,#33593f 100%)}}
   .cc-setup-art .fig{position:absolute;bottom:4px;width:74px;filter:drop-shadow(0 4px 4px rgba(93,70,51,.25))}
-  .cc-setup-art .fig svg{width:100%;display:block}
+  .cc-setup-art .fig img{width:100%;height:auto;display:block}
   .cc-setup-art .deco{position:absolute;pointer-events:none}
   #viewChacha .field>span{color:var(--cc-ink)}
   #viewChacha .seg button{background:var(--cc-paper);border:2px solid var(--cc-line);border-radius:16px;color:var(--sub)}
@@ -28,15 +28,14 @@
   #viewChacha .start-btn{background:linear-gradient(180deg,#ff9ec4,#f279a9);box-shadow:0 5px 0 var(--cc-pink-d),var(--shadow);border-radius:18px}
   #viewChacha .start-btn:active{box-shadow:0 2px 0 var(--cc-pink-d)}
   #viewChacha details.rules{background:var(--cc-cream);border:2px solid var(--cc-line);border-radius:20px;color:var(--cc-ink)}
-  .cc-chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .cc-chars button{
-    border:2px solid var(--cc-line);border-radius:18px;background:linear-gradient(180deg,var(--cc-paper) 62%,#cdeec2 62.5%);
-    min-height:44px;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;
-    font-weight:800;font-size:13px;color:var(--sub);transition:all .13s;
-  }
-  @media(prefers-color-scheme:dark){.cc-chars button{background:linear-gradient(180deg,var(--cc-paper) 62%,#33593f 62.5%)}}
-  .cc-chars button svg{width:46px;height:54px}
-  .cc-chars button[aria-pressed="true"]{border-color:var(--cc-pink);color:var(--cc-ink);box-shadow:0 3px 0 var(--cc-pink);transform:translateY(-2px)}
+  .cc-myprofile{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;
+    border:2px solid var(--cc-line);background:linear-gradient(180deg,var(--cc-paper) 62%,#bfe3b4 62.5%)}
+  @media(prefers-color-scheme:dark){.cc-myprofile{background:linear-gradient(180deg,var(--cc-paper) 62%,#33593f 62.5%)}}
+  .cc-myfig{flex:none;width:52px}
+  .cc-myfig img{width:100%;height:auto;display:block}
+  .cc-myname{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+  .cc-myname b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cc-myname small{font-size:12px;font-weight:700;color:var(--cc-sub)}
 
   /* player strip */
   .cc-players{display:flex;gap:6px;margin:2px 0 8px}
@@ -49,7 +48,7 @@
   .cc-pcard.turn-pop{animation:ccTurnPop .45s ease}
   @keyframes ccTurnPop{35%{transform:translateY(-5px) scale(1.03)}}
   .cc-pcard .fig{flex:0 0 auto;width:32px}
-  .cc-pcard .fig svg{width:100%;display:block}
+  .cc-pcard .fig img{width:100%;height:auto;display:block}
   .cc-pcard .who{min-width:0;flex:1}
   .cc-pcard .nm{font-weight:800;font-size:13px;line-height:1.2;color:var(--cc-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cc-pcard .sub2{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--sub);font-weight:700;line-height:1.3;white-space:nowrap}
@@ -70,7 +69,7 @@
     box-shadow:0 3px 0 rgba(93,70,51,.08);
   }
   .cc-target .fig{flex:0 0 auto;width:34px}
-  .cc-target .fig svg{width:100%;display:block}
+  .cc-target .fig img{width:100%;height:auto;display:block}
   .cc-target .txt{font-size:14px;line-height:1.4;color:var(--cc-ink);min-width:0}
   .cc-target .txt b{font-size:15px}
   .cc-target .txt .jump{display:block;font-size:12px;color:var(--cc-pink-d);font-weight:800}
@@ -144,7 +143,7 @@
 
   /* pawns */
   .cc-pawn{
-    position:absolute;width:11.6%;z-index:6;transform:translate(-50%,-94%);
+    position:absolute;width:13.4%;z-index:6;transform:translate(-50%,-94%);
     transition:left .55s ease,top .55s ease;pointer-events:none;
   }
   .cc-pawn::after{
@@ -152,7 +151,7 @@
     width:72%;height:12%;border-radius:50%;background:rgba(70,90,55,.32);filter:blur(1.5px);z-index:-1;
   }
   .cc-pawn .fig-wrap{filter:drop-shadow(0 3px 3px rgba(93,70,51,.28))}
-  .cc-pawn svg{width:100%;display:block}
+  .cc-pawn .fig-wrap img{width:100%;height:auto;display:block}
   .cc-pawn.hopping .fig-wrap{animation:ccHop .55s ease}
   @keyframes ccHop{
     0%,100%{transform:translateY(0) scale(1,1)}
@@ -238,12 +237,12 @@
   /* win overlay */
   .cc-win{position:relative;overflow:hidden;margin:-28px -24px;padding:28px 24px;border-radius:26px}
   .cc-win .win-fig{width:104px;margin:0 auto;animation:ccWinBounce 1s ease-in-out infinite}
-  .cc-win .win-fig svg{width:100%;display:block}
+  .cc-win .win-fig img{width:100%;height:auto;display:block}
   @keyframes ccWinBounce{50%{transform:translateY(-9px) rotate(-2deg)}}
   .cc-confetti{position:absolute;top:-16px;pointer-events:none;animation:ccFall linear forwards}
   @keyframes ccFall{to{transform:translateY(430px) rotate(560deg);opacity:.15}}
   .cc-confirm-fig{width:72px;margin:0 auto}
-  .cc-confirm-fig svg{width:100%;display:block}
+  .cc-confirm-fig img{width:100%;height:auto;display:block}
 
   @media (prefers-reduced-motion:reduce){
     .cc-path.landing,.cc-path.landing::before,.cc-pawn.hopping .fig-wrap,.cc-pawn.wiggle .fig-wrap,
@@ -254,3 +253,38 @@
   .cc-confirm .row-btns button.primary,.cc-win .row-btns button.primary{
     background:#ffe3ee;border:2px solid #ff9ec4;color:#5d4633;box-shadow:0 3px 0 #ff9ec4}
 
+
+  /* ---------- 보드 잘림·아이콘·흩어진 배열 (2026-12-27 메모) ---------- */
+  /* vw 기준이면 PC 모바일 보기(390px 칸)에서 보드가 칸을 넘쳐 양쪽이 잘린다 */
+  .cc-board{width:min(100%,540px)}
+  @media(max-height:760px) and (max-width:640px){
+    .cc-board{width:min(100%,calc(100dvh - 330px))}
+  }
+  .cc-icon-img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+  .cc-path .cc-icon-img{width:88%;height:88%;transform:translateY(4%)}
+  .cc-target .find .pic .cc-icon-img{width:100%;height:100%}
+  .cc-oct .back .cc-icon-img{width:90%;height:90%}
+  .cc-setup-art .deco .cc-icon-img{width:100%;height:auto}
+  /* 가운데 타일: 격자 대신 매 판 흩어진 배열 */
+  .cc-center{display:block;width:54%;aspect-ratio:1}
+  .cc-oct{
+    position:absolute;width:21.5%;aspect-ratio:1;min-height:0;
+    transform:translate(-50%,-50%) rotate(var(--rot,0deg));
+  }
+  .cc-oct:not(:disabled):active .inner{scale:.93}
+  /* 가로형: 왼쪽 보드, 오른쪽 정보 */
+  @media(orientation:landscape) and (max-height:560px){
+    html:not(.mobile-view).game-playing #viewChacha .game-wrap{max-width:920px}
+    html:not(.mobile-view) #ccGame{
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-areas:"board players" "board target" "board msg" "board btns";
+      gap:6px 14px;align-items:start;
+    }
+    html:not(.mobile-view) .cc-board{
+      grid-area:board;width:min(100%,calc(100dvh - 96px));margin:16px auto 0;
+    }
+    html:not(.mobile-view) .cc-players{grid-area:players}
+    html:not(.mobile-view) .cc-target{grid-area:target;margin-bottom:0}
+    html:not(.mobile-view) .cc-msg{grid-area:msg;margin-top:2px}
+    html:not(.mobile-view) #ccGame .row-btns{grid-area:btns}
+  }

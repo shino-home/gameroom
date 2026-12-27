@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>치이카와 차차 · 보드방앗간</title>
+<title>동숲 차차 · 보드방앗간</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/profile.css">
+<link rel="stylesheet" href="/shared/mobile-view.css">
+<script src="/shared/mobile-view.js"></script>
 <link rel="stylesheet" href="/shared/game.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/games/chacha/style.css">
 <link rel="stylesheet" href="/shared/viewport.css">
 </head>
 <body>
@@ -21,7 +24,7 @@
 <div class="game-wrap">
   <div class="backbar">
     <button class="back-btn" id="ccBackBtn">‹ 보드방앗간</button>
-    <h2>치이카와 차차</h2>
+    <h2>동숲 차차</h2>
     <span class="sub">기억력 · 2~4명</span>
   </div>
 
@@ -52,8 +55,8 @@
         </div>
       </div>
       <div class="field" id="ccCharField">
-        <span>내 캐릭터</span>
-        <div class="cc-chars" id="ccCharPick"></div>
+        <span>내 말</span>
+        <div class="cc-myprofile" id="ccCharPick"></div>
       </div>
       <button class="start-btn" id="ccStartBtn">게임 시작</button>
     </div>
@@ -90,7 +93,8 @@
   <div class="box" id="overlayBox"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/shared/profile.js"></script>
 <script src="/shared/common.js"></script>
-<script src="game.js"></script>
+<script src="/games/chacha/game.js"></script>
 <script src="/shared/viewport.js"></script>
 </body></html>
