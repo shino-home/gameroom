@@ -70,6 +70,10 @@
   .vg-pchip.active{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 18px var(--c)}
   .vg-pchip.done{opacity:.5}
   .vg-pchip .vg-die{width:34px;height:34px;flex:none}
+  .vg-ava{width:36px;height:36px;box-shadow:0 0 0 3px var(--c,#c9a44a),0 2px 5px rgba(0,0,0,.45)}
+  .vg-rank .vg-ava{width:34px;height:34px}
+  .vg-gain .nm{display:flex;align-items:center;gap:7px}
+  .vg-ava.sm{width:26px;height:26px;box-shadow:0 0 0 2px rgba(201,164,74,.7)}
   .vg-pchip .who{min-width:0;flex:1}
   .vg-pchip .nm{font-weight:800;font-size:13.5px;color:#fff;white-space:nowrap;display:flex;gap:5px;align-items:center}
   .vg-pchip .nm em{font-style:normal;font-size:9.5px;font-weight:900;color:var(--vg-sub);border:1px solid var(--vg-line);border-radius:999px;padding:1.5px 6px}

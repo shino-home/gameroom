@@ -37,9 +37,12 @@ NG.vegas={
     var count=+opts.count;
     vg={count:count,diff:+opts.diff,round:0,over:false,sound:true,
         settle:null,history:[],lastPlaced:0,dealAnim:false,rollAnim:false,
-        players:ngPlayerNames(count).map(function(n,i){
-          return {name:n,isAI:i>0,money:0,diceLeft:8,whiteLeft:count===2?2:0};
-        })};
+        players:(function(){
+          var ids=BangProfile.assign(count);
+          return ngPlayerNames(count).map(function(n,i){
+            return {name:n,isAI:i>0,profileId:ids[i],money:0,diceLeft:8,whiteLeft:count===2?2:0};
+          });
+        })()};
     vgStartRound();
   }
 };
@@ -210,7 +213,7 @@ function vgFinalOverlay(rows,winners){
     var rank=1+rows.filter(function(x){ return x.score>r.score; }).length;
     var hist=vg.history.map(function(g,i){ return (i+1)+'R +'+g[r.idx]; }).join(' · ');
     return '<div class="rrow'+(rank===1?' first':'')+'"><span class="rk">'+rank+'위</span>'+
-      vgDieHtml(rank===1?6:3,r.idx,'width:34px;height:34px')+
+      BangProfile.avatarHtml(vg.players[r.idx].profileId,'vg-ava')+
       '<span>'+esc(r.name)+(r.idx>0?' (AI)':'')+
       '<span class="hist">'+hist+'</span></span>'+
       '<span class="sc">'+r.score+'<small>만</small></span></div>';
@@ -417,7 +420,8 @@ function vgSettleHtml(){
       '<div class="line">'+lines.join('<br>')+'</div></div>';
   }).join('');
   var gains=vg.players.map(function(p,i){
-    return '<div class="vg-gain"><div class="nm">'+esc(p.name)+' 이번 라운드</div>'+
+    return '<div class="vg-gain"><div class="nm">'+BangProfile.avatarHtml(p.profileId,'vg-ava sm')+
+      '<span>'+esc(p.name)+' 이번 라운드</span></div>'+
       '<div class="amt">+'+st.gains[i]+'만</div>'+
       '<div class="tot">누적 '+p.money+'만</div></div>';
   }).join('');
@@ -439,7 +443,7 @@ function vgRender(){
     var done=p.diceLeft+p.whiteLeft===0;
     var col=VG_COLORS[i%VG_COLORS.length].c;
     return '<div class="vg-pchip'+(active?' active':'')+(done&&!vg.settle?' done':'')+'" style="--c:'+col+'">'+
-      vgDieHtml(6,i)+
+      BangProfile.avatarHtml(p.profileId,'vg-ava')+
       '<span class="who"><span class="nm">'+esc(p.name)+
       (i===0?'<em>나</em>':'<em>AI</em>')+(active?'<span class="vg-turn">차례</span>':'')+'</span>'+
       '<span class="sub">주사위 '+p.diceLeft+'개'+
