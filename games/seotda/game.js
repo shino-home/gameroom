@@ -92,10 +92,13 @@ NG.seotda={
     var count=+opts.count;
     sd={count:count,diff:+opts.diff,handNo:0,starter:0,over:false,pot:0,currentBet:0,
         showdown:false,sound:true,settle:null,stamp:null,dealAnim:false,revealAnim:false,prevPot:-1,
-        players:ngPlayerNames(count).map(function(n,i){
-          return {name:n,isAI:i>0,chips:1000,cards:[],bet:0,folded:false,acted:false,
-                  lastAct:'',lastCls:'',paid:0};
-        })};
+        players:(function(){
+          var ids=BangProfile.assign(count);
+          return ngPlayerNames(count).map(function(n,i){
+            return {name:n,isAI:i>0,profileId:ids[i],chips:1000,cards:[],bet:0,folded:false,acted:false,
+                    lastAct:'',lastCls:'',paid:0};
+          });
+        })()};
     sdStartHand(0);
   }
 };
@@ -354,38 +357,12 @@ function sdEndGame(){
   sdRender();
 }
 /* ---- seotda graphics helpers (hwatu cards shared with gostop) ---- */
-var SD_AV=[
-  {bg:'#fde8d8',cloth:'#5e1f33',hat:'sangtu'},
-  {bg:'#dce9f5',cloth:'#2e5fa3',hat:'gat'},
-  {bg:'#e6f0dc',cloth:'#2e6b4f',hat:'dugeon'},
-  {bg:'#f7e3ea',cloth:'#8a5a1e',hat:'gat2'}
-];
+/* 플레이어 초상 : 공통 프로필 캐릭터 얼굴 */
+var sdPreview=null;
 function sdAvatar(idx,mood){
-  var a=SD_AV[idx%SD_AV.length];
-  var mouth=mood==='happy'?'<path d="M42 62q8 8 16 0" fill="none" stroke="#6b4226" stroke-width="3.4" stroke-linecap="round"/>'
-    :mood==='sad'?'<path d="M43 66q7-6 14 0" fill="none" stroke="#6b4226" stroke-width="3.4" stroke-linecap="round"/>'
-    :'<path d="M44 63q6 5 12 0" fill="none" stroke="#6b4226" stroke-width="3.2" stroke-linecap="round"/>';
-  var hat='';
-  if(a.hat==='gat'||a.hat==='gat2'){
-    hat='<path d="M22 34q28-14 56 0l4 7q-32-10-64 0z" fill="#2b2118"/>'+
-      '<path d="M36 30q2-16 14-18q12 2 14 18q-14-6-28 0z" fill="#3a2c1e"/>'+
-      '<circle cx="50" cy="20" r="3.4" fill="'+(a.hat==='gat'?'#d9a441':'#c0392b')+'"/>';
-  }else if(a.hat==='dugeon'){
-    hat='<path d="M27 38q3-17 23-17t23 17q-11-7-23-7t-23 7z" fill="#7a4a5e"/>'+
-      '<path d="M27 38q23-9 46 0l-2 6q-21-8-42 0z" fill="#5e3547"/>';
-  }else{
-    hat='<path d="M26 40q4-20 24-20t24 20q-12-9-24-9t-24 9z" fill="#4a3421"/>'+
-      '<circle cx="50" cy="17" r="6" fill="#4a3421"/>';
-  }
-  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+
-    '<circle cx="50" cy="50" r="47" fill="'+a.bg+'"/>'+
-    '<path d="M24 100q4-22 26-22t26 22z" fill="'+a.cloth+'"/>'+
-    '<path d="M42 80l8 12 8-12-8-3z" fill="#fff8ea"/>'+
-    '<circle cx="50" cy="52" r="25" fill="#f7d9b8"/>'+hat+
-    '<circle cx="41" cy="53" r="3" fill="#2b2118"/><circle cx="59" cy="53" r="3" fill="#2b2118"/>'+
-    '<ellipse cx="34" cy="61" rx="5" ry="3.2" fill="#f2a0a8" opacity=".8"/>'+
-    '<ellipse cx="66" cy="61" rx="5" ry="3.2" fill="#f2a0a8" opacity=".8"/>'+
-    mouth+'</svg>';
+  var id=(sd&&sd.players&&sd.players[idx])?sd.players[idx].profileId
+    :(sdPreview||(sdPreview=BangProfile.assign(4)))[idx%4];
+  return BangProfile.avatarHtml(id,mood==='sad'?'bp-sad':'');
 }
 /* ---- sound (WebAudio synth, mute toggle) ---- */
 var sdAudioCtx=null;
