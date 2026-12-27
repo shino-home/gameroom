@@ -7,6 +7,13 @@ wireSeg('dvModeSeg',function(v){
 wireSeg('dvCountSeg',function(){});
 wireSeg('dvDiffSeg',function(){});
 wireSeg('dvJokerSeg',function(){});
+/* 설정 화면 주인공: 내 캐릭터와 상대 캐릭터가 타일 뒤에 서 있다 */
+(function dvSetupHero(){
+  var ids=BangProfile.assign(3);
+  $('dvSetupChars').innerHTML=[ids[1],ids[0],ids[2]].map(function(id,i){
+    return '<span class="dv-hero-fig'+(i===1?' main':'')+'">'+BangProfile.figureHtml(id)+'</span>';
+  }).join('');
+})();
 
 function dvTileKey(t){ return t.color+':'+t.num; }
 function dvCmp(a,b){ /* a<b ? -1 : a>b ? 1 : 0 ; joker handled by caller */
@@ -52,12 +59,13 @@ function dvStart(){
     if(joker) pool.push({color:c,num:-1,revealed:false});
   });
   shuffle(pool);
-  var deal=count===4?3:4, players=[];
+  var deal=(count===2||count===3)?4:3, players=[];
+  var ids=BangProfile.assign(count), mine=BangProfile.get();
   for(var i=0;i<count;i++){
     var hand=pool.splice(0,deal);
     players.push({
-      name:mode==='solo'?(i===0?'나':'AI '+i):'플레이어 '+(i+1),
-      isAI:mode==='solo'&&i>0,
+      name:i===0?mine.nickname:(mode==='solo'?['민트','코코','두부'][i-1]:'플레이어 '+(i+1)),
+      isAI:mode==='solo'&&i>0, profileId:ids[i],
       tiles:dvSortHand(hand), alive:true
     });
   }
@@ -137,8 +145,8 @@ function dvStartTurn(){
   dv.drawnFresh=!!dv.drawn; dv.turnFresh=true; dv.msgKind='';
   dv.phase=p.isAI?'ai':'guess';
   dvMsg('<b>'+esc(p.name)+'</b> 차례.'+
-    (dv.drawn?' 타일을 한 장 뽑았어.':' 남은 타일이 없어서 바로 맞혀야 해.')+
-    (p.isAI?'': ' 상대 타일을 골라 숫자를 맞혀봐.'));
+    (dv.drawn?' 타일을 뽑았어.':' 남은 타일이 없어 바로 맞혀야 해.')+
+    (p.isAI?'': ' 상대의 숨은 타일을 골라줘.'));
   dvRender();
   if(p.isAI) dvLater(dvAiGuess,950);
 }
@@ -157,7 +165,8 @@ function dvCheckEnd(){
     dvMsg('<b>'+esc(w.name)+'</b> 승리! 마지막까지 남았어.');
     dvLog(w.name+' 승리!');
     dvRender();
-    showOverlay('<div class="dv-overlay-card"><div class="dv-win-mark">✦</div><h3>'+esc(w.name)+' 승리!</h3>'+
+    showOverlay('<div class="dv-overlay-card"><div class="dv-win-ava">'+
+      BangProfile.avatarHtml(w.profileId)+'</div><h3>'+esc(w.name)+' 승리!</h3>'+
       '<p>마지막까지 타일을 숨긴 사람이 이겼어.</p>'+
       '<div class="dv-win-tiles" aria-hidden="true">'+
       '<span class="dv-tile black"><span class="dv-num">0</span></span>'+
@@ -475,12 +484,15 @@ function dvRender(){
   dv.players.forEach(function(p,pi){
     if(pi===dv.viewer) return;
     var hiddenCount=p.tiles.filter(function(t){ return !t.revealed; }).length;
+    /* 처음부터 4명 기준으로 작게: 상대 줄 높이가 타일 높이를 넘지 않게 */
+    var otw=p.tiles.length<=4?44:p.tiles.length===5?38:p.tiles.length===6?33:p.tiles.length===7?30:27;
     html+='<div class="dv-opp'+(pi===dv.turn&&!dv.over?' active':'')+(p.alive?'':' out')+
       (pi===dv.turn&&dv.turnFresh?' turn-fresh':'')+'">'+
-      '<div class="head"><span class="plate">'+esc(p.name)+'</span><span class="meta">'+
+      '<div class="head">'+BangProfile.avatarHtml(p.profileId,'dv-ava')+
+      '<span class="plate">'+esc(p.name)+'</span><span class="meta">'+
       (!p.alive?'<span class="tag">탈락</span> · ':'')+
       (pi===dv.turn&&!dv.over?'<span class="tag">차례</span> · ':'')+
-      '숨은 타일 '+hiddenCount+'장</span></div><div class="dv-row">';
+      '숨은 '+hiddenCount+'장</span></div><div class="dv-row" style="--tw:'+otw+'px">';
     p.tiles.forEach(function(t,ti){
       var pickable=humanTurn&&dv.phase==='guess'&&p.alive&&!t.revealed;
       html+=dvTileHtml(t,{
@@ -494,15 +506,13 @@ function dvRender(){
     html+='</div></div>';
   });
   $('dvOpponents').innerHTML=html;
-  /* pad */
-  var showPad=humanTurn&&dv.phase==='guess';
+  /* pad : 타일을 고른 뒤에만 작게 뜬다 */
+  var showPad=humanTurn&&dv.phase==='guess'&&!!dv.sel;
   $('dvPadWrap').hidden=!showPad;
   if(showPad){
-    var selTile=dv.sel?dv.players[dv.sel.p].tiles[dv.sel.t]:null;
-    var known=selTile?dvKnownNums(selTile.color):{};
-    $('dvPadHead').innerHTML=selTile
-      ? '<b>'+esc(dvTilePos(dv.sel.p,dv.sel.t))+'</b> — 몇 번일까?'
-      : '먼저 상대의 숨은 타일을 골라줘';
+    var selTile=dv.players[dv.sel.p].tiles[dv.sel.t];
+    var known=dvKnownNums(selTile.color);
+    $('dvPadHead').innerHTML='<b>'+esc(dvTilePos(dv.sel.p,dv.sel.t))+'</b> — 몇 번일까?';
     var pad='';
     for(var n=0;n<=11;n++){
       pad+='<button data-num="'+n+'" aria-pressed="'+(dv.selNum===n)+'"'+
@@ -514,20 +524,22 @@ function dvRender(){
     }
     $('dvPad').innerHTML=pad;
     var btn=$('dvGuessBtn');
-    var ready=!!(dv.sel&&dv.selNum!==null&&dv.selNum!==undefined);
+    var ready=dv.selNum!==null&&dv.selNum!==undefined;
     btn.disabled=!ready;
-    btn.textContent=!dv.sel?'상대 타일을 골라줘'
-      :!ready?'숫자를 골라줘'
-      :dvTilePos(dv.sel.p,dv.sel.t)+' → '+(dv.selNum<0?'조커':dv.selNum)+' 맞히기';
+    btn.textContent=!ready?'숫자를 골라줘'
+      :(dv.selNum<0?'조커':dv.selNum)+'이라고 맞히기';
   }
   $('dvChoiceBtns').hidden=!(humanTurn&&dv.phase==='choice');
   /* mine */
   var me=dv.players[dv.viewer];
   var myHidden=me.tiles.filter(function(t){ return !t.revealed; }).length;
-  var mineHtml='<div class="head"><b>'+esc(me.name)+' 타일</b>'+
+  var mineCount=me.tiles.length+((dv.drawn&&dv.viewer===dv.turn)?1:0);
+  var mtw=mineCount<=4?50:mineCount===5?46:mineCount===6?42:mineCount===7?38:mineCount===8?34:31;
+  var mineHtml='<div class="head">'+BangProfile.avatarHtml(me.profileId,'dv-ava')+
+    '<b>'+esc(me.name)+' 타일</b>'+
     (dv.viewer===dv.turn&&!dv.over?'<span class="tag">차례</span>':'')+
     (!me.alive?'<span class="tag">탈락</span>':'')+
-    '<span class="pool">숨은 타일 '+myHidden+'장 · 남은 타일 '+dv.pool.length+'장</span></div><div class="dv-row">';
+    '<span class="pool">숨은 '+myHidden+'장 · 남은 타일 '+dv.pool.length+'장</span></div><div class="dv-row" style="--tw:'+mtw+'px">';
   if(dv.phase==='pass'){
     mineHtml+='<span class="dv-pass-note">차례인 사람만 볼 수 있어.</span>';
   }else{

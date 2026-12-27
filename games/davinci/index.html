@@ -11,8 +11,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/profile.css">
+<link rel="stylesheet" href="/shared/mobile-view.css">
+<script src="/shared/mobile-view.js"></script>
 <link rel="stylesheet" href="/shared/game.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/games/davinci/style.css">
 <link rel="stylesheet" href="/shared/viewport.css">
 </head>
 <body>
@@ -27,17 +30,24 @@
 
   <div id="dvSetup">
     <div class="panel">
-      <div class="dv-setup-art" aria-hidden="true">
-        <span class="dv-tile black"><span class="dv-num">3</span></span>
-        <span class="dv-tile white"><span class="dv-num">7</span></span>
-        <span class="dv-tile black hidden-tile"><span class="dv-num">◆</span></span>
-        <span class="dv-tile white"><span class="dv-num">11</span></span>
+      <div class="dv-setup-hero" aria-hidden="true">
+        <div class="dv-setup-chars" id="dvSetupChars"></div>
+        <div class="dv-setup-art">
+          <span class="dv-tile black"><span class="dv-num">3</span></span>
+          <span class="dv-tile white"><span class="dv-num">7</span></span>
+          <span class="dv-tile black hidden-tile"><span class="dv-num">◆</span></span>
+          <span class="dv-tile white hidden-tile"><span class="dv-num">◆</span></span>
+          <span class="dv-tile white"><span class="dv-num">11</span></span>
+        </div>
+        <p class="dv-setup-cap">숨은 숫자를 맞혀라</p>
       </div>
+      <div class="dv-setup-opts">
+      <div class="dv-setup-grid">
       <div class="field">
         <span>플레이 방식</span>
         <div class="seg" id="dvModeSeg">
-          <button data-v="solo" aria-pressed="true">혼자 AI랑<small>AI와 대결</small></button>
-          <button data-v="local" aria-pressed="false">같이 하기<small>한 기기로 번갈아</small></button>
+          <button data-v="solo" aria-pressed="true">혼자 AI랑</button>
+          <button data-v="local" aria-pressed="false">같이 하기</button>
         </div>
       </div>
       <div class="field">
@@ -47,29 +57,32 @@
           <button data-v="3" aria-pressed="false">3명</button>
           <button data-v="4" aria-pressed="false">4명</button>
         </div>
-        <div class="hint">2~3명은 4장씩, 4명은 3장씩 나눠 가져.</div>
+        <div class="hint">2~3명은 4장씩, 4명은 3장씩.</div>
       </div>
       <div class="field" id="dvDiffField">
         <span>AI 난이도</span>
         <div class="seg" id="dvDiffSeg">
-          <button data-v="0" aria-pressed="false">쉬움<small>대충 찍어</small></button>
-          <button data-v="1" aria-pressed="true">보통<small>후보를 좁혀</small></button>
-          <button data-v="2" aria-pressed="false">어려움<small>확률 계산</small></button>
+          <button data-v="0" aria-pressed="false">쉬움</button>
+          <button data-v="1" aria-pressed="true">보통</button>
+          <button data-v="2" aria-pressed="false">어려움</button>
         </div>
       </div>
       <div class="field">
         <span>조커 타일</span>
         <div class="seg" id="dvJokerSeg">
-          <button data-v="0" aria-pressed="true">없이 하기<small>검/흰 0~11만</small></button>
-          <button data-v="1" aria-pressed="false">넣고 하기<small>조커 2장 추가</small></button>
+          <button data-v="0" aria-pressed="true">없이</button>
+          <button data-v="1" aria-pressed="false">넣고</button>
         </div>
-        <div class="hint">조커는 원하는 자리에 끼워 넣을 수 있어.</div>
+        <div class="hint">조커는 원하는 자리에 끼워.</div>
+      </div>
       </div>
       <button class="start-btn" id="dvStartBtn">게임 시작</button>
+      </div>
     </div>
     <details class="rules">
       <summary>게임 방법</summary>
       <ul>
+        <li>시작할 때 2~3명은 4장씩, 4명은 3장씩 나눠 가져.</li>
         <li>검은 타일과 흰 타일, 각각 0~11까지 있어. 내 타일은 작은 수부터 왼쪽에 세워. 같은 숫자면 검은 타일이 왼쪽이야.</li>
         <li>내 차례에 타일을 한 장 뽑고, 상대 타일 하나를 골라 숫자를 맞혀.</li>
         <li><b>맞히면</b> 그 타일이 공개돼. 계속 맞힐지, 여기서 멈출지 고를 수 있어. 멈추면 뽑은 타일을 숨긴 채로 내 줄에 끼워.</li>
@@ -83,6 +96,7 @@
   <div id="dvGame" hidden>
     <div class="dv-table"><div class="dv-felt">
       <div id="dvOpponents"></div>
+      <div class="dv-mine" id="dvMine"></div>
       <div class="dv-console">
         <div class="msgbar" id="dvMsg"></div>
         <div id="dvPadWrap" hidden>
@@ -97,7 +111,6 @@
           <button id="dvStopBtn">여기서 멈추기</button>
         </div>
       </div>
-      <div class="dv-mine" id="dvMine"></div>
     </div></div>
     <div class="dv-logbox">
       <h3>기 록</h3>
@@ -116,7 +129,8 @@
   <div class="box" id="overlayBox"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/shared/profile.js"></script>
 <script src="/shared/common.js"></script>
-<script src="game.js"></script>
+<script src="/games/davinci/game.js"></script>
 <script src="/shared/viewport.js"></script>
 </body></html>

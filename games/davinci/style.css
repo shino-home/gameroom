@@ -35,12 +35,62 @@
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 0 54px rgba(0,0,0,.34),0 16px 34px rgba(0,0,0,.42);
     padding:20px 18px 18px;
   }
-  .dv-setup-art{display:flex;justify-content:center;align-items:flex-end;gap:9px;padding:2px 0 18px}
-  .dv-setup-art .dv-tile{width:42px;height:59px;font-size:21px}
-  .dv-setup-art .dv-tile:nth-child(1){transform:rotate(-6deg) translateY(3px)}
-  .dv-setup-art .dv-tile:nth-child(2){transform:rotate(-2deg)}
-  .dv-setup-art .dv-tile:nth-child(3){transform:rotate(2deg) translateY(-4px)}
-  .dv-setup-art .dv-tile:nth-child(4){transform:rotate(5deg) translateY(2px)}
+  /* 설정 히어로: 캐릭터와 큰 타일이 주인공, 선택은 아래 작게 */
+  .dv-setup-hero{
+    position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;
+    padding:14px 10px 12px;text-align:center;
+    background:
+      radial-gradient(ellipse 90% 62% at 50% -6%,rgba(255,226,170,.34),transparent 60%),
+      radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.4px) 0 0/7px 7px,
+      linear-gradient(175deg,#3a6e52,#2c5741 58%,#22452f);
+    box-shadow:inset 0 0 0 1px rgba(201,164,92,.5),inset 0 -26px 34px rgba(0,0,0,.34),0 10px 22px rgba(0,0,0,.32);
+  }
+  .dv-setup-hero::after{
+    content:"";position:absolute;left:6%;right:6%;bottom:34px;height:14px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(0,0,0,.42),transparent 68%);
+  }
+  .dv-setup-chars{display:flex;justify-content:center;align-items:flex-end;gap:6px;position:relative;z-index:1}
+  .dv-hero-fig{width:74px;filter:drop-shadow(0 6px 7px rgba(0,0,0,.4))}
+  .dv-hero-fig.main{width:96px;z-index:2;margin:0 -4px}
+  .dv-hero-fig img{width:100%;height:auto;display:block}
+  .dv-setup-art{display:flex;justify-content:center;align-items:flex-end;gap:7px;margin-top:-16px;position:relative;z-index:2}
+  .dv-setup-art .dv-tile{width:46px;height:65px;font-size:23px}
+  .dv-setup-art .dv-tile:nth-child(1){transform:rotate(-7deg) translateY(4px)}
+  .dv-setup-art .dv-tile:nth-child(2){transform:rotate(-3deg)}
+  .dv-setup-art .dv-tile:nth-child(3){transform:translateY(-5px)}
+  .dv-setup-art .dv-tile:nth-child(4){transform:rotate(3deg)}
+  .dv-setup-art .dv-tile:nth-child(5){transform:rotate(7deg) translateY(4px)}
+  .dv-setup-cap{
+    margin:12px 0 0;font-family:"Noto Serif KR",serif;font-weight:800;font-size:17px;
+    letter-spacing:.14em;color:var(--dv-brass-l);text-shadow:0 2px 6px rgba(0,0,0,.5);
+    position:relative;z-index:2;
+  }
+  /* 선택은 2열로 작게 */
+  .dv-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+  .dv-setup-grid .field{margin-bottom:12px;min-width:0}
+  .dv-setup-grid .field>span{font-size:13px;margin-bottom:6px}
+  .dv-setup-grid .seg{gap:6px}
+  .dv-setup-grid .seg button{min-width:0;min-height:40px;padding:7px 4px;font-size:13.5px;border-radius:11px;white-space:nowrap}
+  .dv-setup-grid .field .hint{font-size:11.5px;margin-top:5px}
+  @media(max-width:420px){
+    .dv-hero-fig{width:64px}.dv-hero-fig.main{width:84px}
+    .dv-setup-art .dv-tile{width:41px;height:58px;font-size:20px}
+    .dv-setup-cap{font-size:15px}
+  }
+  /* 가로형: 왼쪽 히어로, 오른쪽 선택 */
+  @media(orientation:landscape) and (max-height:560px){
+    html:not(.mobile-view) #viewDavinci .game-wrap{max-width:900px}
+    html:not(.mobile-view) #viewDavinci .panel{
+      display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:stretch;
+      padding:14px;
+    }
+    html:not(.mobile-view) .dv-setup-hero{margin-bottom:0;display:flex;flex-direction:column;justify-content:center}
+    html:not(.mobile-view) .dv-hero-fig{width:62px}
+    html:not(.mobile-view) .dv-hero-fig.main{width:80px}
+    html:not(.mobile-view) .dv-setup-art .dv-tile{width:40px;height:56px;font-size:20px}
+    html:not(.mobile-view) .dv-setup-opts{display:flex;flex-direction:column;justify-content:center}
+    html:not(.mobile-view) #viewDavinci details.rules{margin-top:10px}
+  }
   #viewDavinci .field>span{font-family:"Noto Serif KR",serif;font-weight:800;letter-spacing:.03em;color:var(--dv-ivory)}
   #viewDavinci .field .hint{color:var(--dv-muted)}
   #viewDavinci .seg button{
@@ -95,6 +145,9 @@
   }
   .dv-opp.out{opacity:.48;filter:saturate(.55)}
   .dv-opp .head{flex:0 0 82px;min-width:0;text-align:center}
+  .dv-ava{width:38px;height:38px;margin:0 auto 4px;box-shadow:0 0 0 2px rgba(217,185,110,.65),0 2px 5px rgba(0,0,0,.4)}
+  .dv-mine .head .dv-ava{width:32px;height:32px;margin:0}
+  .dv-win-ava{width:84px;height:84px;margin:0 auto 6px}
   .dv-opp .plate{
     display:block;padding:6px 5px 5px;border-radius:10px;
     background:linear-gradient(180deg,#8a6d3b,#6b5228);color:#fff6dd;
@@ -113,9 +166,9 @@
 
   /* tiles : real game pieces */
   .dv-tile{
-    --tw:48px;width:var(--tw);aspect-ratio:34/48;border-radius:8px;border:none;padding:0;position:relative;
-    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
-    font-family:Cinzel,"Noto Serif KR",serif;font-weight:700;font-size:calc(var(--tw)*.52);line-height:1;
+    width:var(--tw,48px);aspect-ratio:34/48;border-radius:8px;border:none;padding:0;position:relative;
+    display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;min-width:0;
+    font-family:Cinzel,"Noto Serif KR",serif;font-weight:700;font-size:calc(var(--tw,48px)*.52);line-height:1;
     transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
     -webkit-tap-highlight-color:transparent;user-select:none;
   }
@@ -134,9 +187,8 @@
     box-shadow:0 5px 0 #a68d5e,0 10px 15px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 10px rgba(150,118,66,.30);
   }
   .dv-tile.white::before{border:1px solid rgba(122,90,40,.42)}
-  .dv-opp .dv-tile{--tw:clamp(38px,10.8vw,47px)}
-  .dv-mine .dv-tile{--tw:clamp(42px,11.8vw,54px)}
-  .dv-tile.hidden-tile{font-size:calc(var(--tw)*.34)}
+  .dv-opp .dv-tile,.dv-mine .dv-tile{width:var(--tw,48px)}
+  .dv-tile.hidden-tile{font-size:calc(var(--tw,48px)*.34)}
   .dv-tile.black.hidden-tile{
     background:
       repeating-linear-gradient(45deg,rgba(201,164,92,.13) 0 2px,transparent 2px 9px),
@@ -310,4 +362,109 @@
   @media (prefers-reduced-motion:reduce){
     .dv-tile.pickable,.dv-opp.turn-fresh .plate,.dv-win-mark{animation:none !important}
     .dv-tile.anim-reveal,.dv-tile.anim-wrong,.dv-tile.anim-insert,.dv-tile.anim-draw{animation-duration:.01s !important}
+  }
+
+  /* ---------- one-screen compact (390x844 / 844x390) ---------- */
+  #viewDavinci .game-history-button{white-space:nowrap;flex:0 0 auto;color:var(--dv-ivory);
+    border:1px solid rgba(201,164,92,.65);border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;
+    background:linear-gradient(180deg,rgba(255,240,210,.14),rgba(0,0,0,.22))}
+  html.game-playing #viewDavinci .backbar{margin-bottom:6px}
+  html.game-playing #viewDavinci .backbar h2{font-size:21px}
+  html.game-playing #viewDavinci .back-btn{min-height:36px;padding:6px 12px 6px 9px;font-size:13px}
+  @media(max-width:560px){ html.game-playing #viewDavinci .backbar .sub{display:none} }
+  html.game-playing #viewDavinci .dv-table{padding:8px;border-radius:24px}
+  html.game-playing #viewDavinci .dv-felt{padding:9px 10px 10px;border-radius:18px}
+  .dv-opp{gap:8px;padding:5px 7px;margin-bottom:4px}
+  .dv-opp .head{flex:0 0 57px}
+  .dv-opp .plate{padding:5px 3px 4px;font-size:13px}
+  .dv-opp .meta{margin-top:4px;font-size:10.5px}
+  .dv-row{justify-content:flex-start;gap:6px;padding-top:11px;flex-wrap:nowrap}
+  .dv-opp .dv-tile,.dv-mine .dv-tile{width:var(--tw)}
+  .dv-mine{margin-top:5px;padding:6px 8px 8px}
+  .dv-mine .head{margin-bottom:0}
+  .dv-mine .head b{font-size:14px}
+  .dv-mine .dv-row{justify-content:center;padding-top:13px}
+  .dv-rack{height:9px;margin-top:6px}
+  .dv-drawn-wrap{gap:9px;margin-left:8px}
+  .dv-console{margin:7px 1px 0}
+  #viewDavinci .msgbar{padding:9px 13px;font-size:14px;min-height:42px;
+    display:flex;align-items:center;justify-content:center}
+  .dv-pad-head{margin:8px 2px 6px;font-size:12.5px}
+  .dv-pad{gap:6px}
+  .dv-pad button{min-height:44px;font-size:18px;border-radius:10px}
+  #viewDavinci .row-btns{margin-top:8px}
+  #viewDavinci .row-btns button{min-height:47px;font-size:14.5px}
+  #viewDavinci .dv-bottom{margin-top:8px}
+  #viewDavinci .dv-bottom button{min-height:42px;font-size:13.5px}
+  @media(orientation:landscape) and (max-height:520px){
+    html.game-playing #viewDavinci .game-wrap{max-width:900px}
+    html.game-playing #viewDavinci .dv-felt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+      gap:2px 14px;align-items:start}
+    html.game-playing #viewDavinci #dvOpponents{grid-column:1}
+    html.game-playing #viewDavinci .dv-mine{grid-column:1;margin-top:2px}
+    html.game-playing #viewDavinci .dv-console{grid-column:2;grid-row:1 / span 2;margin-top:2px}
+    html.game-playing #viewDavinci .backbar h2{font-size:19px}
+    html.game-playing #viewDavinci .back-btn{min-height:32px}
+    .dv-opp{padding:2px 6px;margin-bottom:1px}
+    .dv-row{padding-top:8px}
+    .dv-opp .dv-tile{width:min(var(--tw),34px);font-size:17px}
+    .dv-mine .dv-tile{width:min(var(--tw),37px);font-size:18px}
+    .dv-opp .dv-tile.hidden-tile,.dv-mine .dv-tile.hidden-tile{font-size:12px}
+    .dv-mine{padding:3px 8px 5px}
+    .dv-mine .dv-row{padding-top:9px}
+    .dv-rack{display:none}
+    #viewDavinci .msgbar{min-height:37px;padding:7px 12px;font-size:13.5px}
+    .dv-pad-head{margin:6px 2px 5px}
+    .dv-pad button{min-height:37px;font-size:16px}
+    #viewDavinci .row-btns button{min-height:41px}
+    #viewDavinci .dv-bottom{margin-top:6px}
+    #viewDavinci .dv-bottom button{min-height:33px;font-size:12.5px}
+  }
+
+  /* 세로: 안내·숫자판은 상대와 내 타일 사이, 남은 높이는 상대 줄이 나눠 가짐 */
+  @media(orientation:portrait){
+    html.game-playing #viewDavinci .dv-felt{
+      display:flex;flex-direction:column;min-height:calc(100dvh - 148px);
+    }
+    html.game-playing #viewDavinci #dvOpponents{order:1;display:flex;flex-direction:column;flex:1}
+    html.game-playing #viewDavinci .dv-opp{flex:1;align-items:center}
+    html.game-playing #viewDavinci .dv-console{order:2}
+    html.game-playing #viewDavinci .dv-mine{order:3}
+  }
+  /* 가로: 타일 크게, 콘솔은 세로 가운데 */
+  @media(orientation:landscape) and (max-height:520px){
+    html:not(.mobile-view) .dv-opp .dv-tile{width:min(var(--tw),44px);font-size:22px}
+    html:not(.mobile-view) .dv-mine .dv-tile{width:min(var(--tw),48px);font-size:24px}
+    html:not(.mobile-view) .dv-opp .dv-tile.hidden-tile,
+    html:not(.mobile-view) .dv-mine .dv-tile.hidden-tile{font-size:15px}
+    html:not(.mobile-view) #viewDavinci .dv-console{align-self:center;width:100%}
+    html:not(.mobile-view) .dv-opp .head{flex-basis:64px}
+  }
+
+  /* ---------- 2026-12-27 메모: 4명 기준 상대 줄 높이 줄이기 ---------- */
+  /* 이름표를 타일 옆에 붙여 가로로: 아바타 왼쪽, 이름·상태는 그 옆 두 줄 */
+  .dv-opp{gap:7px;padding:4px 7px;margin-bottom:3px}
+  .dv-opp .head{
+    flex:0 0 auto;display:grid;grid-template-columns:30px auto;
+    grid-template-rows:auto auto;column-gap:6px;align-items:center;text-align:left;
+  }
+  .dv-opp .head .dv-ava{grid-row:1 / span 2;width:30px;height:30px;margin:0}
+  .dv-opp .plate{padding:2px 7px;font-size:12.5px;border-radius:8px;justify-self:start}
+  .dv-opp .meta{margin-top:2px;font-size:10px;line-height:1.3;white-space:nowrap}
+  .dv-row{padding-top:9px}
+  @media(orientation:portrait){
+    html.game-playing #viewDavinci .dv-felt{min-height:calc(100dvh - 186px)}
+  }
+  @media(orientation:landscape) and (max-height:520px){
+    .dv-opp{padding:2px 6px;margin-bottom:1px}
+    .dv-opp .head{grid-template-columns:26px auto}
+    .dv-opp .head .dv-ava{width:26px;height:26px}
+    .dv-opp .plate{font-size:12px;padding:1px 6px}
+    .dv-row{padding-top:7px}
+  }
+  @media(orientation:landscape) and (max-height:520px){
+    html:not(.mobile-view) .dv-opp .dv-tile{width:min(var(--tw),40px);font-size:20px}
+    html:not(.mobile-view) .dv-mine .dv-tile{width:min(var(--tw),44px);font-size:22px}
+    html:not(.mobile-view) .dv-opp .dv-tile.hidden-tile,
+    html:not(.mobile-view) .dv-mine .dv-tile.hidden-tile{font-size:13px}
   }
