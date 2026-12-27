@@ -10,10 +10,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/shared/base.css">
-<link rel="stylesheet" href="/shared/mobile-view.css">
-<script src="/shared/mobile-view.js"></script>
-<link rel="stylesheet" href="/lobby/style.css">
+<link rel="stylesheet" href="assets/shared/base.css">
+<link rel="stylesheet" href="assets/shared/mobile-view.css">
+<script src="assets/shared/mobile-view.js"></script>
+<link rel="stylesheet" href="assets/lobby/style.css">
 </head>
 <body>
 <!-- ===================== HUB ===================== -->
@@ -23,7 +23,7 @@
     <h1>보드<span class="hl">방앗간</span></h1>
     <p class="intro">골라서 바로 한 판, 혼자 AI랑도 돼</p>
     <button type="button" id="profileBtn" class="profile-btn" aria-haspopup="dialog" aria-label="내 프로필 바꾸기">
-      <span class="profile-avatar"><img id="profileImg" src="/shared/characters/face/p01.webp" alt="" draggable="false"></span>
+      <span class="profile-avatar"><img id="profileImg" src="assets/shared/characters/face/p01.webp" alt="" draggable="false" decoding="async"></span>
       <span class="profile-meta">
         <span class="profile-name" id="profileName">나</span>
         <span class="profile-hint">프로필 바꾸기</span>
@@ -87,7 +87,7 @@
 <div class="profile-overlay" id="profileOverlay" hidden>
   <div class="profile-pop" role="dialog" aria-modal="true" aria-labelledby="profilePopTitle">
     <div class="profile-pop-head">
-      <span class="profile-avatar big"><img id="profilePopImg" src="/shared/characters/face/p01.webp" alt="" draggable="false"></span>
+      <span class="profile-avatar big"><img id="profilePopImg" src="assets/shared/characters/face/p01.webp" alt="" draggable="false" decoding="async"></span>
       <div class="profile-pop-fields">
         <h2 id="profilePopTitle">내 프로필</h2>
         <label class="profile-nick-label" for="profileNick">닉네임</label>
@@ -103,5 +103,6 @@
     <button type="button" class="profile-done" id="profileDone">완료</button>
   </div>
 </div>
-<script src="/shared/profile.js"></script>
-<script src="/lobby/main.js"></script></body></html>
+<script src="assets/shared/sound.js"></script>
+<script src="assets/shared/profile.js"></script>
+<script src="assets/lobby/main.js"></script></body></html>
