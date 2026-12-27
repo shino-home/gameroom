@@ -1,22 +1,7 @@
-# 보드게임 멀티툴
+# 보드방앗간
 
-친구랑 링크로 같이 하는 보드게임 모음. 게임을 하나씩 쌓아가는 저장소.
+Node 22 권장. 저장소 루트에서 npm --prefix server ci 후 npm --prefix server start 실행.
+http://localhost:3000/ 에서 핵심 7개, /?lab 에서 실험실 4개를 연다.
+보관작 4개는 [게임 목록](config/games.json)의 entry로 직접 연다. 파일 더블클릭 대신 HTTP를 사용한다.
 
-## 게임 목록
-
-- **뱅** (`bang.html`) — 서부 총잡이 카드게임. 서버 심판 구조라 방장이 없어도 친구들끼리 방 만들어서 할 수 있음.
-
-## 구조
-
-- `index.html` — 게임 목록 메인 페이지
-- `bang.html` — 뱅 클라이언트 (화면·입력만)
-- `server/` — 뱅 서버 (규칙·AI·타이머, Node + WebSocket)
-- `render.yaml` — Render 배포 설정
-
-## 배포 (Render)
-
-Render 대시보드에서 New > Blueprint 로 이 저장소를 고르면 `render.yaml`대로 만들어진다.
-수동으로 만들 거면: New > Web Service > 저장소 선택 후
-Root Directory: `server` / Build Command: `npm install` / Start Command: `npm start`
-
-배포 후 서비스 주소가 `bang-relay.onrender.com`이 아니면 `bang.html`의 `serverUrl()` 주소를 실제 주소로 고쳐야 한다.
+[구조](docs/ARCHITECTURE.md) · [진행](PROGRESS.md) · [다음 작업](NEXT_TASK.md) · [개발 규칙](AGENTS.md)
