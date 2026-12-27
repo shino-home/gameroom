@@ -1,6 +1,4 @@
 # 다음 작업
 
-사용자 승인 전까지 main 병합 및 운영 배포를 보류한다.
-승인 후 main 갱신 여부와 진행 중인 뱅 방을 확인하고 기존 gameroom 서비스 한 곳에 반영한다. 자동 배포가 시작되면 중복 배포하지 않는다.
-docs/ARCHITECTURE.md의 복구 기준을 확인한다. 운영 /healthz, /, /?lab, 11개 공개 카드, 보관 미노출, 정적 파일, /bang.html 및 /ws 방 생성과 재접속을 모바일과 PC에서 확인한 뒤 배포 커밋과 URL을 기록한다.
-추가 검증은 tests/browser.cjs의 완주 및 실기기 점검부터 진행한다. 이후 games/chacha, games/sparrow, games/omok 중 첫 개선 대상을 협의한다.
+1차 배포 결과는 PROGRESS.md에 기록했다. 다음 작업은 실기기에서 뱅 가로 전환과 재접속, 각 게임 터치 영역, 저장값 호환성을 확인하고 tests/browser.cjs에 완주 검증을 보강하는 것이다. 게임 종료 및 재시작 후 이전 입력과 타이머가 남지 않아야 한다.
+이후 games/chacha, games/sparrow, games/omok 중 첫 개선 대상과 그래픽 방향을 사용자와 협의한다. 추가 운영 배포는 별도 승인을 받는다.
