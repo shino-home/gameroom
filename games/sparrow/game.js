@@ -2,119 +2,48 @@
 var MJ_TYPES=['1','2','3','4','5','6','7','8','9','발','중'];
 var mj=null;
 
-/* ---- sparrow characters (hand-drawn SVG) ---- */
-var MJ_BIRDS=[
-  {body:'#c98d5a',dark:'#a96f3e',belly:'#fff3df',cheek:'#ffb59d',acc:'leaf'},
-  {body:'#7fd1b9',dark:'#4fae94',belly:'#eafff6',cheek:'#ffb59d',acc:'ribbon'},
-  {body:'#8a5a3b',dark:'#6b4226',belly:'#f7e3c8',cheek:'#ffab91',acc:'scarf'},
-  {body:'#f2e4c8',dark:'#d9c49a',belly:'#fffdf6',cheek:'#ffb59d',acc:'cap'},
-  {body:'#f6b8c8',dark:'#e58aa5',belly:'#fff0f4',cheek:'#ff8fab',acc:'flower'}
-];
-function mjSparrow(idx,mood){
-  var b=MJ_BIRDS[idx%MJ_BIRDS.length];
-  var eye,beak;
-  if(mood==='happy'){
-    eye='<path d="M24 30q3.5-4 7 0M37 30q3.5-4 7 0" fill="none" stroke="#3a2a18" stroke-width="2.4" stroke-linecap="round"/>';
-    beak='<path d="M30 35h8l-4 5.5z" fill="#f2994a"/><path d="M31.5 40.5q2.5 2 5 0" fill="none" stroke="#c46a1e" stroke-width="1.6" stroke-linecap="round"/>';
-  }else if(mood==='sad'){
-    eye='<circle cx="27.5" cy="31" r="2.4" fill="#3a2a18"/><circle cx="40.5" cy="31" r="2.4" fill="#3a2a18"/>'+
-      '<path d="M23.5 25.5l7 2.5M44.5 25.5l-7 2.5" stroke="#3a2a18" stroke-width="2" stroke-linecap="round"/>';
-    beak='<path d="M30.5 36h7l-3.5 4.5z" fill="#f2994a"/><path d="M30.5 44q3.5-2.2 7 0" fill="none" stroke="#c46a1e" stroke-width="1.6" stroke-linecap="round"/>';
-  }else if(mood==='wow'){
-    eye='<circle cx="27.5" cy="30" r="3.4" fill="#3a2a18"/><circle cx="40.5" cy="30" r="3.4" fill="#3a2a18"/>'+
-      '<circle cx="28.6" cy="28.8" r="1.2" fill="#fff"/><circle cx="41.6" cy="28.8" r="1.2" fill="#fff"/>';
-    beak='<ellipse cx="34" cy="38.5" rx="3.4" ry="4" fill="#a83227"/><path d="M30.5 35.5h7l-3.5 3z" fill="#f2994a"/>';
-  }else{
-    eye='<circle cx="27.5" cy="30" r="2.7" fill="#3a2a18"/><circle cx="40.5" cy="30" r="2.7" fill="#3a2a18"/>'+
-      '<circle cx="28.4" cy="29" r="1" fill="#fff"/><circle cx="41.4" cy="29" r="1" fill="#fff"/>';
-    beak='<path d="M30 35h8l-4 5.5z" fill="#f2994a"/>';
+/* ---- theme images : /games/sparrow/assets/themes/<theme>/ (tray, felt, wood, chars/, tiles/) ---- */
+var MJ_THEMES={
+  'jade-room':{
+    tray:'tray.webp',felt:'felt.webp',wood:'wood.webp',
+    chars:['orange','mint','brown','cream','pink']
   }
-  var acc='';
-  if(b.acc==='leaf') acc='<path d="M34 9q9-7 14-2q-2 8-11 8q-4-1-3-6z" fill="#4fae5c"/><path d="M35 13q6-4 11-5" fill="none" stroke="#2e7d43" stroke-width="1.6" stroke-linecap="round"/>';
-  else if(b.acc==='ribbon') acc='<path d="M44 12l10-5q2 6-3 10zM44 12l-2-10q7 0 9 7z" fill="#e0584a"/><circle cx="45" cy="12" r="3.4" fill="#cf4438"/>';
-  else if(b.acc==='scarf') acc='<path d="M18 44q16 8 32 0l-1.5 7q-14.5 6-29 0z" fill="#cf4438"/><path d="M44 49l3 9-7 1-1-8z" fill="#a83227"/>';
-  else if(b.acc==='cap') acc='<path d="M19 17q15-12 30 0l-2 4q-13-6-26 0z" fill="#2e7d5b"/><rect x="15" y="18" width="38" height="4.5" rx="2.2" fill="#1f5c40"/>';
-  else if(b.acc==='flower') acc='<g fill="#ff8fab"><circle cx="47" cy="9" r="4"/><circle cx="53" cy="13" r="4"/><circle cx="50" cy="19" r="4"/><circle cx="43" cy="17" r="4"/><circle cx="43" cy="10" r="4"/></g><circle cx="47.5" cy="14" r="3.2" fill="#ffc53d"/>';
-  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+
-    '<path d="M14 44q-9 3-11 12q8 1 14-5z" fill="'+b.dark+'"/>'+
-    '<ellipse cx="34" cy="37" rx="21" ry="20" fill="'+b.body+'"/>'+
-    '<ellipse cx="36" cy="45" rx="12.5" ry="10.5" fill="'+b.belly+'"/>'+
-    '<path d="M16 34q-3 13 6 19q5-9 2-19q-4-3-8 0z" fill="'+b.dark+'" opacity=".85"/>'+
-    '<path d="M28 17q1-6 6-8M34 16q4-5 9-5" fill="none" stroke="'+b.dark+'" stroke-width="2.6" stroke-linecap="round"/>'+
-    '<circle cx="21" cy="37" r="4.4" fill="'+b.cheek+'" opacity=".75"/>'+
-    '<circle cx="47" cy="37" r="4.4" fill="'+b.cheek+'" opacity=".75"/>'+
-    eye+beak+acc+
-    '<path d="M28 57v3M40 57v3" stroke="#c46a1e" stroke-width="2.2" stroke-linecap="round"/></svg>';
+};
+var MJ_THEME_NAME='jade-room';
+var MJ_THEME=MJ_THEMES[MJ_THEME_NAME];
+function mjThemeUrl(path){ return '/games/sparrow/assets/themes/'+MJ_THEME_NAME+'/'+path; }
+function mjApplyTheme(){
+  var v=document.getElementById('viewNg');
+  if(!v) return;
+  v.dataset.mjTheme=MJ_THEME_NAME;
+  v.style.setProperty('--mjx-tray-img','url("'+mjThemeUrl(MJ_THEME.tray)+'")');
+  v.style.setProperty('--mjx-felt-img','url("'+mjThemeUrl(MJ_THEME.felt)+'")');
+  v.style.setProperty('--mjx-wood-img','url("'+mjThemeUrl(MJ_THEME.wood)+'")');
+}
+/* 플레이어 초상 : 공통 프로필 캐릭터 얼굴 (나는 내가 고른 것, AI는 나머지 중 겹치지 않게) */
+var mjPreview=null;
+function mjProfileId(idx){
+  if(mj&&mj.players&&mj.players[idx]) return mj.players[idx].profileId;
+  if(!mjPreview) mjPreview=BangProfile.assign(5);
+  return mjPreview[idx%mjPreview.length];
+}
+function mjSparrow(idx,mood){
+  return BangProfile.avatarHtml(mjProfileId(idx),
+    'mjx-char-img'+(mood&&mood!=='normal'?' '+mood:''));
 }
 
-/* ---- mahjong tile art (hand-drawn SVG) ---- */
-function mjStick(x,y,w,h,color){
-  var seg=h/3;
-  return '<g><rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="'+color+'"/>'+
-    '<path d="M'+(x-w/2+1)+' '+(y-h/2+seg)+'h'+(w-2)+'M'+(x-w/2+1)+' '+(y+h/2-seg)+'h'+(w-2)+'" stroke="rgba(255,250,240,.75)" stroke-width="1.5"/>'+
-    '<circle cx="'+x+'" cy="'+y+'" r="'+(w*0.21)+'" fill="rgba(255,250,240,.9)"/></g>';
-}
-var MJ_G='#2e9e5b',MJ_B='#2b6cb0',MJ_R='#d64541',MJ_DG='#1f7a4d';
-function mjBambooArt(n,red){
-  var C=function(c){ return red?(c===MJ_R?'#c22f2f':'#e0655f'):c; };
-  var s='';
-  function row(y,xs,h,w,colors){
-    xs.forEach(function(x,i){ s+=mjStick(x,y,w,h,C(colors[i%colors.length])); });
-  }
-  if(n===2){ row(27,[30],21,9,[MJ_B]); row(53,[30],21,9,[MJ_G]); }
-  else if(n===3){ row(23,[30],17,8.5,[MJ_B]); row(50,[19,41],19,8.5,[MJ_G,MJ_R]); }
-  else if(n===4){ row(27,[19,41],20,8.5,[MJ_G,MJ_B]); row(53,[19,41],20,8.5,[MJ_B,MJ_G]); }
-  else if(n===5){ row(25,[18,42],18,8,[MJ_G,MJ_B]); row(40,[30],18,8,[MJ_R]); row(56,[18,42],18,8,[MJ_B,MJ_G]); }
-  else if(n===6){ row(22,[19,41],15,8,[MJ_G,MJ_G]); row(40,[19,41],15,8,[MJ_B,MJ_B]); row(58,[19,41],15,8,[MJ_B,MJ_B]); }
-  else if(n===7){ row(19,[30],13,7.5,[MJ_R]); row(35,[19,41],14,7.5,[MJ_G,MJ_G]); row(51,[19,41],14,7.5,[MJ_B,MJ_B]); row(65,[19,41],12,7.5,[MJ_B,MJ_B]); }
-  else if(n===8){ row(20,[19,41],13,7.5,[MJ_B,MJ_B]); row(35,[19,41],13,7.5,[MJ_G,MJ_G]); row(50,[19,41],13,7.5,[MJ_G,MJ_G]); row(65,[19,41],12,7.5,[MJ_B,MJ_B]); }
-  else if(n===9){ row(21,[15,30,45],14,7,[MJ_B,MJ_B,MJ_B]); row(39,[15,30,45],14,7,[MJ_R,MJ_R,MJ_R]); row(57,[15,30,45],14,7,[MJ_G,MJ_G,MJ_G]); }
-  return s;
-}
+/* ---- mahjong tile art (theme tiles/*.webp) ---- */
+var MJ_TILE_IMG={'발':'bal','중':'jung','back':'back'};
+function mjTileImgSrc(t){ return mjThemeUrl('tiles/'+(MJ_TILE_IMG[t]||(t+'sak'))+'.webp'); }
+MJ_TYPES.concat(['back']).forEach(function(t){ var im=new Image(); im.src=mjTileImgSrc(t); });
+[MJ_THEME.tray,MJ_THEME.felt,MJ_THEME.wood].forEach(function(f){ var im=new Image(); im.src=mjThemeUrl(f); });
 function mjTileSvg(tile){
   var t=tile.t,red=!!tile.red;
-  var face=red?'#fff1e8':'#fffaf0';
-  var edge=red?'#e0a08e':'#d9c9a3';
-  var side=red?'#b8543f':'#4d8a68';
-  var art='',label='',labelColor='#7a6a4a';
-  if(t==='발'){
-    art='<text x="30" y="52" text-anchor="middle" font-size="37" font-weight="800" fill="#1f7a4d" font-family="\'Noto Serif KR\',serif">發</text>';
-    label='발';
-  }else if(t==='중'){
-    art='<rect x="13" y="14" width="34" height="42" rx="5" fill="none" stroke="#d64541" stroke-width="2.4"/>'+
-      '<text x="30" y="50" text-anchor="middle" font-size="33" font-weight="800" fill="#cf4438" font-family="\'Noto Serif KR\',serif">中</text>';
-    label='중 · 적'; labelColor='#cf4438';
-  }else{
-    var n=+t;
-    if(n===1){
-      art='<g transform="translate(4,8) scale(.82)">'+
-        '<path d="M14 44q-9 3-11 12q8 1 14-5z" fill="#a96f3e"/>'+
-        '<ellipse cx="34" cy="37" rx="21" ry="20" fill="'+(red?'#e0655f':'#c98d5a')+'"/>'+
-        '<ellipse cx="36" cy="45" rx="12.5" ry="10.5" fill="#fff3df"/>'+
-        '<path d="M16 34q-3 13 6 19q5-9 2-19q-4-3-8 0z" fill="#a96f3e" opacity=".85"/>'+
-        '<circle cx="21" cy="37" r="4.4" fill="#ffb59d" opacity=".8"/><circle cx="47" cy="37" r="4.4" fill="#ffb59d" opacity=".8"/>'+
-        '<circle cx="27.5" cy="30" r="2.7" fill="#3a2a18"/><circle cx="40.5" cy="30" r="2.7" fill="#3a2a18"/>'+
-        '<path d="M30 35h8l-4 5.5z" fill="#f2994a"/>'+
-        '<path d="M34 9q9-7 14-2q-2 8-11 8q-4-1-3-6z" fill="#4fae5c"/></g>';
-    }else{
-      art=mjBambooArt(n,red);
-    }
-    label=n+'삭'+(red?' · 적':'');
-    if(red) labelColor='#cf4438';
-  }
-  var badge='';
-  if(t!=='발'&&t!=='중'){
-    badge='<circle cx="13.5" cy="13.5" r="8" fill="'+(red?'#cf4438':'#2e7d5b')+'" stroke="#fffaf0" stroke-width="1.6"/>'+
-      '<text x="13.5" y="17.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" font-family="Pretendard,sans-serif">'+t+'</text>';
-  }
-  return '<svg viewBox="0 0 60 84" aria-hidden="true">'+
-    '<rect x="3" y="8" width="54" height="73" rx="8" fill="'+side+'"/>'+
-    '<rect x="3" y="3" width="54" height="73" rx="8" fill="'+face+'" stroke="'+edge+'" stroke-width="1.6"/>'+
-    '<rect x="6.5" y="6.5" width="47" height="66" rx="6" fill="none" stroke="rgba(180,150,90,.35)" stroke-width="1"/>'+
-    '<path d="M7 8q23-4 46 0l0 7q-23-4-46 0z" fill="rgba(255,255,255,.55)"/>'+
-    art+badge+
-    '<text x="30" y="77" text-anchor="middle" font-size="10.5" font-weight="800" fill="'+labelColor+'" font-family="Pretendard,sans-serif">'+label+'</text>'+
-    '</svg>';
+  return '<span class="mjt-face'+(red?' red':'')+'">'+
+    '<img src="'+mjTileImgSrc(t)+'" alt="" draggable="false">'+
+    (red?'<span class="mjt-redmark" aria-hidden="true">적</span>':'')+
+    '</span>'+
+    '<span class="mjt-lab'+(red?' red':'')+'">'+t+'</span>';
 }
 function mjTileName(tile){
   if(tile.t==='발') return '발';
@@ -131,7 +60,7 @@ function mjTileHtml(tile,cls,noDora){
 function mjBacksHtml(count,freshLast){
   var s='';
   for(var i=0;i<count;i++){
-    s+='<span class="mjt-back'+(freshLast&&i===count-1?' fresh':'')+'"></span>';
+    s+='<span class="mjt-back'+(freshLast&&i===count-1?' fresh':'')+'"><img src="'+mjTileImgSrc('back')+'" alt="" draggable="false"></span>';
   }
   return s;
 }
@@ -228,6 +157,35 @@ function mjEval5(hand,doraType){
   return v;
 }
 
+/* 소리 : 코드로 만드는 짧은 효과음 */
+var mjSnd={ctx:null,
+  ac:function(){
+    if(!this.ctx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return null;
+      this.ctx=new AC();
+    }
+    if(this.ctx.state==='suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone:function(freq,dur,type,vol,delay){
+    var ctx=this.ac(); if(!ctx) return;
+    var t=ctx.currentTime+(delay||0);
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.12,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  },
+  click:function(){ this.tone(1200,0.05,'triangle',0.07); },
+  alert:function(){ this.tone(880,0.14,'triangle',0.14); this.tone(1175,0.2,'triangle',0.14,0.12); },
+  win:function(){
+    var notes=[659,784,988,1319];
+    for(var i=0;i<notes.length;i++) this.tone(notes[i],0.24,'triangle',0.13,i*0.11);
+  }
+};
+
 /* ---- game definition ---- */
 NG.sparrow={
   name:'참새작',desc:'패 6장으로 몸통 두 개. 5점 이상이면 오를 수 있는 미니 마작.',
@@ -239,15 +197,15 @@ NG.sparrow={
       '</div><div class="mjx-setup-tiles">'+
       [{t:'3',red:false},{t:'4',red:false},{t:'5',red:true},{t:'발',red:false},{t:'중',red:true}]
         .map(function(t){ return mjTileHtml(t,'w34',true); }).join('')+
-      '</div><div class="mjx-setup-cap">참새들의 비취 마작방</div></div>';
+      '</div><div class="mjx-setup-cap">비취 마작방</div></div>';
   },
   setup:[
     {key:'count',label:'인원 (나 포함)',def:'3',
      options:[['2','2명'],['3','3명'],['4','4명'],['5','5명']],
-     hint:'각자 40점으로 시작해. AI 참새들과 한 테이블에 앉아.'},
-    {key:'rounds',label:'길이',def:'1',
-     options:[['1','짧게','친 한 바퀴'],['2','길게','친 두 바퀴']],
-     hint:'친이 모두에게 한 번씩 돌아가면 종료. 길게는 두 바퀴를 돌아.'},
+     hint:'각자 40점으로 시작해. AI들과 한 테이블에 앉아.'},
+    {key:'rounds',label:'라운드',def:'std',
+     options:[['std','정석','선 한 바퀴'],['fast','빠른게임','선 반 바퀴']],
+     hint:'정석은 선이 모두에게 한 번씩 돌아가면 종료. 빠른게임은 그 절반 국수만 돌아.'},
     {key:'diff',label:'AI 난이도',def:'1',
      options:[['0','쉬움','실수가 잦아'],['1','보통','적당히 잘해'],['2','어려움','최적에 가깝게']]}
   ],
@@ -257,7 +215,7 @@ NG.sparrow={
     '점수: 연속 몸통 +1, 같은 패 몸통 +2, 적패 1장마다 +1, 도라와 같은 종류 1장마다 +1, 탕야오(1·9·발·중 없음) +1, 찬타(양쪽 몸통이 끝패 중심) +2.',
     '역만: 올그린 +10, 진요 +15, 슈퍼레드 +20. 몸통 점수는 따로 더해.',
     '뽑아서 오르면 <b>쯔모</b>(모두가 나눠 냄), 남이 버린 패로 오르면 <b>론</b>(버린 사람이 전부 냄). 내가 버린 종류의 패로는 론할 수 없어.',
-    '친이 오르면 +2점 보너스(5점 조건에는 포함 안 됨). 패산이 다 떨어지면 그 국은 무승부야.'
+    '선이 오르면 +2점 보너스(5점 조건에는 포함 안 됨). 패산이 다 떨어지면 그 국은 무승부야.'
   ],
   rulesHtml:function(){
     var T=function(t,red){ return mjTileHtml({t:t,red:!!red},'w34',true); };
@@ -267,7 +225,7 @@ NG.sparrow={
       [T('발')+T('발')+T('발'),'<b>점수</b> 연속 몸통 +1, 같은 패 몸통 +2, 도라와 같은 종류 1장마다 +1, 탕야오(1·9·발·중 없음) +1, 찬타(양쪽 몸통이 끝패 중심) +2.'],
       [T('8')+T('8')+T('8'),'<b>역만</b> 올그린(2·3·4·6·8·발만) +10, 진요(1·9·발·중만) +15, 슈퍼레드(전부 적패) +20. 몸통 점수는 따로 더해.'],
       [T('1')+T('9'),'<b>쯔모</b>는 모두가 나눠 내고 <b>론</b>은 버린 사람이 전부 내. 내가 버린 종류로는 론할 수 없어(후리텐).'],
-      [T('7'),'<b>친</b>이 오르면 +2점 보너스(5점 조건에는 포함 안 됨). 친은 국마다 다음 사람으로 넘어가고, 패산이 다 떨어지면 무승부야.']
+      [T('7'),'<b>선</b>이 오르면 +2점 보너스(5점 조건에는 포함 안 됨). 선은 국마다 다음 사람으로 넘어가고, 패산이 다 떨어지면 무승부야.']
     ];
     return rows.map(function(r){
       return '<li class="mjx-rule"><span class="ric">'+r[0]+'</span><span>'+r[1]+'</span></li>';
@@ -275,12 +233,16 @@ NG.sparrow={
   },
   start:function(opts){
     var count=+opts.count;
-    mj={count:count,diff:+opts.diff,totalHands:count*(+opts.rounds),
+    mj={count:count,diff:+opts.diff,
+        totalHands:opts.rounds==='fast'?Math.max(2,Math.ceil(count/2)):count,
         handNo:0,dealer:Math.floor(Math.random()*count),over:false,busy:false,
         phase:'play',sel:-1,lastDiscard:null,result:null,dealAnim:false,drawAnim:false,
-        players:ngPlayerNames(count).map(function(n,i){
-          return {name:n,isAI:i>0,points:40,hand:[],discards:[]};
-        })};
+        players:(function(){
+          var ids=BangProfile.assign(count);
+          return ngPlayerNames(count).map(function(n,i){
+            return {name:n,isAI:i>0,profileId:ids[i],points:40,hand:[],discards:[]};
+          });
+        })()};
     mjStartHand();
   }
 };
@@ -302,7 +264,7 @@ function mjStartHand(){
   mj.wall=wall;
   mj.turn=mj.dealer;
   mj.drawn=null;
-  ngLog(mj.handNo+'국 시작 · 친은 '+esc(mj.players[mj.dealer].name)+' · 도라 '+mjTileName(mj.dora));
+  ngLog(mj.handNo+'국 시작 · 선은 '+esc(mj.players[mj.dealer].name)+' · 도라 '+mjTileName(mj.dora));
   mjBeginTurn();
 }
 function mjBeginTurn(){
@@ -319,6 +281,7 @@ function mjBeginTurn(){
   }else{
     var s=mjScoreHand(p.hand,mj.dora.t);
     if(s&&s.score>=5){
+      mjSnd.alert();
       ngMsg('뽑은 패는 <b>'+mjTileName(tile)+'</b>. 몸통 두 개에 <b>'+s.score+'점</b>이야. 쯔모할 수 있어!');
     }else if(s){
       ngMsg('뽑은 패는 <b>'+mjTileName(tile)+'</b>. 몸통은 됐는데 '+s.score+'점으로 5점에 못 미쳐. 버릴 패를 골라.');
@@ -367,6 +330,7 @@ function mjDiscard(playerIdx,tileIdx){
   mj.pendingAiRons=aiRons;
   if(humanRon){
     mj.pendingRon=humanRon;
+    mjSnd.alert();
     ngMsg('<b>'+esc(p.name)+'</b>가 버린 <b>'+mjTileName(tile)+'</b>로 론할 수 있어! <b>'+humanRon.score.score+'점</b>이야.');
     mjRender();
     return;
@@ -406,7 +370,7 @@ function mjWinMulti(wins,kind,discarderIdx){
   wins.forEach(function(w){
     var total=w.score.score+(w.idx===mj.dealer?2:0);
     var detail=w.score.detail.slice();
-    if(w.idx===mj.dealer) detail.push('친 보너스 +2');
+    if(w.idx===mj.dealer) detail.push('선 보너스 +2');
     var got=0;
     if(kind==='tsumo'){
       var share=Math.ceil(total/(mj.count-1));
@@ -423,6 +387,7 @@ function mjWinMulti(wins,kind,discarderIdx){
   });
   mj.result={wins:winInfos,kind:kind,discarder:discarderIdx,deltas:mj._deltas.slice()};
   mj._deltas=null;
+  mjSnd.win();
   mjEndHand(wins,lines.join('<br>'));
 }
 function mjEndHand(wins,msg){
@@ -432,6 +397,19 @@ function mjEndHand(wins,msg){
   ngMsg(msg);
   ngLog(msg.replace(/<[^>]+>/g,''));
   mjRender();
+  mjSettleOverlay();
+}
+/* 정산은 테이블을 아래로 늘리지 않고 가운데 팝업으로 띄운다 */
+function mjSettleOverlay(){
+  var last=mj.handNo>=mj.totalHands;
+  showOverlay('<div class="mjx-pop mjx-settle-pop">'+mjSettleHtml()+
+    '<div class="row-btns"><button id="mjxSettleClose">테이블 보기</button>'+
+    '<button class="primary" id="mjxSettleNext">'+(last?'최종 결과 보기':'다음 국으로')+'</button></div></div>');
+  $('mjxSettleClose').addEventListener('click',hideOverlay);
+  $('mjxSettleNext').addEventListener('click',function(){
+    hideOverlay();
+    if(mj.phase==='end') mjNextHand();
+  });
 }
 function mjNextHand(){
   if(mj.handNo>=mj.totalHands){
@@ -455,7 +433,7 @@ function mjFinalOverlay(){
       var rank=1+rows.filter(function(x){ return x.score>r.score; }).length;
       return '<div class="rrow'+(rank===1?' first':'')+'"><span class="rk">'+rank+'위</span>'+
         '<span class="av">'+mjSparrow(r.idx,rank===1?'happy':(r.idx===0?'sad':'normal'))+'</span>'+
-        '<span>'+esc(r.name)+(r.idx===0?' (나)':'')+'</span>'+
+        '<span>'+esc(r.name)+(r.idx===0&&r.name!=='나'?' (나)':'')+'</span>'+
         '<span class="sc">'+r.score+'<small>점</small></span></div>';
     }).join('')+'</div>'+
     '<div class="row-btns"><button class="primary" id="mjxAgain">한 판 더</button>'+
@@ -474,7 +452,7 @@ function mjHelpOverlay(){
     return '<div class="mjx-help-row"><span class="ric">'+tiles+'</span><span>'+text+'</span>'+
       (pts?'<span class="pts">'+pts+'</span>':'')+'</div>';
   }
-  var html='<div class="mjx-pop"><h3>참새작 족보</h3>'+
+  var html='<div class="mjx-pop mjx-help-pop"><h3>참새작 족보</h3>'+
     '<p style="text-align:center">몸통 두 개 + <b>5점 이상</b>이면 오를 수 있어.<br>일반 마작과 달리 머리(짝)는 필요 없어.</p>'+
     '<div class="mjx-help-sec">몸통 점수</div>'+
     row(T('2')+T('3')+T('4'),'연속 3장 몸통','+1')+
@@ -484,7 +462,7 @@ function mjHelpOverlay(){
     row(T('7'),'도라와 같은 종류 1장마다. 테이블 가운데 패가 도라야','+1')+
     row(T('3')+T('4')+T('5'),'탕야오 · 1·9·발·중이 하나도 없을 때','+1')+
     row(T('1')+T('2')+T('3'),'찬타 · 양쪽 몸통이 모두 끝패(1·9·발·중) 중심일 때','+2')+
-    row(T('중',true),'친이 오르면 보너스 (5점 조건에는 포함 안 됨)','+2')+
+    row(T('중',true),'선이 오르면 보너스 (5점 조건에는 포함 안 됨)','+2')+
     '<div class="mjx-help-sec">역만 (몸통 점수에 더해져)</div>'+
     row(T('2')+T('3')+T('4')+T('8'),'올그린 · 2·3·4·6·8·발만으로 (적패 제외)','+10')+
     row(T('1')+T('9')+T('발'),'진요 · 1·9·발·중만으로','+15')+
@@ -533,10 +511,11 @@ function mjPoolHtml(idx){
   var inner=p.discards.length?p.discards.map(function(t,i){
     var latest=mj.lastDiscard&&mj.lastDiscard.fresh&&mj.lastDiscard.player===idx&&i===p.discards.length-1;
     return mjTileHtml(t,'pool'+(latest?' latest':''));
-  }).join(''):'<span class="empty">아직 버린 패 없음</span>';
+  }).join(''):'<span class="empty">버린 패 없음</span>';
   return '<button type="button" class="mjx-pool" data-mj-pool="'+idx+'" aria-label="'+
     esc(p.name)+'의 버린 패 크게 보기">'+inner+'</button>';
 }
+/* 상대 한 줄 : 이름·점수·뒷면 패·버린 패를 한 번만 보여준다 */
 function mjSeatHtml(idx,reveal){
   var p=mj.players[idx];
   var isTurn=mj.phase==='play'&&mj.turn===idx;
@@ -544,31 +523,29 @@ function mjSeatHtml(idx,reveal){
   var mood=isWinner?'happy':(mj.phase==='end'&&mj.result&&mj.result.wins.length?'sad':'normal');
   var delta=(mj.phase==='end'||mj.phase==='over')&&mj.result?mj.result.deltas[idx]:0;
   var html='<div class="mjx-seat'+(isTurn?' active':'')+(isWinner?' winner':'')+'">'+
-    '<div class="mjx-seat-head"><span class="av">'+mjSparrow(idx,mood)+'</span>'+
-    '<span class="nm">'+esc(p.name)+'</span>'+
-    (idx===mj.dealer?'<span class="mjx-badge dealer">친</span>':'')+
-    '<span class="pts"><b>'+p.points+'</b>'+
-    (delta?'<small class="delta '+(delta>0?'plus':'minus')+'">'+(delta>0?'+':'')+delta+'</small>':'<small>점</small>')+
-    '</span></div>';
+    '<span class="who"><span class="who-top"><span class="av">'+mjSparrow(idx,mood)+'</span>'+
+    '<span class="wt"><span class="nm">'+esc(p.name)+
+    (idx===mj.dealer?' <span class="mjx-badge dealer">선</span>':'')+'</span>'+
+    '<span class="pts"><b>'+p.points+'</b>점'+
+    (delta?' <small class="delta '+(delta>0?'plus':'minus')+'">'+(delta>0?'+':'')+delta+'</small>':'')+
+    '</span></span></span>';
   if(reveal){
-    html+='<div class="mjx-reveal">'+p.hand.map(function(t){ return mjTileHtml(t,''); }).join('')+'</div>';
+    html+='<span class="mjx-reveal">'+p.hand.map(function(t){ return mjTileHtml(t,''); }).join('')+'</span>';
   }else{
     var fresh=mj.drawAnim&&isTurn;
-    html+='<div class="mjx-backs" aria-label="손패 '+p.hand.length+'장">'+mjBacksHtml(p.hand.length,fresh)+'</div>';
+    html+='<span class="mjx-backs" aria-label="손패 '+p.hand.length+'장">'+mjBacksHtml(p.hand.length,fresh)+'</span>';
   }
-  html+='<div class="mjx-pool-lab">버린 패</div>'+mjPoolHtml(idx)+'</div>';
+  html+='</span>'+mjPoolHtml(idx)+'</div>';
   return html;
 }
 function mjCenterHtml(){
-  var turnName=mj.phase==='play'?mj.players[mj.turn].name+' 차례':'국 종료';
   return '<div class="mjx-center">'+
-    '<div class="mjx-cinfo"><b>'+mj.handNo+' / '+mj.totalHands+'국</b>'+
-    '<span>친 '+esc(mj.players[mj.dealer].name)+'</span></div>'+
-    '<div class="mjx-dora">'+mjTileHtml(mj.dora,'w34')+
-    '<div class="dtxt"><b>도라 <i>'+mjTileName(mj.dora)+'</i></b>'+
-    '<small>같은 종류 1장마다 +1점</small></div></div>'+
-    '<div class="mjx-cinfo right"><b>패산 '+mj.wall.length+'장</b>'+
-    '<span>'+esc(turnName)+'</span></div></div>';
+    '<span class="mjx-cinfo"><b>'+mj.handNo+' / '+mj.totalHands+'국</b>'+
+    '<span>선 '+esc(mj.players[mj.dealer].name)+'</span></span>'+
+    '<span class="mjx-dora">'+mjTileHtml(mj.dora,'w34')+
+    '<span class="dtxt"><b>도라 <i>'+mjTileName(mj.dora)+'</i></b>'+
+    '<small>같은 종류 1장마다 +1점</small></span></span>'+
+    '<span class="mjx-cinfo right"><b>패산 '+mj.wall.length+'장</b></span></div>';
 }
 function mjMySeatHtml(reveal){
   var me=mj.players[0];
@@ -576,15 +553,12 @@ function mjMySeatHtml(reveal){
   var isWinner=mj.result&&mj.result.wins.some(function(w){ return w.idx===0; });
   var mood=isWinner?'happy':(mj.phase==='end'&&mj.result&&mj.result.wins.length?'sad':'normal');
   var delta=(mj.phase==='end'||mj.phase==='over')&&mj.result?mj.result.deltas[0]:0;
-  return '<div class="mjx-myseat">'+
-    '<div class="mjx-myinfo'+(isTurn?' active':'')+(isWinner?' winner':'')+'">'+
-    '<span class="av">'+mjSparrow(0,mood)+'</span>'+
-    '<span class="nm">나'+(mj.dealer===0?'<span class="mjx-badge dealer">친</span>':'')+'</span>'+
-    '<span class="pts">'+me.points+'<small>점</small>'+
-    (delta?' <small class="delta" style="color:'+(delta>0?'#ffe9a8':'#ffb3a3')+'">'+(delta>0?'+':'')+delta+'</small>':'')+
-    '</span></div>'+
-    '<div class="mjx-mypool"><div class="mjx-pool-lab">내 버린 패</div>'+
-    mjPoolHtml(0)+'</div></div>';
+  return '<div class="mjx-seat mine'+(isTurn?' active':'')+(isWinner?' winner':'')+'">'+
+    '<span class="who"><span class="who-top"><span class="av">'+mjSparrow(0,mood)+'</span>'+
+    '<span class="wt"><span class="nm">'+esc(me.name)+(mj.dealer===0?' <span class="mjx-badge dealer">선</span>':'')+'</span>'+
+    '<span class="pts"><b>'+me.points+'</b>점'+
+    (delta?' <small class="delta '+(delta>0?'plus':'minus')+'">'+(delta>0?'+':'')+delta+'</small>':'')+
+    '</span></span></span></span>'+mjPoolHtml(0)+'</div>';
 }
 function mjSettleHtml(){
   if((mj.phase!=='end'&&mj.phase!=='over')||!mj.result) return '';
@@ -593,25 +567,25 @@ function mjSettleHtml(){
   var html='<div class="mjx-settle">';
   if(r.kind==='draw'){
     html+='<h4>유국</h4><div class="cap">패산이 다 떨어졌어. 점수 이동 없이 다음 국으로 넘어가.'+
-      (last?'':'<br>다음 친은 '+esc(mj.players[(mj.dealer+1)%mj.count].name)+'야.')+'</div>';
+      (last?'':'<br>다음 선은 '+esc(mj.players[(mj.dealer+1)%mj.count].name)+'야.')+'</div>';
   }else{
     var kindLabel=r.kind==='tsumo'?'쯔모':'론';
     html+='<h4><span class="stamp">'+kindLabel+'</span>'+
       r.wins.map(function(w){ return esc(mj.players[w.idx].name); }).join(', ')+'</h4>'+
       '<div class="cap">'+(r.kind==='tsumo'?'모두가 나눠 냈어.':
         esc(mj.players[r.discarder].name)+'가 버린 패로 올랐어.')+
-        (last?'':' 다음 친은 '+esc(mj.players[(mj.dealer+1)%mj.count].name)+'야.')+'</div>';
+        (last?'':' 다음 선은 '+esc(mj.players[(mj.dealer+1)%mj.count].name)+'야.')+'</div>';
     r.wins.forEach(function(w){
       html+='<div class="mjx-win-unit'+(w.idx===0?' me':'')+'">'+
         '<div class="mjx-win-head"><span class="av">'+mjSparrow(w.idx,'happy')+'</span>'+
-        '<span class="nm">'+esc(mj.players[w.idx].name)+(w.idx===mj.dealer?' · 친':'')+'</span>'+
+        '<span class="nm">'+esc(mj.players[w.idx].name)+(w.idx===mj.dealer?' · 선':'')+'</span>'+
         '<span class="sc"><b>'+w.total+'점</b><small>받은 점수 '+w.got+'점</small></span></div>'+
         '<div class="mjx-win-hand">'+w.hand.map(function(t,i){
           return '<span class="mjt'+(t.t===mj.dora.t?' dora':'')+'" style="--d:'+(i*80)+'ms" title="'+mjTileName(t)+'">'+
             mjTileSvg(t)+(t.t===mj.dora.t?'<span class="dtag">도라</span>':'')+'</span>';
         }).join('')+'</div>'+
         '<div class="mjx-detail">'+w.detail.map(function(d){
-          var hot=/역만|올그린|진요|슈퍼레드|친 보너스/.test(d);
+          var hot=/역만|올그린|진요|슈퍼레드|선 보너스/.test(d);
           return '<span'+(hot?' class="hot"':'')+'>'+esc(d)+'</span>';
         }).join('')+'</div></div>';
     });
@@ -629,28 +603,21 @@ function mjDockHtml(){
   var me=mj.players[0];
   var myTurn=mj.phase==='play'&&mj.turn===0&&me.hand.length===6&&!mj.pendingRon;
   var status='';
-  if(mj.phase==='end'||mj.phase==='over'){
-    status='<span class="mjx-status">'+(mj.handNo>=mj.totalHands?'마지막 국 종료':'국 종료')+'</span>';
-  }else if(mj.pendingRon){
+  if(mj.pendingRon){
     status='<span class="mjx-status"><b>론 기회!</b> '+mj.pendingRon.score.score+'점</span>';
   }else if(myTurn){
     var s=mjScoreHand(me.hand,mj.dora.t);
     if(s&&s.score>=5) status='<span class="mjx-status"><b>쯔모 가능</b> '+s.score+'점</span>';
     else if(s) status='<span class="mjx-status">몸통 완성 <b>'+s.score+'점</b> · 5점 필요</span>';
-    else status='<span class="mjx-status"><b>내 차례</b> 버릴 패를 골라</span>';
-  }else if(me.hand.length===5){
+  }else if(mj.phase==='play'&&me.hand.length===5){
     var waits=mjWaits(me.hand,mj.dora.t);
     if(waits.length){
       status='<span class="mjx-status">대기 <span class="wait-tiles">'+
         waits.map(function(t){ return mjTileHtml({t:t,red:t==='중'},''); }).join('')+
         '</span> 오면 오를 수 있어</span>';
-    }else{
-      status='<span class="mjx-status">'+esc(mj.players[mj.turn].name)+' 차례</span>';
     }
-  }else{
-    status='<span class="mjx-status">'+esc(mj.players[mj.turn].name)+' 차례</span>';
   }
-  var html='<div class="mjx-dock"><div class="mjx-dock-head">'+
+  var html='<div class="mjx-dock'+((mj.phase==='end'||mj.phase==='over')?' end':'')+'"><div class="mjx-dock-head">'+
     '<span class="t">내 손패</span>'+status+
     '<button type="button" class="mjx-help-btn" data-mj-help>족보 보기</button></div>'+
     '<div class="mjx-hand">';
@@ -670,7 +637,7 @@ function mjDockHtml(){
     var last=mj.handNo>=mj.totalHands;
     html+='<button type="button" class="mjx-btn next" data-mj-next>'+
       (last?'최종 결과 보기':'다음 국으로')+
-      '<small>'+(last?'전 '+mj.totalHands+'국 종료':(mj.handNo+1)+' / '+mj.totalHands+'국 · 친 '+esc(mj.players[(mj.dealer+1)%mj.count].name))+'</small></button>';
+      '<small>'+(last?'전 '+mj.totalHands+'국 종료':(mj.handNo+1)+' / '+mj.totalHands+'국 · 선 '+esc(mj.players[(mj.dealer+1)%mj.count].name))+'</small></button>';
   }else if(mj.pendingRon){
     var r=mj.pendingRon;
     html+='<span class="sel-txt"><b>'+mjTileName(r.tile)+'</b>로 론하면 <b>'+r.score.score+'점</b><br>'+esc(r.score.detail.join(' · '))+'</span>'+
@@ -679,8 +646,9 @@ function mjDockHtml(){
   }else if(myTurn){
     var s2=mjScoreHand(me.hand,mj.dora.t);
     var selTile=mj.sel>=0?me.hand[mj.sel]:null;
+    /* 'N삭 버릴까?' 중복 안내 없이 버리기 버튼만으로 보여준다 */
     html+='<span class="sel-txt">'+(selTile
-      ?'<b>'+mjTileName(selTile)+'</b> 버릴까?'
+      ?'버리기를 눌러 확정해'
       :'패를 눌러 고르고, 버리기를 눌러 확정해')+'</span>';
     if(s2&&s2.score>=5){
       html+='<button type="button" class="mjx-btn win" data-mj-tsumo>쯔모!<small>'+s2.score+'점 · '+esc(s2.detail.join(' · '))+'</small></button>';
@@ -688,7 +656,9 @@ function mjDockHtml(){
     html+='<button type="button" class="mjx-btn discard" data-mj-discard '+(selTile?'':'disabled')+'>'+
       (selTile?mjTileName(selTile)+' 버리기':'버리기')+'</button>';
   }else{
-    html+='<span class="sel-txt">'+esc(mj.players[mj.turn].name)+'가 생각 중이야… 버린 패를 잘 봐둬</span>';
+    /* 대기 중에도 버리기 버튼 자리를 비활성화로 유지해 패가 이동하지 않게 */
+    html+='<span class="sel-txt">'+esc(mj.players[mj.turn].name)+'가 생각 중이야… 버린 패를 잘 봐둬</span>'+
+      '<button type="button" class="mjx-btn discard" disabled>기다리는 중</button>';
   }
   html+='</div></div>';
   return html;
@@ -697,13 +667,16 @@ function mjRender(){
   var reveal=mj.phase==='end'||mj.phase==='over';
   var opps=[];
   for(var i=1;i<mj.count;i++) opps.push(i);
-  var html='<div class="mjx-table"><div class="mjx-felt">'+
+  var html='<div class="mjx-layout'+(reveal?' end':'')+'"><div class="mjx-side">'+
+    '<div class="mjx-table"><div class="mjx-felt">'+
+    mjCenterHtml()+
     '<div class="mjx-opps n'+opps.length+'">'+
     opps.map(function(idx){ return mjSeatHtml(idx,reveal); }).join('')+'</div>'+
-    mjCenterHtml()+mjMySeatHtml(reveal)+
-    '</div></div>';
-  html+=mjSettleHtml();
+    mjMySeatHtml(reveal)+
+    '</div></div></div><div class="mjx-main">';
+  /* 정산은 팝업(mjSettleOverlay)으로만 보여준다 */
   html+=mjDockHtml();
+  html+='</div></div>';
   html+='<div class="mjx-foot"><button type="button" data-mj-restart>다시 시작</button>'+
     '<button type="button" data-mj-setup>설정으로</button></div>';
   ngArea(html);
@@ -716,6 +689,7 @@ function mjRender(){
       if(mj.phase!=='play'||mj.turn!==0||mj.pendingRon) return;
       var idx=+b.dataset.mjTile;
       mj.sel=(mj.sel===idx?-1:idx);
+      mjSnd.click();
       mjRender();
     });
   });
@@ -766,6 +740,12 @@ function mjRender(){
     }else mjConfirmDialog('setup');
   });
 }
+/* 모든 팝업은 닫기 버튼 외 빈공간 클릭/터치로도 닫힌다 */
+$('overlay').addEventListener('click',function(e){
+  if(e.target!==$('overlay')) return;
+  if($('viewNg').hidden||!$('viewNg').classList.contains('mj-mode')) return;
+  hideOverlay();
+});
 document.addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('[data-back]'):null;
   if(!btn||$('viewNg').hidden) return;
@@ -786,4 +766,5 @@ document.addEventListener('click',function(e){
 
 
 
+mjApplyTheme();
 ngOpenGame('sparrow');
