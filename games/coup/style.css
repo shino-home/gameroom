@@ -152,6 +152,10 @@
   .cp-seat.out{opacity:.48;filter:saturate(.45)}
   .cp-seat.targetable{cursor:pointer;border-color:var(--cp-gold-l);animation:cpTargetPulse 1.1s ease-in-out infinite}
   @keyframes cpTargetPulse{50%{box-shadow:0 0 0 3px rgba(236,210,143,.85),0 0 26px rgba(236,210,143,.55);transform:translateY(-3px)}}
+  .cp-ava{width:30px;height:30px;box-shadow:0 0 0 2px rgba(236,210,143,.65),0 2px 5px rgba(0,0,0,.4)}
+  .cp-ava.big{width:38px;height:38px}
+  .cp-rank .cp-ava{width:32px;height:32px}
+  .cp-me .head .nm{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:#f7ead0}
   .cp-seat .nm{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px;color:#f7ead0;white-space:nowrap;max-width:100%}
   .cp-seat .nm em{font-style:normal;font-size:9.5px;font-weight:900;color:#f3cfd8;border:1px solid rgba(236,210,143,.6);border-radius:999px;padding:1.5px 6px}
   .cp-seat .cards{display:flex;gap:6px;justify-content:center}
@@ -293,6 +297,7 @@
     .cp-seat .cp-card.mini{width:34px}
     .cp-seat{padding:7px 4px 6px;gap:3px}
     .cp-seat .nm{font-size:12.5px}
+    .cp-seat .cp-ava{width:24px;height:24px}
     .cp-center{gap:10px;min-height:70px;padding:7px 8px}
     .cp-center-info .cap{font-size:14px}
     .cp-deck .stack .cp-card{width:30px}

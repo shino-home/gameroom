@@ -174,9 +174,12 @@ NG.coup={
     cp={count:count,diff:+opts.diff,over:false,turn:0,deck:deck,
         banner:null,bannerSeq:0,shownBanner:0,lastAct:{},pickType:null,
         exchange:null,losePick:false,prevCoins:null,dealAnim:true,
-        players:ngPlayerNames(count).map(function(n,i){
-          return {name:n,isAI:i>0,coins:2,cards:[deck.pop(),deck.pop()],dead:[false,false]};
-        })};
+        players:(function(){
+          var ids=BangProfile.assign(count);
+          return ngPlayerNames(count).map(function(n,i){
+            return {name:n,isAI:i>0,profileId:ids[i],coins:2,cards:[deck.pop(),deck.pop()],dead:[false,false]};
+          });
+        })()};
     ngMsg('비밀 권력회의가 시작됐어. 내 카드를 확인하고 행동을 골라. <b>없는 캐릭터인 척</b>해도 돼.');
     cpRender();
     cpTurn(0);
@@ -665,7 +668,8 @@ function cpEnd(){
     }).sort(function(x,y){ return y.alive-x.alive||y.p.coins-x.p.coins; });
     var rank='<div class="cp-rank">'+rows.map(function(r,pos){
       return '<div class="rrow'+(r.i===wi?' first':'')+'"><span class="rk">'+(pos+1)+'위</span>'+
-        '<span>'+esc(r.p.name)+(r.i===0?' (나)':'')+
+        BangProfile.avatarHtml(r.p.profileId,'cp-ava')+
+        '<span>'+esc(r.p.name)+(r.i===0&&r.p.name!=='나'?' (나)':'')+
         ' <small style="color:#8a7558">'+(r.alive>0?'카드 '+r.alive+'장 생존':'탈락')+'</small></span>'+
         '<span class="sc">'+r.p.coins+'<small>코인</small></span></div>';
     }).join('')+'</div>';
@@ -694,7 +698,8 @@ function cpSeatHtml(p,i){
   var tag=alive===0?'<em>탈락</em>':(cp.turn===i&&!cp.over?'<span class="turntag">차례</span>':'');
   return '<div class="cp-seat'+(cp.turn===i&&!cp.over?' active':'')+(alive===0?' out':'')+
     (targetable?' targetable':'')+'"'+(targetable?' data-cp-target="'+i+'" role="button" tabindex="0" aria-label="'+esc(p.name)+' 선택"':'')+'>'+
-    '<span class="nm">'+esc(p.name)+' <em>AI</em>'+tag+'</span>'+
+    '<span class="nm">'+BangProfile.avatarHtml(p.profileId,'cp-ava')+
+      '<span class="nm-txt">'+esc(p.name)+'</span> <em>AI</em>'+tag+'</span>'+
     '<span class="cards">'+cards+'</span>'+
     '<span class="coins'+(bump?' bump':'')+'">'+cpCoinHtml()+'<b>'+p.coins+'</b>코인 · 카드 '+alive+'장</span>'+
     (cp.lastAct[i]?'<span class="lastact">'+esc(cp.lastAct[i])+'</span>':'')+
@@ -734,7 +739,8 @@ function cpRender(){
     :cp.pickType?'대상을 눌러 선택해. 선언은 도전받을 수 있어.'
     :'내 카드와 상관없이 어떤 역할이든 선언할 수 있어.';
   var myHtml='<div class="cp-me'+(cp.turn===0&&!cp.over?' active':'')+(myAlive===0?' out':'')+'">'+
-    '<div class="head"><span class="nm">나</span>'+
+    '<div class="head"><span class="nm">'+BangProfile.avatarHtml(me.profileId,'cp-ava big')+
+      '<span class="nm-txt">'+esc(me.name)+'</span></span>'+
     (cp.turn===0&&!cp.over&&myAlive>0?'<span class="turntag" style="font-size:10px;font-weight:900;padding:3.5px 9px;border-radius:999px;background:#c9a44a;color:#4a3205">내 차례</span>':'')+
     '<span class="coins'+(myBump?' bump':'')+'">'+cpCoinHtml(0,1)+'<b>'+me.coins+'</b>코인</span>'+
     (cp.lastAct[0]?'<span class="lastact" style="font-size:10.5px;font-weight:900;color:#f7ead0;background:rgba(247,234,208,.14);border:1px solid rgba(236,210,143,.45);border-radius:999px;padding:2.5px 9px">'+esc(cp.lastAct[0])+'</span>':'')+
