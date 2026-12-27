@@ -199,3 +199,14 @@
   }
 
 @media(max-width:350px){#viewNg.ce-mode .game-wrap{padding-inline:6px}}
+/* Keep the map and the equipment together on compact viewports. */
+html.game-playing .ce-map { max-height: 31dvh; margin-bottom: 5px; }
+html.game-playing .ce-panel { padding: 8px; margin-bottom: 5px; }
+html.game-playing .ce-panel h4 { margin-bottom: 4px; }
+html.game-playing .ce-dice-row { gap: 5px; }
+html.game-playing .ce-foot { margin-top: 5px; }
+@media (min-width: 700px) {
+  html.game-playing #viewNg.ce-mode #ngArea { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 6px 12px; }
+  html.game-playing #viewNg.ce-mode #ngArea > :is(.ce-tools,.ce-players,.ce-steps,#ceActionSlot,.ce-foot) { grid-column: 1 / -1; }
+  html.game-playing #viewNg.ce-mode .ce-map { grid-column: 1; grid-row: span 2; max-height: 45dvh; }
+}

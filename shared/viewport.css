@@ -1,0 +1,20 @@
+/* Fit the active game to the available viewport. Setup and dialogs retain normal scrolling. */
+html.game-playing { overflow: hidden; }
+html.game-playing body { margin: 0; overflow: hidden; }
+html.game-playing .game-wrap { padding-block: 6px 8px !important; }
+html.game-playing .backbar { margin-bottom: 6px; }
+html.game-playing .row-btns { margin-top: 6px; }
+html.game-playing .ng-log, html.game-playing .dv-logbox, html.game-playing .yt-logbox { display: none; }
+.game-history-button { margin-left: auto; min-height: 36px; border: 1px solid currentColor; background: transparent; border-radius: 10px; padding: 4px 8px; }
+.game-history { max-width: min(90vw, 600px); max-height: 80dvh; overflow: auto; border: 1px solid currentColor; border-radius: 16px; padding: 16px; color: #332b22; background: #fffaf0; }
+.game-history::backdrop { background: #0008; }
+.game-history article { margin-block: 12px; }
+html.game-playing .yt-spacer { display: none; }
+html.game-playing .yt-confirm { bottom: 4px; }
+@media (min-width: 700px) {
+  html.game-playing #ytGame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+  html.game-playing #ytGame .yt-players, html.game-playing #ytGame .row-btns { grid-column: 1 / -1; }
+  html.game-playing #ytGame .yt-sheet { grid-column: 2; grid-row: 2 / span 2; }
+  html.game-playing #ytGame .msgbar { grid-column: 1; }
+  html.game-playing #viewYacht .game-wrap { max-width: 1120px; }
+}
