@@ -11,63 +11,97 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/mobile-view.css">
+<script src="/shared/mobile-view.js"></script>
 <link rel="stylesheet" href="/lobby/style.css">
 </head>
 <body>
 <!-- ===================== HUB ===================== -->
 <div id="viewHub">
 <div class="wrap">
-  <header>
-    <span class="cafe-sign"><span class="dot"></span>보드게임 카페</span>
+  <header class="top">
     <h1>보드<span class="hl">방앗간</span></h1>
-    <p class="intro">방앗간처럼 모여서, 골라서 바로 시작해. 친구들이랑 온라인으로 해도 되고, 혼자 AI랑 가볍게 한 판 해도 돼.</p>
-    <div class="stats">
-      <span class="stat"><b id="statPlayable">…</b>개 지금 플레이 가능</span>
-      <span class="stat"><b id="statSolo">…</b>개 혼자 AI 가능</span>
+    <p class="intro">골라서 바로 한 판, 혼자 AI랑도 돼</p>
+    <button type="button" id="profileBtn" class="profile-btn" aria-haspopup="dialog" aria-label="내 프로필 바꾸기">
+      <span class="profile-avatar"><img id="profileImg" src="/shared/characters/face/p01.webp" alt="" draggable="false"></span>
+      <span class="profile-meta">
+        <span class="profile-name" id="profileName">나</span>
+        <span class="profile-hint">프로필 바꾸기</span>
+      </span>
+    </button>
+  </header>
 
-    </div>
-  <a class="lab-link" href="/?lab">방앗간 실험실 →</a></header>
+  <section id="secRecent" class="recent" hidden aria-label="최근 플레이">
+    <h2 class="recent-title">최근 플레이</h2>
+    <div class="recent-row" id="recentRow"></div>
+  </section>
 
   <div class="filters" aria-label="게임 필터">
-    <div class="frow">
-      <span class="flabel">인원</span>
-      <div class="chips" id="playerChips">
-        <button class="chip" data-player="all" aria-pressed="true">전체</button>
-        <button class="chip" data-player="solo" aria-pressed="false">혼자 가능</button>
-        <button class="chip" data-player="2" aria-pressed="false">2명</button>
-        <button class="chip" data-player="4" aria-pressed="false">4명</button>
-        <button class="chip" data-player="5plus" aria-pressed="false">5명 이상</button>
-      </div>
+    <div class="filter-row">
+    <span class="flabel">인원</span>
+    <div class="chips" id="playerChips">
+      <button class="chip" data-player="all" aria-pressed="true">전체</button>
+      <button class="chip" data-player="solo" aria-pressed="false">혼자 가능</button>
+      <button class="chip" data-player="2" aria-pressed="false">2명</button>
+      <button class="chip" data-player="4" aria-pressed="false">4명</button>
+      <button class="chip" data-player="5plus" aria-pressed="false">5명 이상</button>
     </div>
-    <div class="frow">
-      <span class="flabel">장르</span>
-      <div class="chips" id="genreChips">
-        <button class="chip" data-genre="all" aria-pressed="true">전체</button>
-        <button class="chip" data-genre="추리" aria-pressed="false">추리</button>
-        <button class="chip" data-genre="카드" aria-pressed="false">카드</button>
-        <button class="chip" data-genre="주사위" aria-pressed="false">주사위</button>
-        <button class="chip" data-genre="블러핑" aria-pressed="false">블러핑</button>
-        <button class="chip" data-genre="기억력" aria-pressed="false">기억력</button>
-        <button class="chip" data-genre="운빨" aria-pressed="false">운빨</button>
-        <button class="chip" data-genre="전략" aria-pressed="false">전략</button>
-        <button class="chip" data-genre="화투" aria-pressed="false">화투</button>
-      </div>
+    </div>
+    <div class="filter-row">
+    <span class="flabel">장르</span>
+    <div class="chips" id="genreChips">
+      <button class="chip" data-genre="all" aria-pressed="true">전체</button>
+      <button class="chip" data-genre="추리" aria-pressed="false">추리</button>
+      <button class="chip" data-genre="카드" aria-pressed="false">카드</button>
+      <button class="chip" data-genre="주사위" aria-pressed="false">주사위</button>
+      <button class="chip" data-genre="블러핑" aria-pressed="false">블러핑</button>
+      <button class="chip" data-genre="기억력" aria-pressed="false">기억력</button>
+      <button class="chip" data-genre="운빨" aria-pressed="false">운빨</button>
+      <button class="chip" data-genre="전략" aria-pressed="false">전략</button>
+      <button class="chip" data-genre="화투" aria-pressed="false">화투</button>
+    </div>
     </div>
   </div>
 
-  <section id="secPlayable">
-    <div class="shead">
-      <h2>지금 할 수 있어요</h2><span class="cnt" id="cntPlayable">…</span>
-      <p>카드를 눌러 바로 입장</p>
-    </div>
-    <div class="grid playable" id="gridPlayable">
-    </div>
-  </section>
+  <div class="grid" id="gridPlayable" aria-label="게임 목록"></div>
 
   <div class="empty" id="empty">
     <b>조건에 맞는 게임이 없어</b>
     인원이나 장르 필터를 바꿔봐.
   </div>
 
+  <section id="secLab" class="lab" aria-label="방앗간 실험실">
+    <button type="button" id="labToggle" class="lab-toggle" aria-expanded="false" aria-controls="labBody">
+      <span class="lab-title">방앗간 실험실</span>
+      <span class="lab-sub" id="labCount">개발 중인 게임</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <div id="labBody" hidden>
+      <div class="grid" id="gridLab"></div>
+    </div>
+  </section>
+
 <footer>보드방앗간</footer></div></div>
+
+<!-- ===================== PROFILE PICKER ===================== -->
+<div class="profile-overlay" id="profileOverlay" hidden>
+  <div class="profile-pop" role="dialog" aria-modal="true" aria-labelledby="profilePopTitle">
+    <div class="profile-pop-head">
+      <span class="profile-avatar big"><img id="profilePopImg" src="/shared/characters/face/p01.webp" alt="" draggable="false"></span>
+      <div class="profile-pop-fields">
+        <h2 id="profilePopTitle">내 프로필</h2>
+        <label class="profile-nick-label" for="profileNick">닉네임</label>
+        <input id="profileNick" type="text" maxlength="12" autocomplete="off"
+               placeholder="닉네임을 정해봐" aria-label="닉네임">
+      </div>
+      <button type="button" class="profile-close" id="profileClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="profile-pop-sub">캐릭터를 고르면 바로 저장돼. 게임에서 내 말·내 자리로 나와.</p>
+    <div class="profile-grid" id="profileGrid" role="group" aria-label="프로필 캐릭터 고르기"></div>
+    <button type="button" class="profile-done" id="profileDone">완료</button>
+  </div>
+</div>
+<script src="/shared/profile.js"></script>
 <script src="/lobby/main.js"></script></body></html>
