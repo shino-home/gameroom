@@ -175,8 +175,11 @@ NG.chess={
   start:function(opts){
     var st=chInitState();
     var keepSound=ch?ch.sound:true;
-    ch={mode:opts.mode,diff:+opts.diff,st:st,
-        human:opts.mode==='solo'?opts.side:null,
+    var human=opts.mode==='solo'?opts.side:null;
+    var ids=BangProfile.assign(2), profiles={};
+    profiles[human||'w']=ids[0]; profiles[(human||'w')==='w'?'b':'w']=ids[1];
+    ch={mode:opts.mode,diff:+opts.diff,st:st,profiles:profiles,
+        human:human,
         sel:-1,targets:[],last:null,over:false,winner:null,pendingPromo:null,
         history:[],reps:{},moveNo:1,kibo:[],anim:null,sound:keepSound,
         autoFlip:true,viewFlip:null,justPromo:-1};
@@ -198,7 +201,8 @@ function chFlip(){
 function chPlayerCard(color,cls){
   var st=ch.st;
   var name=ch.mode==='local'?(color==='w'?'백':'흑')
-    :(color===ch.human?'나 ('+(color==='w'?'백':'흑')+')':'AI ('+(color==='w'?'백':'흑')+')');
+    :(color===ch.human?BangProfile.get().nickname+' ('+(color==='w'?'백':'흑')+')'
+      :'AI ('+(color==='w'?'백':'흑')+')');
   var caps=chCapturedList(st,color);
   var capHtml=caps.length?'<span class="ch-cap-row">'+caps.map(function(p){ return chPieceHtml(p); }).join('')+'</span>'
     :'<span>잡은 기물 없음</span>';
@@ -214,7 +218,7 @@ function chPlayerCard(color,cls){
     pill='<span class="ch-turn-pill think">생각 중<i>.</i><i>.</i><i>.</i></span>';
   else if(active)pill='<span class="ch-turn-pill">'+(ch.mode==='solo'?'내 차례':'지금 차례')+'</span>';
   return '<div class="ch-pcard '+cls+(active?' active':'')+(ch.over&&ch.winner===color?' winner':'')+'">'+
-    chPieceHtml(color==='w'?'K':'k','king')+
+    BangProfile.avatarHtml(ch.profiles[color],'ch-ava '+(color==='w'?'white':'black'))+
     '<span class="who"><span class="nm">'+esc(name)+'</span>'+
     '<span class="sub2">'+capHtml+pill+'</span></span>'+
     '<span class="score">'+scoreTxt+'<small>기물 우세</small></span></div>';
@@ -464,16 +468,17 @@ function chFinish(winner,reason){
     ngMsg('<b>무승부</b> · '+reason);
   }else{
     var wname=ch.mode==='local'?(winner==='w'?'백':'흑')
-      :(winner===ch.human?'나':'AI');
+      :(winner===ch.human?BangProfile.get().nickname:'AI');
     title=wname+' 승리!';
     body='<p>'+reason+'으로 '+(ch.moveNo)+'수 만에 끝났어.</p>';
-    ngMsg('<b>'+wname+'</b> 승리 · '+reason);
+    ngMsg('<b>'+esc(wname)+'</b> 승리 · '+reason);
   }
   ngLog(title+' ('+reason+')');
   chRender();
   ngLater(function(){
-    var pieces=winner?chPieceHtml(winner==='w'?'K':'k')+chPieceHtml(winner==='w'?'Q':'q')
-      :chPieceHtml('K')+chPieceHtml('k');
+    var pieces=winner?BangProfile.avatarHtml(ch.profiles[winner],'ch-ava pop '+(winner==='w'?'white':'black'))
+      :BangProfile.avatarHtml(ch.profiles.w,'ch-ava pop white')+
+       BangProfile.avatarHtml(ch.profiles.b,'ch-ava pop black');
     showOverlay('<div class="ch-pop"><div class="pop-pieces">'+pieces+'</div>'+
       '<h3>'+esc(title)+'</h3>'+body+
       '<div class="row-btns"><button class="primary" id="chWinAgain">한 판 더</button>'+
