@@ -64,10 +64,11 @@
   .om-rule .ric{flex:none;display:flex;gap:3px;align-items:center;min-width:52px;justify-content:center}
   .om-rule b{color:var(--om-red)}
   @media(prefers-color-scheme:dark){.om-rule b{color:#ff9d85}}
-  .om-mini-stone{width:17px;height:17px;border-radius:50%;display:inline-block;flex:none;
-    box-shadow:0 2px 3px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.25)}
-  .om-mini-stone.black{background:radial-gradient(circle at 35% 28%,#6a6a6a,#141414 68%)}
-  .om-mini-stone.white{background:radial-gradient(circle at 35% 28%,#fff,#cfd4d8 78%)}
+  .om-mini-stone{width:17px;height:17px;border-radius:50%;display:inline-block;flex:none;overflow:hidden;
+    box-shadow:0 2px 3px rgba(0,0,0,.35)}
+  .om-mini-stone.black{background:#2b2b2b;border:2px solid #0a0a0a}
+  .om-mini-stone.white{background:#fffdf6;border:2px solid #ffffff;box-shadow:0 0 0 1.5px #b9b09a,0 2px 3px rgba(0,0,0,.35)}
+  .om-mini-stone .bp-avatar{width:100%;height:100%;background:transparent}
   .om-mini-stone.last{box-shadow:0 0 0 2px var(--om-red),0 2px 3px rgba(0,0,0,.35)}
   .om-mini-stone.win{box-shadow:0 0 0 2px var(--om-gold),0 2px 3px rgba(0,0,0,.35)}
 
@@ -96,17 +97,18 @@
     box-shadow:0 0 0 2px rgba(201,151,63,.45),0 4px 0 rgba(101,72,32,.22)}
   .om-pcard.winner{opacity:1;border-color:var(--om-gold);
     box-shadow:0 0 0 2px var(--om-gold),0 4px 0 rgba(101,72,32,.22)}
-  .om-pstone{flex:none;width:34px;height:34px;border-radius:50%;
-    box-shadow:0 3px 5px rgba(0,0,0,.38),inset 0 -3px 5px rgba(0,0,0,.28)}
-  .om-pstone.black{background:radial-gradient(circle at 34% 27%,#707070,#1c1c1c 55%,#050505 100%)}
-  .om-pstone.white{background:radial-gradient(circle at 34% 27%,#ffffff,#f3efe4 52%,#c9c2ae 100%)}
+  .om-pstone{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;display:block;
+    box-shadow:0 3px 5px rgba(0,0,0,.38)}
+  .om-pstone.black{background:#2b2b2b;border:3px solid #0a0a0a}
+  .om-pstone.white{background:#fffdf6;border:3px solid #ffffff;box-shadow:0 0 0 1.5px #b9b09a,0 3px 5px rgba(0,0,0,.38)}
+  .om-pstone .bp-avatar{background:transparent}
   .om-pcard.active .om-pstone{box-shadow:0 0 0 3px rgba(201,151,63,.75),0 3px 5px rgba(0,0,0,.38),inset 0 -3px 5px rgba(0,0,0,.28)}
   .om-pcard .who{min-width:0;flex:1}
   .om-pcard .nm{font-weight:900;font-size:15px;line-height:1.2;color:var(--om-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .om-pcard .sub2{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--om-sub);line-height:1.35;white-space:nowrap;overflow:hidden}
   .om-pcard .subtxt{overflow:hidden;text-overflow:ellipsis;min-width:0}
   .om-turn-pill{flex:none}
-  .om-turn-pill{background:var(--om-red);color:#fff;border-radius:999px;padding:1.5px 8px;font-size:10.5px;font-weight:900;line-height:1.3}
+  .om-turn-pill{background:var(--om-red);color:#fff;border-radius:999px;padding:1.5px 6px;font-size:9.5px;font-weight:900;line-height:1.3;white-space:nowrap}
   .om-turn-pill.think{background:var(--om-wood-d);color:#ffe9c4}
   .om-turn-pill.think i{font-style:normal;animation:omThink 1.1s ease-in-out infinite}
   .om-turn-pill.think i:nth-child(2){animation-delay:.18s}
@@ -152,8 +154,9 @@
   .om-dot{position:absolute;left:50%;top:50%;width:15%;height:15%;min-width:4px;min-height:4px;
     border-radius:50%;background:rgba(74,45,16,.85);transform:translate(-50%,-50%);z-index:1}
   .om-ghost{position:absolute;inset:7%;border-radius:50%;z-index:2;opacity:0;pointer-events:none;transition:opacity .12s}
-  .om-board.turn-black .om-ghost{background:radial-gradient(circle at 34% 27%,#707070,#141414 68%)}
-  .om-board.turn-white .om-ghost{background:radial-gradient(circle at 34% 27%,#fff,#d8d2c0 78%)}
+  .om-ghost{overflow:hidden;background-repeat:no-repeat;background-size:100% 100%;background-position:center}
+  .om-ghost.black{background-color:#2b2b2b;border:2.5px solid #0a0a0a}
+  .om-ghost.white{background-color:#fffdf6;border:2.5px solid #ffffff;box-shadow:0 0 0 1.5px #b9b09a}
   @media(hover:hover){
     .om-cell:not(:disabled):hover .om-ghost{opacity:.45}
   }
@@ -162,8 +165,10 @@
     position:absolute;inset:4.5%;border-radius:50%;z-index:2;display:block;
     box-shadow:0 2.5px 4px rgba(40,24,8,.45),inset 0 -3px 5px rgba(0,0,0,.30),inset 0 2px 3px rgba(255,255,255,.18);
   }
-  .om-stone.black{background:radial-gradient(circle at 34% 27%,#7a7a7a 0%,#2b2b2b 42%,#0a0a0a 78%,#000 100%)}
-  .om-stone.white{background:radial-gradient(circle at 34% 27%,#ffffff 0%,#fbf7ec 45%,#e3dcc8 80%,#c4bba2 100%)}
+  .om-stone{overflow:hidden}
+  .om-stone.black{background:#2b2b2b;border:2.5px solid #0a0a0a}
+  .om-stone.white{background:#fffdf6;border:2.5px solid #ffffff;box-shadow:0 0 0 1.5px #b9b09a,0 2.5px 4px rgba(40,24,8,.45)}
+  .om-stone .bp-avatar{background:transparent}
   .om-stone.last::after{content:"";position:absolute;left:50%;top:50%;width:34%;height:34%;
     transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid var(--om-red);
     box-shadow:0 0 0 1.5px rgba(255,248,234,.55)}
@@ -263,3 +268,28 @@
   .casino .counts{font-size:12.5px;line-height:1.65;color:var(--sub);font-weight:700}
   .casino .counts b{color:var(--ink)}
   .casino .counts .tied{color:var(--coral)}
+
+  /* ---------- 2026-12-27 메모: 흑·백 가로 · 메뉴 상단 · 돌 얼굴 ---------- */
+  /* 흑·백 카드 가로 나란히, 판은 화면 폭을 넘지 않게 */
+  .om-layout{width:min(var(--om-board),100%)}
+  .om-board-wrap{width:100%}
+  .om-pcard{flex:1 1 0;min-width:0}
+  /* 무르기 버튼은 한 줄 전체 너비로, 글자 세로 깨짐 방지 */
+  .om-action-slot{flex:1 1 100%}
+  #viewNg.om-mode .ng-actions button{white-space:nowrap}
+  /* 돌 안 캐릭터 얼굴: 원 안에 여백을 두고 전체가 보이게 */
+  .om-stone .bp-avatar,.om-pstone .bp-avatar,.om-mini-stone .bp-avatar{
+    position:absolute;inset:8%;width:auto;height:auto;background:transparent;
+  }
+  .om-stone .bp-avatar img,.om-pstone .bp-avatar img,.om-mini-stone .bp-avatar img{
+    object-fit:contain;
+  }
+  .om-pstone,.om-mini-stone{position:relative}
+  .om-ghost{background-size:84% 84%;background-position:center}
+  /* 나가기 등 확인 팝업 제목 한 줄로 */
+  .om-pop h3.om-confirm-title{white-space:nowrap;font-size:min(27px,6.2vw)}
+  @media(min-width:700px) and (min-aspect-ratio:21/20){
+    #viewNg.om-mode{--om-board:min(760px,max(272px,min(calc(100dvh - 124px),calc(100vw - 312px))))}
+    .om-side{max-height:calc(100dvh - 124px)}
+    .om-board-wrap{width:var(--om-board)}
+  }

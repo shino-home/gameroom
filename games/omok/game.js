@@ -67,10 +67,19 @@ function omAiMove(){
 }
 var OM_DIFF_NAMES=['쉬움','보통','어려움'];
 function omCoord(x,y){ return 'ABCDEFGHJKLMNOP'[x]+(15-y); }
-function omMiniStones(n,color,cls){
+function omMiniStones(n,color,cls,profileId){
   var s='';
-  for(var i=0;i<n;i++) s+='<span class="om-mini-stone '+color+(cls?' '+cls:'')+'"></span>';
+  for(var i=0;i<n;i++){
+    s+='<span class="om-mini-stone '+color+(cls?' '+cls:'')+'">'+
+      (profileId?BangProfile.avatarHtml(profileId):'')+'</span>';
+  }
   return s;
+}
+/* 돌 얼굴: 내 돌은 내 프로필, 상대 돌은 다른 프로필. 흑백은 테두리 색으로 구분 */
+function omProfileFor(color){
+  if(om&&om.profiles) return om.profiles[color];
+  var ids=BangProfile.assign(2);
+  return color===1?ids[0]:ids[1];
 }
 function omSetupArt(){
   var lines='',stones='';
@@ -78,14 +87,21 @@ function omSetupArt(){
     var v=34+i*31.5;
     lines+='<path d="M'+v+' 22v252M34 '+(22+i*31.5)+'h252" stroke="rgba(74,45,16,.65)" stroke-width="1.6"/>';
   }
-  [[4,4,'#141414'],[5,4,'#fffdf6'],[5,5,'#141414'],[6,5,'#fffdf6'],[6,6,'#141414'],
-   [3,5,'#fffdf6'],[7,6,'#141414'],[4,6,'#fffdf6']].forEach(function(st){
+  var ids=BangProfile.assign(2);
+  [[4,4,1],[5,4,2],[5,5,1],[6,5,2],[6,6,1],
+   [3,5,2],[7,6,1],[4,6,2]].forEach(function(st,si){
     var cx=34+st[0]*31.5,cy=22+st[1]*31.5;
+    var black=st[2]===1;
+    /* 실제 돌과 같은 얼굴 파일: 원 지름 26에 그대로 맞춘다 */
     stones+='<circle cx="'+cx+'" cy="'+(cy+2)+'" r="14" fill="rgba(40,24,8,.30)"/>'+
-      '<circle cx="'+cx+'" cy="'+cy+'" r="14" fill="'+st[2]+'"/>'+
-      '<ellipse cx="'+(cx-5)+'" cy="'+(cy-6)+'" rx="5" ry="3.4" fill="rgba(255,255,255,.55)"/>';
+      '<clipPath id="omClip'+si+'"><circle cx="'+cx+'" cy="'+cy+'" r="13"/></clipPath>'+
+      '<circle cx="'+cx+'" cy="'+cy+'" r="14" fill="'+(black?'#2b2b2b':'#fffdf6')+'"/>'+
+      '<image href="'+BangProfile.faceImgUrl(ids[st[2]-1])+'" x="'+(cx-13)+'" y="'+(cy-13)+
+        '" width="26" height="26" clip-path="url(#omClip'+si+')"/>'+
+      '<circle cx="'+cx+'" cy="'+cy+'" r="13.4" fill="none" stroke="'+
+        (black?'#0a0a0a':'#ffffff')+'" stroke-width="2.6"/>';
   });
-  return '<div class="om-setup-art"><svg viewBox="0 0 320 296" role="img" aria-label="원목 바둑판과 흑백 바둑돌">'+
+  return '<div class="om-setup-art"><svg viewBox="0 0 320 296" role="img" aria-label="원목 바둑판과 캐릭터 얼굴 돌">'+
     '<rect x="8" y="4" width="304" height="288" rx="16" fill="#e9c07c" stroke="#8a5a2b" stroke-width="2"/>'+
     '<rect x="18" y="13" width="284" height="270" rx="11" fill="none" stroke="rgba(122,78,36,.35)" stroke-width="2"/>'+
     lines+stones+
@@ -153,9 +169,13 @@ NG.omok={
     var board=[];
     for(var y=0;y<15;y++){ board.push(new Array(15).fill(0)); }
     var keepSound=om?om.sound:true;
+    var aiColor=opts.mode==='solo'?(opts.first==='me'?2:1):0;
+    var myColor=opts.mode==='local'?1:3-aiColor;
+    var ids=BangProfile.assign(2);
+    var profiles={}; profiles[myColor]=ids[0]; profiles[3-myColor]=ids[1];
     om={mode:opts.mode,diff:+opts.diff,board:board,turn:1,moves:0,over:false,
         history:[],winLine:null,winner:0,justPlaced:null,sound:keepSound,
-        aiColor:opts.mode==='solo'?(opts.first==='me'?2:1):0};
+        profiles:profiles,aiColor:aiColor};
     ngMsg(om.mode==='local'
       ?'<b>흑</b>부터 시작해. 칸을 눌러 돌을 놓아.'
       :(om.aiColor===2?'네가 <b>흑</b>이야. 먼저 둬.':'AI가 <b>흑</b>이야. AI가 먼저 둬.'));
@@ -164,7 +184,8 @@ NG.omok={
   }
 };
 function omWinnerName(color){
-  return om.mode==='local'?(color===1?'흑':'백'):(color===om.aiColor?'AI':'나');
+  return om.mode==='local'?(color===1?'흑':'백')
+    :(color===om.aiColor?'AI':BangProfile.get().nickname);
 }
 function omPlace(x,y){
   if(om.over||om.board[y][x]!==0) return false;
@@ -178,7 +199,7 @@ function omPlace(x,y){
     omRender();
     omSound('win');
     var winnerName=omWinnerName(om.turn);
-    ngMsg('<b>'+winnerName+'</b> 승리! '+omCoord(x,y)+'에 두어 다섯 개를 이었어.');
+    ngMsg('<b>'+esc(winnerName)+'</b> 승리! '+omCoord(x,y)+'에 두어 다섯 개를 이었어.');
     ngLog(winnerName+' 승리 ('+om.moves+'수)');
     ngLater(function(){ omResultOverlay(winnerName); },950);
     return true;
@@ -196,8 +217,8 @@ function omPlace(x,y){
   return true;
 }
 function omResultOverlay(winnerName){
-  var stones=winnerName?omMiniStones(5,om.winner===1?'black':'white','win')
-                       :omMiniStones(2,'black')+omMiniStones(2,'white');
+  var stones=winnerName?omMiniStones(5,om.winner===1?'black':'white','win',omProfileFor(om.winner))
+                       :omMiniStones(2,'black','',omProfileFor(1))+omMiniStones(2,'white','',omProfileFor(2));
   showOverlay('<div class="om-pop"><div class="pop-stones">'+stones+'</div>'+
     '<h3>'+(winnerName?esc(winnerName)+' 승리!':'무승부')+'</h3>'+
     '<p>'+(winnerName?om.moves+'수 만에 다섯 개를 이었어.':'판이 다 찼는데 승부가 안 났어.')+'</p>'+
@@ -228,7 +249,8 @@ function omPlayerCard(color,cls){
     pill='<span class="om-turn-pill think">생각 중<i>.</i><i>.</i><i>.</i></span>';
   else if(active) pill='<span class="om-turn-pill">'+(om.mode==='solo'?'내 차례':'지금 차례')+'</span>';
   return '<div class="om-pcard '+cls+(active?' active':'')+(om.over&&om.winner===color?' winner':'')+'">'+
-    '<span class="om-pstone '+(color===1?'black':'white')+'" aria-hidden="true"></span>'+
+    '<span class="om-pstone '+(color===1?'black':'white')+'" aria-hidden="true">'+
+      BangProfile.avatarHtml(omProfileFor(color))+'</span>'+
     '<span class="who"><span class="nm">'+esc(name)+'</span>'+
     '<span class="sub2"><span class="subtxt">'+(color===1?'흑·선공':'백·후공')+
       (last?' · '+omCoord(last.x,last.y):'')+'</span>'+pill+'</span></span>'+
@@ -264,9 +286,13 @@ function omRender(){
     if(v!==0){
       inner='<span class="om-stone '+(v===1?'black':'white')+
         (last&&last.x===x&&last.y===y?' last':'')+(winSet[x+','+y]?' win':'')+
-        (om.justPlaced&&om.justPlaced.x===x&&om.justPlaced.y===y?' new':'')+'"></span>';
+        (om.justPlaced&&om.justPlaced.x===x&&om.justPlaced.y===y?' new':'')+'">'+
+        BangProfile.avatarHtml(omProfileFor(v))+'</span>';
     }else if(playable){
-      inner+='<span class="om-ghost"></span>';
+      /* 미리보기 돌도 실제 돌과 같은 얼굴 파일로 */
+      var gid=omProfileFor(om.turn);
+      inner+='<span class="om-ghost '+(om.turn===1?'black':'white')+
+        '" style="background-image:url(\''+BangProfile.faceImgUrl(gid)+'\')"></span>';
     }
     html+='<button type="button" class="'+cls+'" data-om="'+x+','+y+'"'+
       (v!==0||!playable?' disabled':'')+' aria-label="'+
@@ -288,11 +314,11 @@ function omRender(){
     omPlayerCard(bottomColor,'me')+
     '<div class="om-action-slot" id="omActionSlot"></div>'+
     '<div class="om-foot" id="omFoot">'+
-      '<button type="button" data-om-act="restart" aria-label="다시 시작">다시</button>'+
-      '<button type="button" data-om-act="setup" aria-label="설정으로">설정</button>'+
+      '<button type="button" data-om-act="restart" aria-label="다시 시작">다시 시작</button>'+
+      '<button type="button" data-om-act="setup" aria-label="설정으로">설정으로</button>'+
       '<button type="button" data-om-act="help" aria-label="게임 방법">방법</button>'+
       '<button type="button" data-om-act="sound" class="'+(om.sound?'on':'')+'" aria-pressed="'+om.sound+'" aria-label="소리 '+(om.sound?'켜짐':'꺼짐')+'">소리 '+(om.sound?'켬':'끔')+'</button>'+
-      '<button type="button" data-om-act="leave" aria-label="보드방앗간으로">방앗간</button>'+
+      '<button type="button" data-om-act="leave" aria-label="보드방앗간으로">보드방앗간으로</button>'+
     '</div>'+
     '<div class="om-note">금수 없는 자유룰 · 여섯 개 이상 이어도 승리<br>붉은 고리는 마지막 착수 위치야.</div>'+
     '</aside></div>';
@@ -374,7 +400,7 @@ function omConfirmDialog(kind){
   var labels={restart:'다시 시작',setup:'설정으로',leave:'나가기'};
   showOverlay('<div class="om-pop"><div class="pop-stones">'+
     omMiniStones(1,'black','last')+omMiniStones(1,'white')+'</div>'+
-    '<h3>'+titles[kind]+'</h3>'+
+    '<h3 class="om-confirm-title">'+titles[kind]+'</h3>'+
     '<p style="text-align:center">진행 중인 대국이 끝나고 지금 판이 사라져.</p>'+
     '<div class="row-btns"><button class="primary" id="omConfirmYes">'+labels[kind]+'</button>'+
     '<button id="omConfirmNo">계속하기</button></div></div>');
