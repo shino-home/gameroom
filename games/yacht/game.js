@@ -182,10 +182,109 @@ wireSeg('ytCountSeg',function(){});
 wireSeg('ytDiffSeg',function(){});
 
 var YT_IDLE=[6,2,5,3,4];
-var YT_BADGE=['1','2','3','4','5','6','합','×4','3+2','1–5','2–6','★'];
+var YT_CAT_DICE=[[1],[2],[3],[4],[5],[6],
+  [2,5,3,6,4],[4,4,4,4,2],[3,3,3,5,5],[1,2,3,4,5],[2,3,4,5,6],[6,6,6,6,6]];
+function ytCatIcon(cat){
+  if(cat<6){
+    return '<span class="yt-cat-icon" aria-hidden="true">'+
+      '<span class="yt-mini-die">'+ytPipsHtml(cat+1)+'</span></span>';
+  }
+  /* 아랫단은 주사위 다섯 개 대신 대표 주사위 하나 + 간단 기호로 */
+  var rep={6:[5,'합'],7:[4,'×4'],8:[3,'3+2'],9:[1,'1–5'],10:[2,'2–6'],11:[6,'×5']}[cat];
+  return '<span class="yt-cat-icon simple" aria-hidden="true">'+
+    '<span class="yt-mini-die">'+ytPipsHtml(rep[0])+'</span>'+
+    '<span class="yt-cat-sym">'+rep[1]+'</span></span>';
+}
+/* 족보를 고르면 그 족보에 쓰이는 주사위 번호를 돌려준다 */
+function ytUsedDice(cat,dice){
+  var counts=[0,0,0,0,0,0,0],i;
+  dice.forEach(function(v){ counts[v]++; });
+  function idxOf(vals){
+    var used=[],taken={};
+    vals.forEach(function(v){
+      for(var j=0;j<5;j++){
+        if(dice[j]===v&&!taken[j]){ taken[j]=1; used.push(j); break; }
+      }
+    });
+    return used;
+  }
+  function group(v){ return idxOf(dice.filter(function(d){ return d===v; })); }
+  function topValue(exclude){
+    var best=0;
+    for(i=1;i<=6;i++) if(i!==exclude&&counts[i]>counts[best]) best=i;
+    return best;
+  }
+  if(cat<6) return group(cat+1);
+  if(cat===6) return [0,1,2,3,4];
+  if(cat===7||cat===11) return group(topValue(0));
+  if(cat===8){
+    var a=topValue(0),b=topValue(a);
+    return group(a).concat(group(b));
+  }
+  return idxOf(cat===9?[1,2,3,4,5]:[2,3,4,5,6]);
+}
 var YT_PIN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 3.5l6 6-2.6 1-3.4 6.4-1.7-1.7-4.3 4.3-1.4-1.4 4.3-4.3-1.7-1.7L16.1 8.7l-1.6-5.2z"/></svg>';
 var YT_DIE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.2" cy="8.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="8.2" cy="15.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.8" r="1.7" fill="currentColor" stroke="none"/></svg>';
 var YT_ANCHOR='<svg class="yt-anchor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="2.1"/><path d="M12 6.7V21"/><path d="M8.5 10h7"/><path d="M4.5 14.5c.6 3.9 3.6 6.5 7.5 6.5s6.9-2.6 7.5-6.5"/><path d="M4.5 14.5L3 17.8M4.5 14.5l3.3.9M19.5 14.5L21 17.8M19.5 14.5l-3.3.9"/></svg>';
+
+/* 소리 : 코드로 만드는 짧은 효과음. 기본 켜짐, 상단 버튼으로 끈다 */
+var ytSnd={on:true,ctx:null,
+  ac:function(){
+    if(!this.on) return null;
+    if(!this.ctx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return null;
+      this.ctx=new AC();
+    }
+    if(this.ctx.state==='suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone:function(freq,dur,type,vol,delay){
+    var ctx=this.ac(); if(!ctx) return;
+    var t=ctx.currentTime+(delay||0);
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.12,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  },
+  click:function(){ this.tone(1400,0.05,'triangle',0.08); },
+  keep:function(kept){ this.tone(kept?880:520,0.07,'triangle',0.10); },
+  roll:function(){
+    var ctx=this.ac(); if(!ctx) return;
+    for(var i=0;i<6;i++){
+      var t=ctx.currentTime+i*0.07+Math.random()*0.02;
+      var len=0.035,buf=ctx.createBuffer(1,ctx.sampleRate*len,ctx.sampleRate);
+      var d=buf.getChannelData(0);
+      for(var j=0;j<d.length;j++) d[j]=(Math.random()*2-1)*(1-j/d.length);
+      var src=ctx.createBufferSource(); src.buffer=buf;
+      var f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1800+Math.random()*1200;
+      var g=ctx.createGain(); g.gain.value=0.16;
+      src.connect(f); f.connect(g); g.connect(ctx.destination);
+      src.start(t);
+    }
+  },
+  stamp:function(){ this.tone(180,0.16,'sine',0.22); this.tone(660,0.12,'triangle',0.10,0.03); },
+  fanfare:function(){
+    var notes=[523,659,784,1047];
+    for(var i=0;i<notes.length;i++) this.tone(notes[i],0.22,'triangle',0.13,i*0.11);
+  }
+};
+var YT_SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>';
+var YT_SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>';
+function ytSoundBtnRender(){
+  var b=$('ytSoundBtn'); if(!b) return;
+  b.innerHTML=ytSnd.on?YT_SND_ON:YT_SND_OFF;
+  b.setAttribute('aria-pressed',String(ytSnd.on));
+  b.setAttribute('aria-label',ytSnd.on?'소리 끄기':'소리 켜기');
+}
+$('ytSoundBtn').addEventListener('click',function(){
+  ytSnd.on=!ytSnd.on;
+  ytSoundBtnRender();
+  if(ytSnd.on) ytSnd.click();
+});
+ytSoundBtnRender();
 
 $('ytSetupArt').innerHTML=[5,1,6,3,4].map(function(v){
   return '<div class="yt-die-wrap"><div class="yt-die" aria-hidden="true">'+ytPipsHtml(v)+'</div></div>';
@@ -195,10 +294,11 @@ function ytStart(){
   ytGameId++;
   var mode=segVal('ytModeSeg'), count=+segVal('ytCountSeg'), diff=+segVal('ytDiffSeg');
   var players=[];
+  var ids=BangProfile.assign(count), mine=BangProfile.get();
   for(var i=0;i<count;i++){
     players.push({
-      name:mode==='solo'?(i===0?'나':'AI '+i):'플레이어 '+(i+1),
-      isAI:mode==='solo'&&i>0,
+      name:i===0?mine.nickname:(mode==='solo'?['민트','코코','두부'][i-1]:'플레이어 '+(i+1)),
+      isAI:mode==='solo'&&i>0, profileId:ids[i],
       scores:[null,null,null,null,null,null,null,null,null,null,null,null]
     });
   }
@@ -268,6 +368,7 @@ function ytCelebrateRoll(){
   if(ytIsYacht(yt.dice)&&yt.rollsUsed>0){
     ytStamp('YACHT!');
     ytSparkles();
+    ytSnd.fanfare();
   }
 }
 
@@ -276,14 +377,17 @@ function ytDieHtml(v,idx){
   var canToggle=!yt.busy&&!yt.over&&!cur.isAI&&yt.rollsUsed>0&&yt.rollsUsed<3;
   var idle=v===0;
   var face=idle?YT_IDLE[idx]:v;
+  var spot=yt.selectedCat!==null&&!idle&&yt.rollsUsed>0&&!yt.over&&
+    ytUsedDice(yt.selectedCat,yt.dice).indexOf(idx)>-1;
+  var dim=yt.selectedCat!==null&&!idle&&yt.rollsUsed>0&&!yt.over&&!spot;
   var cls='yt-die'+(idle?' idle':'')+(yt.kept[idx]&&!idle?' kept':'')+
+    (spot?' spot':'')+(dim?' dim':'')+
     ((yt.rollingMask&(1<<idx))?' rolling':'')+
     ((yt.landedMask&(1<<idx))&&!yt.kept[idx]?' landed':'')+
     (!idle&&!yt.over&&yt.rollsUsed>0&&ytIsYacht(yt.dice)?' yacht-glow':'');
   var label;
-  if(idle) label='';
-  else if(yt.kept[idx]) label=YT_PIN+'보관';
-  else if(canToggle) label='<span class="free">다시 굴림</span>';
+  if(spot) label='쓰임';
+  else if(!idle&&yt.kept[idx]) label=YT_PIN+'보관';
   else label='';
   return '<div class="yt-die-wrap"><button type="button" class="'+cls+'" data-die="'+idx+'"'+
     ' style="--d:'+(idx*45)+'ms"'+(canToggle?'':' disabled')+
@@ -292,22 +396,22 @@ function ytDieHtml(v,idx){
     ytPipsHtml(face)+'</button><div class="yt-keep-label">'+label+'</div></div>';
 }
 
-function ytCatRowHtml(cat,cur,showPreview,bestPv){
+function ytCatRowHtml(cat,cur,showPreview,bestCat){
   var score=cur.scores[cat];
-  var badge='<span class="badge-num'+(cat>=6?' lower':'')+(cat===11?' yacht':'')+'">'+YT_BADGE[cat]+'</span>';
-  var nm='<span class="nm">'+YT_CATS[cat].name+'<small>'+YT_CATS[cat].desc+'</small></span>';
+  var badge=ytCatIcon(cat);
+  var nm='<span class="nm">'+YT_CATS[cat].name+'</span>';
   if(score!==null){
     return '<div class="yt-cat-row done'+(score===0?' zero':'')+'">'+badge+nm+
       '<span class="val">'+score+'</span></div>';
   }
   if(!showPreview){
-    return '<div class="yt-cat-row waiting">'+badge+nm+'<span class="val">·</span></div>';
+    return '<div class="yt-cat-row waiting">'+badge+nm+'<span class="val"></span></div>';
   }
   var pv=ytScore(cat,yt.dice);
   var sel=yt.selectedCat===cat;
   var cls='yt-cat-row open'+(pv===0?' zero':'')+(sel?' selected':'')+
-    (yt.scoringCat===cat?' scoring':'')+(!sel&&pv>0&&pv===bestPv?' best':'');
-  var inner=badge+nm+'<span class="val">'+pv+'</span>';
+    (yt.scoringCat===cat?' scoring':'')+(!sel&&cat===bestCat?' best':'');
+  var inner=badge+nm+'<span class="val">'+(pv>0?pv:'')+'</span>';
   if(cur.isAI||yt.busy||yt.over){
     return '<div class="'+cls+'">'+inner+'</div>';
   }
@@ -328,9 +432,10 @@ function ytAllTableHtml(showPreview){
       if(p.scores[cat]!==null){
         r+='<td'+curCls+'><span class="'+(p.scores[cat]===0?'zero':'')+'">'+p.scores[cat]+'</span></td>';
       }else if(showPreview&&i===yt.turn){
-        r+='<td'+curCls+'><span class="pv">+'+ytScore(cat,yt.dice)+'</span></td>';
+        var pv3=ytScore(cat,yt.dice);
+        r+='<td'+curCls+'><span class="pv">'+(pv3>0?pv3:'')+'</span></td>';
       }else{
-        r+='<td'+curCls+'><span class="blank">·</span></td>';
+        r+='<td'+curCls+'><span class="blank"></span></td>';
       }
     });
     return r+'</tr>';
@@ -366,12 +471,14 @@ function ytRender(){
     var up=ytUpperSum(p.scores), bonus=ytBonus(p.scores);
     var active=i===yt.turn&&!yt.over;
     ph+='<div class="yt-pcard'+(active?' active':'')+(yt.freshTurn===i&&active?' turn-fresh':'')+'">'+
-      '<div class="nm">'+esc(p.name)+(active?'<span class="tag">차례</span>':'')+'</div>'+
+      '<div class="nm">'+BangProfile.avatarHtml(p.profileId,'yt-ava')+
+      '<span class="nm-txt">'+esc(p.name)+'</span>'+(active?'<span class="tag">차례</span>':'')+'</div>'+
       '<div class="totrow"><span class="tot">'+ytTotal(p.scores)+'<small>점</small></span>'+
       '<span class="up">'+(bonus?'<span class="done">보너스 +35 ✓</span>':'윗단 <b>'+up+'</b>/63')+'</span></div>'+
       '<div class="yt-pbar"><i style="width:'+Math.min(100,Math.round(up/63*100))+'%"></i></div></div>';
   });
   $('ytPlayers').innerHTML=ph;
+  $('ytPlayers').className='yt-players n'+yt.players.length;
   yt.freshTurn=null;
   /* tray */
   var round=Math.min(12,Math.min.apply(null,yt.players.map(ytFilled))+1);
@@ -386,6 +493,7 @@ function ytRender(){
     b.addEventListener('click',function(){
       var idx=+b.dataset.die;
       yt.kept[idx]=!yt.kept[idx];
+      ytSnd.keep(yt.kept[idx]);
       ytRender();
     });
   });
@@ -397,55 +505,50 @@ function ytRender(){
   else if(yt.rollsUsed>=3){ rollBtn.innerHTML=YT_DIE_ICON+'굴리기 끝났어'; rollBtn.disabled=true; }
   else if(allKept){ rollBtn.innerHTML=YT_DIE_ICON+'전부 보관했어'; rollBtn.disabled=true; }
   else { rollBtn.innerHTML=YT_DIE_ICON+'다시 굴리기<span class="cnt">'+(yt.rollsUsed+1)+' / 3</span>'; rollBtn.disabled=false; }
-  $('ytHint').innerHTML=yt.over?'최종 점수를 확인해줘.':
-    cur.isAI?'AI가 보관할 주사위와 족보를 고르는 중이야.':
-    yt.rollsUsed===0?'한 차례에 최대 <b>3번</b>까지 굴릴 수 있어.':
-    yt.rollsUsed<3?'남길 주사위를 눌러 <b>보관</b>해. 족보를 눌러 바로 기록해도 돼.':
-    '점수카드에서 기록할 족보를 골라줘. <b>초록 숫자</b>가 예상 점수야.';
   /* scorecard */
   var showPreview=!yt.over&&yt.rollsUsed>0;
-  var bestPv=-1;
+  var bestCat=-1,bestPv=0;
   if(showPreview){
     for(var c=0;c<12;c++){
-      if(cur.scores[c]===null) bestPv=Math.max(bestPv,ytScore(c,yt.dice));
+      if(cur.scores[c]!==null) continue;
+      var pv0=ytScore(c,yt.dice);
+      if(pv0>bestPv){ bestPv=pv0; bestCat=c; }
     }
   }
   var up=ytUpperSum(cur.scores), bonus=ytBonus(cur.scores);
   var lowerSum=0;
   for(c=6;c<12;c++) if(cur.scores[c]!==null) lowerSum+=cur.scores[c];
   var html='<div class="yt-sheet-head"><h3>'+esc(cur.name)+' 족보</h3>'+
-    '<span class="total-chip">총점 '+ytTotal(cur.scores)+'점</span>'+
     '<span class="sp">'+
-    '<button type="button" class="yt-mini-btn" id="ytAllBtn" aria-expanded="'+yt.showAll+'">'+(yt.showAll?'점수표 접기':'전체 점수표')+'</button>'+
+    '<button type="button" class="yt-mini-btn" id="ytAllBtn">전체 점수표</button>'+
     '<button type="button" class="yt-mini-btn" id="ytHelpBtn" aria-label="족보 도움말">? 도움말</button>'+
     '</span></div>';
   html+='<div class="yt-bonus-line"><span>윗단 '+up+' / 63</span>'+
     '<span class="bar'+(bonus?' full':'')+'"><i style="width:'+Math.min(100,Math.round(up/63*100))+'%"></i></span>'+
     '<span class="badge'+(bonus?' got':'')+'">'+(bonus?'보너스 +35 확정':'보너스 +35까지 '+(63-up)+'점')+'</span></div>';
   html+='<div class="yt-cols"><div><div class="yt-col-head"><span>윗단</span><span class="sum">'+up+'</span></div>';
-  for(c=0;c<6;c++) html+=ytCatRowHtml(c,cur,showPreview,bestPv);
+  for(c=0;c<6;c++) html+=ytCatRowHtml(c,cur,showPreview,bestCat);
   html+='</div><div><div class="yt-col-head"><span>아랫단</span><span class="sum">'+lowerSum+'</span></div>';
-  for(c=6;c<12;c++) html+=ytCatRowHtml(c,cur,showPreview,bestPv);
+  for(c=6;c<12;c++) html+=ytCatRowHtml(c,cur,showPreview,bestCat);
   html+='</div></div>';
-  if(yt.showAll) html+=ytAllTableHtml(showPreview);
   $('ytSheet').innerHTML=html;
   $('ytSheet').querySelectorAll('[data-cat]').forEach(function(b){
     b.addEventListener('click',function(){ ytSelectCat(+b.dataset.cat); });
   });
   $('ytAllBtn').addEventListener('click',function(){
-    yt.showAll=!yt.showAll;
-    ytRender();
+    var pv2=!yt.over&&yt.rollsUsed>0;
+    showOverlay('<div class="yt-all-pop">'+ytAllTableHtml(pv2)+
+      '<div class="row-btns"><button class="primary" id="ytAllClose">닫기</button></div></div>');
+    $('ytAllClose').addEventListener('click',hideOverlay);
   });
   $('ytHelpBtn').addEventListener('click',ytShowHelp);
   $('ytLog').innerHTML=yt.log.map(function(s){ return '<div>'+esc(s)+'</div>'; }).join('');
   /* confirm bar */
   var showConfirm=yt.selectedCat!==null&&yt.scoringCat===null&&!cur.isAI&&!yt.busy&&!yt.over;
   $('ytConfirm').hidden=!showConfirm;
-  $('ytSpacer').hidden=!showConfirm;
   if(showConfirm){
     var pv=ytScore(yt.selectedCat,yt.dice);
-    $('ytConfirmText').innerHTML='<b>'+YT_CATS[yt.selectedCat].name+'</b>에 <span class="pts">'+pv+'점</span>'+
-      (pv===0?' 0점으로 기록할까?':' 기록할까?');
+    $('ytConfirmText').innerHTML='<b>'+YT_CATS[yt.selectedCat].name+'</b> <span class="pts">'+pv+'점</span> 기록할까?';
   }
 }
 
@@ -455,12 +558,14 @@ function ytSelectCat(cat){
   if(cur.isAI||yt.rollsUsed===0||cur.scores[cat]!==null) return;
   if(yt.selectedCat===cat){ ytCommitScore(cat); return; }
   yt.selectedCat=cat;
+  ytSnd.click();
   ytRender();
 }
 function ytCommitScore(cat){
   if(!yt||yt.busy||yt.over) return;
   var gid=ytGameId;
   yt.busy=true; yt.scoringCat=cat; yt.selectedCat=cat;
+  ytSnd.stamp();
   ytRender();
   setTimeout(function(){
     if(gid!==ytGameId||!yt) return;
@@ -469,6 +574,7 @@ function ytCommitScore(cat){
   },500);
 }
 function ytAnimateRoll(done){
+  ytSnd.roll();
   var gid=ytGameId;
   var finalDice=yt.dice.map(function(v,i){
     return yt.kept[i]&&v!==0?v:1+Math.floor(Math.random()*6);
@@ -506,7 +612,7 @@ function ytHumanRoll(){
     yt.rollsUsed++; yt.busy=false;
     var special=ytSpecial(yt.dice);
     if(yt.rollsUsed<3){
-      ytMsg(special+'보관할 주사위를 눌러줘. 다시 굴리거나, 족보를 골라 기록해도 돼.',!!special);
+      ytMsg(special+'보관할 주사위를 눌러줘. 족보를 골라 기록해도 돼.',!!special);
     }else{
       ytMsg(special+'굴리기 끝. 기록할 족보를 골라줘.',!!special);
     }
@@ -537,10 +643,10 @@ function ytScoreCat(cat){
     (next.isAI?'<b>'+esc(next.name)+'</b> 차례야.':'<b>'+esc(next.name)+'</b> 차례야. 주사위를 굴려봐.'),
     !!note);
   ytRender();
-  if(bonusGained){ ytStamp('보너스 +35'); ytSparkles(); }
+  if(bonusGained){ ytStamp('보너스 +35'); ytSparkles(); ytSnd.fanfare(); }
   if(next.isAI){
     var gid=ytGameId;
-    setTimeout(function(){ if(gid===ytGameId) ytAiTurn(); },700);
+    setTimeout(function(){ if(gid===ytGameId) ytAiTurn(); },480);
   }
 }
 function ytAiTurn(){
@@ -558,7 +664,7 @@ function ytAiTurn(){
       yt.rollsUsed++;
       ytRender();
       ytCelebrateRoll();
-      setTimeout(decideStep,520);
+      setTimeout(decideStep,380);
     });
   };
   var decideStep=function(){
@@ -571,7 +677,7 @@ function ytAiTurn(){
     var keptCount=yt.kept.filter(function(k){ return k; }).length;
     ytMsg(special+'<b>'+esc(cur.name)+'</b>가 주사위 '+keptCount+'개를 보관하고 다시 굴려.',!!special);
     ytRender();
-    setTimeout(rollStep,620);
+    setTimeout(rollStep,440);
   };
   var scoreStep=function(special){
     if(gid!==ytGameId||!yt||yt.over) return;
@@ -583,14 +689,14 @@ function ytAiTurn(){
       if(gid!==ytGameId||!yt||yt.over) return;
       yt.busy=false;
       ytScoreCat(cat);
-    },900);
+    },680);
   };
-  setTimeout(rollStep,340);
+  setTimeout(rollStep,200);
 }
 function ytEnd(bonusGained){
   yt.over=true; yt.busy=false; yt.selectedCat=null; yt.scoringCat=null;
   var ranked=yt.players.map(function(p){
-    return {name:p.name,total:ytTotal(p.scores),upper:ytUpperSum(p.scores),bonus:ytBonus(p.scores)};
+    return {name:p.name,profileId:p.profileId,total:ytTotal(p.scores),upper:ytUpperSum(p.scores),bonus:ytBonus(p.scores)};
   }).sort(function(a,b){ return b.total-a.total; });
   var top=ranked[0].total;
   var winners=ranked.filter(function(r){ return r.total===top; });
@@ -603,12 +709,15 @@ function ytEnd(bonusGained){
   ranked.forEach(function(r){
     var rank=1+ranked.filter(function(x){ return x.total>r.total; }).length;
     rankHtml+='<div class="'+(rank===1?'first':'')+'"><span class="rk">'+rank+'위</span>'+
-      '<span>'+esc(r.name)+'</span>'+
+      BangProfile.avatarHtml(r.profileId,'yt-ava')+'<span>'+esc(r.name)+'</span>'+
       '<span class="sub2">윗단 '+r.upper+(r.bonus?' + 보너스 35':'')+'</span>'+
       '<span class="sc">'+r.total+'<small>점</small></span></div>';
   });
   rankHtml+='</div>';
-  showOverlay('<div class="yt-overlay-card">'+YT_ANCHOR+
+  var winFigs='<div class="yt-win-figs">'+winners.map(function(w){
+    return '<span class="yt-win-fig">'+BangProfile.figureHtml(w.profileId)+'</span>';
+  }).join('')+'</div>';
+  showOverlay('<div class="yt-overlay-card">'+winFigs+
     '<h3>'+esc(winners.map(function(w){ return w.name; }).join(', '))+' 승리!</h3>'+
     '<p>'+(winners.length>1?'공동 1위야. ':'')+'12칸을 다 채웠어.</p>'+rankHtml+
     '<div class="row-btns"><button class="primary" id="ytWinAgain">한 판 더</button>'+
@@ -618,7 +727,7 @@ function ytEnd(bonusGained){
 }
 function ytShowHelp(){
   var html='<div class="yt-overlay-card"><h3>족보 도움말</h3>'+
-    '<p>초록 숫자는 지금 주사위로 그 족보에 기록하면 받는 예상 점수야.</p>'+
+    '<p>검은 숫자는 지금 주사위로 그 족보에 기록하면 받는 예상 점수야. 테두리 친 칸이 지금 가장 높은 점수고, 빈칸은 0점이야.</p>'+
     '<div class="yt-help-list"><div class="hgroup">윗단 · 합계 63점 이상이면 보너스 35점</div>';
   var c;
   for(c=0;c<6;c++){

@@ -11,8 +11,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Cinzel:wght@600;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/profile.css">
+<link rel="stylesheet" href="/shared/mobile-view.css">
+<script src="/shared/mobile-view.js"></script>
 <link rel="stylesheet" href="/shared/game.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/games/yacht/style.css">
 <link rel="stylesheet" href="/shared/viewport.css">
 </head>
 <body>
@@ -23,6 +26,7 @@
     <button class="back-btn" data-back data-yt-back>‹ 보드방앗간</button>
     <h2>요트 다이스</h2>
     <span class="sub">주사위 족보 · 2~4명</span>
+    <button class="yt-sound-btn" id="ytSoundBtn" aria-label="소리 끄기" aria-pressed="true"></button>
   </div>
   <div class="yt-club-line" aria-hidden="true">YACHT CLUB</div>
 
@@ -59,7 +63,7 @@
       <summary>게임 방법</summary>
       <ul>
         <li>내 차례에 주사위 5개를 <b>최대 3번</b> 굴려. 남길 주사위는 눌러서 <b>보관</b>하고, 나머지만 다시 굴릴 수 있어.</li>
-        <li>굴리기를 마치면 점수카드의 빈 족보 하나를 골라 점수를 기록해. 족보마다 게임 중 <b>한 번만</b> 쓸 수 있어. 초록 숫자가 지금 넣으면 받는 예상 점수야.</li>
+        <li>굴리기를 마치면 점수카드의 빈 족보 하나를 골라 점수를 기록해. 족보마다 게임 중 <b>한 번만</b> 쓸 수 있어. 검은 숫자가 지금 넣으면 받는 예상 점수고, 테두리 친 칸이 가장 높은 점수야. 빈칸은 0점이야.</li>
         <li><b>윗단</b> (에이스~식스)은 해당 눈의 합이야. 윗단 합계가 <b>63점 이상</b>이면 보너스 <b>35점</b>을 받아.</li>
         <li><b>초이스</b>는 주사위 합, <b>포카인드</b>는 같은 눈 4개 이상일 때 합, <b>풀하우스</b>는 같은 눈 3개+2개일 때 합이야. 같은 눈 5개도 풀하우스와 포카인드로 인정해.</li>
         <li><b>스몰 스트레이트</b>는 1·2·3·4·5로 15점, <b>라지 스트레이트</b>는 2·3·4·5·6으로 30점, <b>요트</b>는 같은 눈 5개로 50점이야.</li>
@@ -80,10 +84,16 @@
         </div>
         <div class="yt-dice" id="ytDice"></div>
         <button class="yt-roll-btn" id="ytRollBtn"></button>
-        <p class="yt-hint" id="ytHint"></p>
       </div>
     </div>
-    <div class="msgbar" id="ytMsg"></div>
+    <div class="yt-msgwrap">
+      <div class="msgbar" id="ytMsg"></div>
+      <div class="yt-confirm" id="ytConfirm" hidden>
+        <span id="ytConfirmText"></span>
+        <button class="ok" id="ytConfirmBtn">기록하기</button>
+        <button class="cancel" id="ytConfirmCancel">취소</button>
+      </div>
+    </div>
     <div class="yt-sheet" id="ytSheet"></div>
     <div class="yt-logbox">
       <h3>기록</h3>
@@ -94,22 +104,16 @@
       <button id="ytToSetupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>설정으로</button>
       <button data-back data-yt-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>보드방앗간으로</button>
     </div>
-    <div class="yt-spacer" id="ytSpacer" hidden></div>
   </div>
-</div>
-<div class="yt-confirm" id="ytConfirm" hidden>
-  <span id="ytConfirmText"></span>
-  <button class="ok" id="ytConfirmBtn">기록하기</button>
-  <button class="cancel" id="ytConfirmCancel">취소</button>
-</div>
 </div>
 
 <div class="overlay" id="overlay" hidden>
   <div class="box" id="overlayBox"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/shared/profile.js"></script>
 <script src="/shared/common.js"></script>
 <script src="/shared/pips.js"></script>
-<script src="game.js"></script>
+<script src="/games/yacht/game.js"></script>
 <script src="/shared/viewport.js"></script>
 </body></html>

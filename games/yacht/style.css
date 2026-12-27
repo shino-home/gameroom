@@ -95,6 +95,8 @@
   }
   .yt-pcard.turn-fresh{animation:ytTurnPop .5s ease}
   @keyframes ytTurnPop{35%{transform:translateY(-6px) scale(1.03)}}
+  .yt-ava{width:28px;height:28px;box-shadow:0 0 0 2px rgba(217,185,110,.55),0 2px 5px rgba(0,0,0,.4)}
+  .yt-rank .yt-ava{width:32px;height:32px}
   .yt-pcard .nm{
     display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;line-height:1.25;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -469,3 +471,198 @@
     .yt-stamp,.yt-anchor,.yt-confirm,.yt-all,.yt-cat-row.scoring{animation:none !important}
   }
   @media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+  /* ---------- one-screen compact (390x844 / 844x390) ---------- */
+  #viewYacht .game-history-button{white-space:nowrap;flex:0 0 auto;color:var(--yt-ivory);
+    border:1px solid rgba(201,164,92,.65);border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;
+    background:linear-gradient(180deg,rgba(246,239,221,.13),rgba(0,0,0,.24))}
+  .yt-sound-btn{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(201,164,92,.65);color:var(--yt-ivory);
+    background:linear-gradient(180deg,rgba(246,239,221,.13),rgba(0,0,0,.24))}
+  .yt-sound-btn svg{width:19px;height:19px}
+  .yt-sound-btn[aria-pressed="false"]{opacity:.55}
+  html.game-playing #viewYacht .yt-club-line{display:none}
+  html.game-playing #viewYacht .backbar{margin-bottom:6px}
+  html.game-playing #viewYacht .backbar h2{font-size:21px}
+  html.game-playing #viewYacht .back-btn{min-height:36px;padding:6px 12px 6px 9px;font-size:13px}
+  @media(max-width:560px){ html.game-playing #viewYacht .backbar .sub{display:none} }
+  .yt-players{margin-bottom:6px}
+  .yt-pcard{padding:5px 8px 6px;border-radius:13px}
+  .yt-pcard .nm{font-size:12px}
+  .yt-pcard .tot{font-size:20px}
+  .yt-pbar{margin-top:4px}
+  .yt-tray{padding:8px;border-radius:22px}
+  .yt-tray-in{padding:9px 11px 10px;border-radius:16px}
+  .yt-tray .tray-head{margin-bottom:7px;min-height:21px}
+  .yt-tray .tray-head b{font-size:15px}
+  .yt-dice{gap:8px;padding-top:7px}
+  .yt-die-wrap{max-width:66px}
+  .yt-keep-label{height:16px;margin-top:4px;font-size:10.5px}
+  .yt-roll-btn{min-height:52px;margin-top:5px;font-size:18px}
+  #viewYacht .msgbar{margin-top:7px;padding:8px 13px;font-size:14px;min-height:40px}
+  .yt-confirm{position:static;transform:none;width:auto;margin-top:7px;padding:7px 8px 7px 15px;
+    border-radius:15px;font-size:14px;animation:ytConfirmIn2 .22s ease}
+  @keyframes ytConfirmIn2{from{opacity:0;transform:translateY(8px)}}
+  .yt-confirm button{min-height:44px;padding:8px 16px;font-size:14.5px}
+  .yt-sheet{margin-top:7px;padding:9px 12px 9px;border-radius:18px}
+  .yt-sheet-head{margin-bottom:5px}
+  .yt-sheet-head h3{font-size:15px}
+  .yt-mini-btn{min-height:31px;padding:5px 10px;font-size:12px}
+  .yt-bonus-line{margin-bottom:5px;font-size:11.5px}
+  .yt-col-head{padding-bottom:4px}
+  .yt-cat-row{min-height:36px;padding:2px 4px;gap:6px}
+  .yt-cat-row .nm{font-size:13.5px}
+  .yt-cat-row .val{min-width:42px;font-size:17px;padding:3px 4px}
+  #viewYacht .row-btns{margin-top:8px}
+  #viewYacht .row-btns button{min-height:42px;font-size:13.5px}
+  @media(orientation:landscape) and (max-height:520px){
+    html.game-playing #viewYacht .game-wrap{max-width:920px}
+    html.game-playing #viewYacht .backbar h2{font-size:19px}
+    html.game-playing #viewYacht .back-btn{min-height:32px}
+    .yt-sound-btn{width:33px;height:33px}
+    html.game-playing #viewYacht #ytGame{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+      gap:5px 12px;align-items:start}
+    html.game-playing #viewYacht #ytGame .yt-players{grid-column:1 / -1;margin-bottom:0}
+    html.game-playing #viewYacht #ytGame .yt-tray{grid-column:1}
+    html.game-playing #viewYacht #ytGame .msgbar{grid-column:1;margin-top:0}
+    html.game-playing #viewYacht #ytGame .yt-confirm{grid-column:1;margin-top:0}
+    html.game-playing #viewYacht #ytGame .yt-sheet{grid-column:2;grid-row:2 / span 3;margin-top:0}
+    html.game-playing #viewYacht #ytGame .row-btns{grid-column:1 / -1;margin-top:0}
+    .yt-pcard{padding:4px 9px 5px}
+    .yt-pcard .tot{font-size:17px}
+    .yt-pbar{display:none}
+    .yt-tray-in{padding:7px 10px 8px}
+    .yt-tray .tray-head{margin-bottom:4px}
+    .yt-dice{padding-top:6px}
+    .yt-die-wrap{max-width:54px}
+    .yt-keep-label{height:14px;margin-top:3px}
+    .yt-roll-btn{min-height:44px;font-size:16px}
+    #viewYacht .msgbar{min-height:35px;padding:6px 12px;font-size:13px}
+    .yt-confirm{padding:5px 7px 5px 13px}
+    .yt-confirm button{min-height:38px}
+    .yt-sheet{padding:7px 11px 7px}
+    .yt-sheet-head{margin-bottom:3px}
+    .yt-mini-btn{min-height:28px}
+    .yt-bonus-line{margin-bottom:3px}
+    .yt-cat-row{min-height:30px}
+    .yt-cat-row .nm{font-size:12.5px}
+    .yt-cat-row .val{font-size:15px;min-width:38px;padding:2px 3px}
+    .yt-cat-row .badge-num{width:20px;height:20px;font-size:11px}
+    #viewYacht .row-btns button{min-height:34px;font-size:12.5px}
+  }
+  .yt-cat-row.open.selected .val{background:linear-gradient(180deg,#ecd28f,#c39c4e);color:#33250f;border:1.5px solid var(--yt-brass-l)}
+  .yt-confirm #ytConfirmText{flex:1;min-width:0;word-break:keep-all}
+  @media(orientation:landscape) and (max-height:520px){
+    .yt-pcard{display:flex;align-items:center;gap:7px;padding:4px 10px}
+    .yt-pcard .totrow{margin-left:auto;margin-top:0}
+    .yt-cat-row{min-height:27px}
+    .yt-die-wrap{max-width:48px}
+    .yt-roll-btn{min-height:41px}
+    #viewYacht .row-btns button{min-height:31px}
+  }
+
+  /* ---------- 족보 시인성 (2026-12-27 메모) ---------- */
+  /* 4명 상단 카드 잘림 방지 */
+  .yt-players.n4{gap:5px}
+  .yt-players.n4 .yt-pcard{padding:5px 6px 6px}
+  .yt-players.n4 .yt-ava{width:22px;height:22px}
+  .yt-players.n4 .yt-pcard .nm{font-size:11.5px;gap:4px}
+  .yt-players.n4 .yt-pcard .nm-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .yt-players.n4 .yt-pcard .tag{font-size:9px;padding:1px 5px}
+  .yt-players.n4 .yt-pcard .tot{font-size:18px}
+  .yt-players.n4 .yt-pcard .tot small{font-size:10.5px}
+  .yt-players.n4 .yt-pcard .up{font-size:9px}
+  /* 족보 아이콘: 주사위 그림 */
+  .yt-cat-icon{flex:0 0 auto;display:inline-flex;align-items:center;gap:1.5px}
+  .yt-mini-die{
+    width:21px;height:21px;border-radius:5px;padding:3px;display:grid;flex:0 0 auto;
+    grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    background:linear-gradient(152deg,#fffdf4,#e9dcbc);
+    box-shadow:0 2px 0 rgba(96,72,32,.55),inset 0 1px 0 #fff,inset 0 -3px 4px rgba(150,118,66,.35);
+  }
+  .yt-cat-icon.wide .yt-mini-die{width:13px;height:13px;border-radius:3.5px;padding:1.8px}
+  .yt-mini-die .pip{border-radius:50%;align-self:center;justify-self:center;width:86%;height:86%;
+    background:radial-gradient(circle at 38% 32%,#33506e,#101f31 72%)}
+  .yt-mini-die .pip.red{background:radial-gradient(circle at 38% 32%,#d0604c,#7e2417 74%)}
+  .yt-mini-die .pip.off{background:transparent}
+  /* 이름 한 줄, 점수 검은 숫자 통일, 최고만 테두리 */
+  .yt-cols{grid-template-columns:.92fr 1.08fr}
+  .yt-cat-row{gap:5px}
+  .yt-cat-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;letter-spacing:-.02em}
+  .yt-cat-row .val{min-width:38px;color:#1d2733;border:2px solid transparent;background:none}
+  .yt-cat-row.open .val{border-color:transparent;background:none;color:#1d2733}
+  .yt-cat-row.open .val::before{content:""}
+  .yt-cat-row.open.zero .val{border-color:transparent;background:none;color:#1d2733}
+  .yt-cat-row.open.best{background:none}
+  .yt-cat-row.open.best .val{border:2px solid #a9833f;background:rgba(217,185,110,.18);color:#1d2733}
+  .yt-cat-row.waiting .val{border-color:transparent}
+  /* 기록된 족보는 회색으로 확실히 */
+  .yt-cat-row.done{opacity:.62}
+  .yt-cat-row.done .nm{color:#7a7263}
+  .yt-cat-row.done .val{background:rgba(122,110,90,.16);color:#6e6656;box-shadow:none}
+  .yt-cat-row.done.zero .val{color:#8a8272}
+  .yt-cat-row.done .yt-mini-die{filter:grayscale(.85);opacity:.75}
+  /* 족보 고르면 쓰이는 주사위 띄우고 나머지 흐리게 */
+  .yt-die.spot{
+    transform:translateY(-11px) scale(1.07);z-index:2;
+    box-shadow:0 0 0 3px var(--yt-brass-l),0 0 22px rgba(236,210,143,.75),
+      0 8px 0 #8a6d3b,0 20px 24px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,255,255,.95),inset 0 -8px 12px rgba(150,118,66,.35);
+  }
+  .yt-die.dim{opacity:.36;filter:grayscale(.65) brightness(.78)}
+  .yt-keep-label{white-space:nowrap}
+  /* 전체 점수표 팝업 */
+  .overlay .box:has(.yt-all-pop){
+    background:linear-gradient(180deg,#f9f3e2,#efe3c6);border:1px solid rgba(201,164,92,.85);
+    max-width:460px;max-height:88dvh;overflow-y:auto;padding:20px 18px 16px;text-align:left;
+  }
+  .yt-all-pop{color:var(--yt-ink)}
+  .yt-all-pop .yt-all{margin-top:0;border-top:none;padding-top:0}
+  .yt-all-pop .yt-table .pv{color:#1d2733}
+  .yt-all-pop .row-btns button{
+    background:linear-gradient(180deg,#1e3d5c,#12283f);color:var(--yt-ivory);
+    border:1px solid rgba(201,164,92,.75);border-radius:13px;min-height:46px;
+  }
+  /* 승리 팝업 1위 캐릭터 크게 */
+  .yt-win-figs{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-bottom:2px}
+  .yt-win-fig{width:128px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));animation:ytWinBounce 1s ease-in-out infinite}
+  .yt-win-figs .yt-win-fig:nth-child(2){animation-delay:.15s}
+  .yt-win-fig img{width:100%;height:auto;display:block}
+  @keyframes ytWinBounce{50%{transform:translateY(-9px) rotate(-2deg)}}
+  @media(orientation:landscape) and (max-height:520px){
+    .yt-cat-row .nm{font-size:11.5px}
+    .yt-cat-icon.wide .yt-mini-die{width:11.5px;height:11.5px}
+    .yt-mini-die{width:18px;height:18px}
+    .yt-win-fig{width:92px}
+  }
+  @media(prefers-reduced-motion:reduce){.yt-win-fig{animation:none}}
+
+  .overlay .box:has(.yt-all-pop) .row-btns button.primary{
+    background:linear-gradient(180deg,#1e3d5c,#12283f);color:var(--yt-ivory);
+    border:1px solid rgba(201,164,92,.75);
+  }
+
+  .yt-rank div .bp-avatar + span{white-space:nowrap;font-weight:800}
+
+  /* ---------- 2026-12-27 메모: 아이콘 단순화 · 화면 고정 · 제목 한 줄 ---------- */
+  /* 아랫단 아이콘: 대표 주사위 + 기호 */
+  .yt-cat-icon.simple{gap:3px;min-width:52px}
+  .yt-cat-sym{font-size:11.5px;font-weight:900;color:#7d5f27;white-space:nowrap;
+    font-family:Cinzel,"Pretendard Variable",Pretendard,sans-serif}
+  .yt-cat-row.done .yt-cat-sym{color:#8a7a5c}
+  .yt-cat-row.selected .yt-cat-sym{color:var(--yt-brass-l)}
+  /* 기록 바는 안내 문구 자리를 덮는다: 기본 화면이 밀리지 않는다 */
+  .yt-msgwrap{position:relative;margin-top:7px}
+  .yt-msgwrap .msgbar{margin-top:0;height:100%}
+  html.game-playing #viewYacht .yt-msgwrap .yt-confirm{
+    position:absolute;inset:0;margin:0;width:auto;transform:none;
+    padding:4px 6px 4px 15px;border-radius:15px;
+  }
+  .yt-msgwrap .yt-confirm button{min-height:36px;padding:6px 14px}
+  /* 나가기 등 팝업 제목 한 줄로 */
+  .yt-overlay-card h3{white-space:nowrap;font-size:min(28px,6.4vw)}
+  @media(orientation:landscape) and (max-height:520px){
+    html.game-playing #viewYacht #ytGame .yt-msgwrap{grid-column:1;margin-top:0}
+    .yt-cat-icon.simple{min-width:46px}
+    .yt-cat-sym{font-size:10.5px}
+  }
