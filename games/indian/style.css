@@ -235,6 +235,7 @@
   .ip-rank .rrow.first{background:#fdf3d8;border-color:#e8a83c}
   .ip-rank .rk{font-family:Jua,sans-serif;font-size:17px;width:38px;flex:0 0 auto;color:#4a2f7a}
   .ip-rank .face{width:36px;height:36px;flex:0 0 auto}
+  .ip-srow .face{width:34px;height:34px;flex:0 0 auto}
   .ip-rank .face svg{width:100%;height:100%;display:block}
   .ip-rank .sc{margin-left:auto;font-family:Jua,sans-serif;font-size:21px;white-space:nowrap}
   .ip-rank .sc small{font-size:11px;color:#8a7aa8}

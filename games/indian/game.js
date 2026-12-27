@@ -9,7 +9,7 @@ NG.indian={
         '<span class="face">'+ipAnimal(i,'')+'</span></span>';
     }).join('');
     return '<div class="ip-setup-art"><div class="ip-setup-cast">'+cast+'</div>'+
-      '<div class="ip-setup-cap">동물 친구들의 눈치 싸움<small>내 카드만 나만 못 보는 심리전</small></div></div>';
+      '<div class="ip-setup-cap">친구들의 눈치 싸움<small>내 카드만 나만 못 보는 심리전</small></div></div>';
   },
   setup:[ngCountField(2,4,3,'게임용 칩 500개로 시작해. 카드 1~10이 각 4장씩 있어.'),ngDiffField()],
   rules:[
@@ -33,10 +33,13 @@ NG.indian={
     var count=+opts.count;
     ip={count:count,diff:+opts.diff,handNo:0,starter:0,over:false,pot:0,currentBet:0,
         showdown:false,sound:true,settle:null,stamp:null,dealAnim:false,revealAnim:false,prevPot:-1,
-        players:ngPlayerNames(count).map(function(n,i){
-          return {name:n,isAI:i>0,chips:500,card:0,bet:0,folded:false,acted:false,
-                  lastAct:'',lastCls:'',paid:0,penalty:0};
-        })};
+        players:(function(){
+          var ids=BangProfile.assign(count);
+          return ngPlayerNames(count).map(function(n,i){
+            return {name:n,isAI:i>0,profileId:ids[i],chips:500,card:0,bet:0,folded:false,acted:false,
+                    lastAct:'',lastCls:'',paid:0,penalty:0};
+          });
+        })()};
     ipStartHand();
   }
 };
@@ -262,59 +265,12 @@ function ipEndGame(){
   ipRender();
 }
 /* ---- indian poker graphics helpers ---- */
+/* 플레이어 초상 : 공통 프로필 캐릭터 얼굴 */
+var ipPreview=null;
 function ipAnimal(idx,mood){
-  var eyes,mouth;
-  if(mood==='happy'){
-    eyes='<path d="M34 54q5-6 10 0" fill="none" stroke="#3d2b56" stroke-width="3.4" stroke-linecap="round"/>'+
-         '<path d="M56 54q5-6 10 0" fill="none" stroke="#3d2b56" stroke-width="3.4" stroke-linecap="round"/>';
-    mouth='<path d="M43 66q7 7 14 0" fill="none" stroke="#3d2b56" stroke-width="3.4" stroke-linecap="round"/>';
-  }else if(mood==='sad'){
-    eyes='<circle cx="39" cy="55" r="3.2" fill="#3d2b56"/><circle cx="61" cy="55" r="3.2" fill="#3d2b56"/>'+
-         '<path d="M33 47l11 4M67 47l-11 4" stroke="#3d2b56" stroke-width="3" stroke-linecap="round"/>';
-    mouth='<path d="M44 70q6-5 12 0" fill="none" stroke="#3d2b56" stroke-width="3.2" stroke-linecap="round"/>';
-  }else if(mood==='smug'){
-    eyes='<path d="M34 54q5 3 10 0" fill="none" stroke="#3d2b56" stroke-width="3.4" stroke-linecap="round"/>'+
-         '<path d="M56 54q5 3 10 0" fill="none" stroke="#3d2b56" stroke-width="3.4" stroke-linecap="round"/>';
-    mouth='<path d="M44 67q8 4 13-2" fill="none" stroke="#3d2b56" stroke-width="3.2" stroke-linecap="round"/>';
-  }else if(mood==='think'){
-    eyes='<circle cx="41" cy="53" r="3.2" fill="#3d2b56"/><circle cx="63" cy="53" r="3.2" fill="#3d2b56"/>';
-    mouth='<circle cx="50" cy="68" r="3.4" fill="none" stroke="#3d2b56" stroke-width="3"/>';
-  }else{
-    eyes='<circle cx="39" cy="54" r="3.4" fill="#3d2b56"/><circle cx="61" cy="54" r="3.4" fill="#3d2b56"/>'+
-         '<circle cx="40.2" cy="52.8" r="1.1" fill="#fff"/><circle cx="62.2" cy="52.8" r="1.1" fill="#fff"/>';
-    mouth='<path d="M44 66q6 5 12 0" fill="none" stroke="#3d2b56" stroke-width="3.2" stroke-linecap="round"/>';
-  }
-  var blush='<ellipse cx="30" cy="63" rx="5.5" ry="3.4" fill="#f2a0a8" opacity=".75"/>'+
-            '<ellipse cx="70" cy="63" rx="5.5" ry="3.4" fill="#f2a0a8" opacity=".75"/>';
-  var head='';
-  if(idx===0){ /* 토끼 */
-    head='<path d="M28 36q-10-26-2-34q11 7 10 30z" fill="#fff3f6" stroke="#e8c9d4" stroke-width="2"/>'+
-      '<path d="M72 36q10-26 2-34q-11 7-10 30z" fill="#fff3f6" stroke="#e8c9d4" stroke-width="2"/>'+
-      '<path d="M29 31q-5-17-1-23q6 5 5 19z" fill="#ffb3c9"/>'+
-      '<path d="M71 31q5-17 1-23q-6 5-5 19z" fill="#ffb3c9"/>'+
-      '<circle cx="50" cy="58" r="31" fill="#fff3f6"/>'+
-      '<path d="M47 62h6l-3 4z" fill="#e85d7a"/>';
-  }else if(idx===1){ /* 고양이 */
-    head='<path d="M26 40l-4-18 18 9z" fill="#8a7aa8"/><path d="M74 40l4-18-18 9z" fill="#8a7aa8"/>'+
-      '<path d="M28 36l-2-10 10 5z" fill="#ffb3c9"/><path d="M72 36l2-10-10 5z" fill="#ffb3c9"/>'+
-      '<circle cx="50" cy="58" r="31" fill="#a894c9"/>'+
-      '<path d="M38 32v8M50 29v9M62 32v8" stroke="#7a659e" stroke-width="3.4" stroke-linecap="round"/>'+
-      '<path d="M47 62h6l-3 4z" fill="#e85d7a"/>'+
-      '<path d="M14 60h14M16 68l13-3M86 60H72M84 68l-13-3" stroke="#7a659e" stroke-width="2.4" stroke-linecap="round"/>';
-  }else if(idx===2){ /* 곰 */
-    head='<circle cx="27" cy="34" r="11" fill="#a9744f"/><circle cx="73" cy="34" r="11" fill="#a9744f"/>'+
-      '<circle cx="27" cy="34" r="5.5" fill="#e8c9a8"/><circle cx="73" cy="34" r="5.5" fill="#e8c9a8"/>'+
-      '<circle cx="50" cy="58" r="31" fill="#c08a5e"/>'+
-      '<ellipse cx="50" cy="68" rx="13" ry="9.5" fill="#f3dfc2"/>'+
-      '<ellipse cx="50" cy="63" rx="4.6" ry="3.4" fill="#5d3a22"/>';
-  }else{ /* 여우 */
-    head='<path d="M25 42l-6-22 20 11z" fill="#e8843c"/><path d="M75 42l6-22-20 11z" fill="#e8843c"/>'+
-      '<path d="M27 37l-3-12 11 6z" fill="#5d3a22"/><path d="M73 37l3-12-11 6z" fill="#5d3a22"/>'+
-      '<circle cx="50" cy="58" r="31" fill="#f2994a"/>'+
-      '<path d="M24 62q6 24 26 24t26-24q-8 12-26 12t-26-12z" fill="#fff3e2"/>'+
-      '<ellipse cx="50" cy="66" rx="4.6" ry="3.4" fill="#5d3a22"/>';
-  }
-  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+head+blush+eyes+mouth+'</svg>';
+  var id=(ip&&ip.players&&ip.players[idx])?ip.players[idx].profileId
+    :(ipPreview||(ipPreview=BangProfile.assign(4)))[idx%4];
+  return BangProfile.avatarHtml(id,mood==='sad'?'bp-sad':'');
 }
 function ipCardHtml(card,isBack,opts){
   opts=opts||{};
@@ -400,7 +356,7 @@ function ipSeatHtml(p,i,pos){
     '<div class="ip-head">'+cardHtml+
     '<span class="face">'+ipAnimal(i,mood)+'</span>'+bubble+'</div>'+
     '<div class="ip-plaque"><span class="nm">'+esc(p.name)+
-    (isMe?'<em>나 · 토끼</em>':'<em>'+['','고양이','곰','여우'][i]+'</em>')+'</span>'+
+    (isMe?'<em>나</em>':'<em>AI</em>')+'</span>'+
     '<span class="chips">'+sdChipHtml(p.chips)+'<b>'+p.chips+'</b>칩 보유</span></div>'+
     betLine+'</div>';
 }
@@ -432,6 +388,7 @@ function ipRender(){
       '<div class="cap">기본 판돈 10칩과 베팅, 벌칙을 뺀 이번 판 손익이야.</div>'+
       '<div class="ip-srows">'+ip.settle.map(function(r){
         return '<div class="ip-srow'+(r.win?' win':'')+'">'+
+          '<span class="face">'+ipAnimal(r.idx,r.win?'happy':'sad')+'</span>'+
           ipCardHtml(r.card,false,{style:'font-size:17px'})+
           '<span class="who"><span class="nm">'+esc(r.name)+(r.win?' · 승리':'')+'</span>'+
           '<span class="hn">숫자 '+r.card+(r.note?' · '+esc(r.note):'')+'</span></span>'+
