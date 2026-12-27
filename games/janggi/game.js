@@ -185,8 +185,11 @@ NG.janggi={
   start:function(opts){
     var st=jgInitState(opts.arrange);
     var keepSound=jg?jg.sound:true;
-    jg={mode:opts.mode,diff:+opts.diff,st:st,arrange:opts.arrange,
-        human:opts.mode==='solo'?opts.side:null,
+    var human=opts.mode==='solo'?opts.side:null;
+    var ids=BangProfile.assign(2), profiles={};
+    profiles[human||'cho']=ids[0]; profiles[(human||'cho')==='cho'?'han':'cho']=ids[1];
+    jg={mode:opts.mode,diff:+opts.diff,st:st,arrange:opts.arrange,profiles:profiles,
+        human:human,
         glyph:opts.glyph==='hanja'?'hanja':'ko',
         sel:-1,targets:[],last:null,over:false,winner:null,
         history:[],reps:{},moveNo:1,kibo:[],anim:null,sound:keepSound};
@@ -204,7 +207,7 @@ function jgIsHumanTurn(){
 function jgPlayerCard(side,cls){
   var st=jg.st,label=side==='cho'?'초':'한';
   var name=jg.mode==='local'?label
-    :(side===jg.human?'나 ('+label+')':'AI ('+label+')');
+    :(side===jg.human?BangProfile.get().nickname+' ('+label+')':'AI ('+label+')');
   var caps=jgCapturedList(st,side);
   var capHtml=caps.length?'<span class="jg-cap-row">'+caps.map(function(p){
       return jgMiniHtml(p,jg.glyph,'sm');
@@ -221,7 +224,7 @@ function jgPlayerCard(side,cls){
     pill='<span class="jg-turn-pill think">생각 중<i>.</i><i>.</i><i>.</i></span>';
   else if(active)pill='<span class="jg-turn-pill">'+(jg.mode==='solo'?'내 차례':'지금 차례')+'</span>';
   return '<div class="jg-pcard '+cls+' '+side+(active?' active':'')+(jg.over&&jg.winner===side?' winner':'')+'">'+
-    jgMiniHtml(side==='cho'?'K':'k',jg.glyph,'lg')+
+    BangProfile.avatarHtml(jg.profiles[side],'jg-ava '+side)+
     '<span class="who"><span class="nm">'+esc(name)+(side==='han'?' · 덤 1.5점':' · 선공')+'</span>'+
     '<span class="sub2">'+capHtml+pill+'</span></span>'+
     '<span class="score">'+my.toFixed(1)+'<small>점'+lead+'</small></span></div>';
@@ -433,17 +436,16 @@ function jgCheckEnd(){
 function jgFinish(winner,reason){
   jg.over=true;jg.winner=winner;
   var wname=jg.mode==='local'?(winner==='cho'?'초':'한')
-    :(winner===jg.human?'나':'AI');
+    :(winner===jg.human?BangProfile.get().nickname:'AI');
   var title=wname+' 승리!';
   var body='<p>'+reason+'으로 끝났어. 최종 점수 초 '+
     jgScore(jg.st,'cho').toFixed(1)+'점 : 한 '+jgScore(jg.st,'han').toFixed(1)+'점이야.</p>';
-  ngMsg('<b>'+wname+'</b> 승리 · '+reason);
+  ngMsg('<b>'+esc(wname)+'</b> 승리 · '+reason);
   ngLog(title+' ('+reason+')');
   jgRender();
   ngLater(function(){
     showOverlay('<div class="jg-pop"><div class="pop-pieces">'+
-      jgMiniHtml(winner==='cho'?'K':'k',jg.glyph,'lg')+
-      jgMiniHtml(winner==='cho'?'R':'r',jg.glyph,'lg')+'</div>'+
+      BangProfile.avatarHtml(jg.profiles[winner],'jg-ava pop '+winner)+'</div>'+
       '<h3>'+esc(title)+'</h3>'+body+
       '<div class="row-btns"><button class="primary" id="jgWinAgain">한 판 더</button>'+
       '<button id="jgWinView">판 보기</button>'+
