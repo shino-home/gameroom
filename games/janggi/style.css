@@ -236,3 +236,13 @@
     .jg-pc,.jg-pc.moving{transition:none}
     .jg-pc.in-check,.jg-ring,.jg-turn-pill.think i,.jg-cell.cap-flash .jg-mark{animation:none !important}
   }
+
+/* 온라인 멀티 창 게임별 디자인 */
+#viewNg.jg-mode .bm-panel,#viewNg.jg-mode .bm-bar{
+  --card:var(--jg-hanji);--ink:var(--jg-ink);--sub:var(--jg-sub);--line:var(--jg-line);--bg:var(--jg-paper);--chip:var(--jg-paper);
+  --teal:var(--jg-cho);--coral:var(--jg-han);--chip-on:#ffe9c4;--chip-on-ink:#5f3c1a;
+  border-style:solid;border-width:1.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.28);
+}
+#viewNg.jg-mode .bm-panel{background:var(--card)}
+#viewNg.jg-mode .bm-bar{background:var(--card)}

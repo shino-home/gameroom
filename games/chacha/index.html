@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/shared/mobile-view.css">
 <script src="/shared/mobile-view.js"></script>
 <link rel="stylesheet" href="/shared/game.css">
+<link rel="stylesheet" href="/shared/multi.css">
 <link rel="stylesheet" href="/games/chacha/style.css">
 <link rel="stylesheet" href="/shared/viewport.css">
 </head>
@@ -34,8 +35,8 @@
       <div class="field">
         <span>플레이 방식</span>
         <div class="seg" id="ccModeSeg">
-          <button data-v="solo" aria-pressed="true">혼자 AI랑<small>AI와 대결</small></button>
-          <button data-v="local" aria-pressed="false">같이 하기<small>한 기기로 번갈아</small></button>
+          <button data-v="solo" aria-pressed="true">싱글</button>
+          <button data-v="online" aria-pressed="false">멀티</button>
         </div>
       </div>
       <div class="field">
@@ -59,6 +60,7 @@
         <div class="cc-myprofile" id="ccCharPick"></div>
       </div>
       <button class="start-btn" id="ccStartBtn">게임 시작</button>
+      <div id="ccRoom" hidden></div>
     </div>
     <details class="rules">
       <summary>게임 방법</summary>
@@ -93,8 +95,10 @@
   <div class="box" id="overlayBox"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/shared/sound.js"></script>
 <script src="/shared/profile.js"></script>
 <script src="/shared/common.js"></script>
+<script src="/shared/multi.js"></script>
 <script src="/games/chacha/game.js"></script>
 <script src="/shared/viewport.js"></script>
 </body></html>

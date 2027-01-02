@@ -159,8 +159,8 @@ NG.janggi={
   players:'2명',min:2,max:2,time:'한 판 20분',genreLabel:'전략',genres:'전략',art:'a-janggi',
   setup:[
     {key:'mode',label:'플레이 방식',def:'solo',options:[
-      ['solo','혼자 AI랑','AI와 대결'],['local','같이 하기','한 기기로 번갈아']]},
-    {key:'side',label:'내 진영 (혼자 할 때)',def:'cho',options:[
+      ['solo','싱글']]},
+    {key:'side',label:'내 진영 (싱글)',def:'cho',options:[
       ['cho','<span class="jg-side-opt">'+jgMiniHtml('K','ko')+'초</span>','선공 · 청색'],
       ['han','<span class="jg-side-opt">'+jgMiniHtml('k','ko')+'한</span>','후공 · 적색 · 덤 1.5점']]},
     {key:'arrange',label:'마·상 배치 (초 기준)',def:'hh',options:[
@@ -245,8 +245,8 @@ function jgKiboHtml(limit){
 function jgRender(){
   var st=jg.st,flip=jg.mode==='solo'&&jg.human==='han';
   var topSide=flip?'cho':'han',bottomSide=flip?'han':'cho';
-  var modeText=jg.mode==='local'?'같이 하기 · 한 기기 번갈아'
-    :'AI 대결 · '+['쉬움','보통','어려움'][jg.diff]+' · '+(jg.human==='cho'?'내가 초':'내가 한');
+  var modeText=jg.mode==='local'?'멀티 · 한 기기 번갈아'
+    :'싱글 · AI '+['쉬움','보통','어려움'][jg.diff]+' · '+(jg.human==='cho'?'내가 초':'내가 한');
   var checkSq=-1;
   if(jgInCheck(st,st.turn)||jgFacing(st))
     checkSq=st.b.indexOf(st.turn==='cho'?'K':'k');
@@ -441,7 +441,7 @@ function jgFinish(winner,reason){
   var body='<p>'+reason+'으로 끝났어. 최종 점수 초 '+
     jgScore(jg.st,'cho').toFixed(1)+'점 : 한 '+jgScore(jg.st,'han').toFixed(1)+'점이야.</p>';
   ngMsg('<b>'+esc(wname)+'</b> 승리 · '+reason);
-  ngLog(title+' ('+reason+')');
+  ngLog(esc(title)+' ('+esc(reason)+')');
   jgRender();
   ngLater(function(){
     showOverlay('<div class="jg-pop"><div class="pop-pieces">'+

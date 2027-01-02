@@ -210,3 +210,99 @@ html.game-playing .ce-foot { margin-top: 5px; }
   html.game-playing #viewNg.ce-mode #ngArea > :is(.ce-tools,.ce-players,.ce-steps,#ceActionSlot,.ce-foot) { grid-column: 1 / -1; }
   html.game-playing #viewNg.ce-mode .ce-map { grid-column: 1; grid-row: span 2; max-height: 45dvh; }
 }
+
+/* 온라인 멀티 창 게임별 디자인 */
+#viewNg.ce-mode .bm-panel,#viewNg.ce-mode .bm-bar{
+  --card:var(--ce-parch);--ink:var(--ce-ink);--sub:var(--ce-sub);--line:var(--ce-line);--bg:var(--ce-paper);--chip:var(--ce-paper);
+  --teal:#4a90c4;--coral:#dd8f12;--chip-on:#e3f2fd;--chip-on-ink:var(--ce-ink);
+  border-style:solid;border-width:1.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.28);
+}
+#viewNg.ce-mode .bm-panel{background:var(--card)}
+#viewNg.ce-mode .bm-bar{background:var(--card)}
+
+/* ---------- celestia webp assets (sky/ship/isle/card-frame) ---------- */
+.ce-setup-art .ce-ship-art{width:196px;max-width:64%}
+.ce-setup-art .ce-ship-img{width:100%;height:auto;display:block;object-fit:contain;
+  filter:drop-shadow(0 10px 9px rgba(46,92,128,.35))}
+.ce-setup-isles .isle{width:31%}
+.ce-setup-isles .isle:nth-child(2){width:24%}
+.ce-setup-isles .ce-isle-img{width:100%;height:104px;object-fit:contain;display:block;
+  filter:drop-shadow(0 7px 6px rgba(46,92,128,.3))}
+.ce-rule .ric .ce-mini-isle{display:block}
+.ce-mini-isle .ce-isle-img{width:46px;height:56px;object-fit:contain;display:block}
+.ce-map{background:url("assets/sky-bg.webp") center/cover no-repeat #a5dcf5}
+.ce-map .sun,.ce-map .ce-cloud{display:none}
+.ce-isle{width:var(--isle-w,12.6%)}
+.ce-isle .ce-isle-img{width:100%;height:104px;object-fit:contain;display:block;pointer-events:none;
+  filter:drop-shadow(0 7px 6px rgba(46,92,128,.35))}
+.ce-isle.done .ce-isle-img{filter:saturate(.55) drop-shadow(0 5px 5px rgba(46,92,128,.3))}
+.ce-isle.here .ce-isle-img{filter:drop-shadow(0 0 12px rgba(255,205,64,.95)) drop-shadow(0 8px 7px rgba(46,92,128,.4))}
+.ce-isle .tag{position:relative;z-index:2;margin-top:-16px}
+.ce-ship .ce-ship-img{width:100%;height:auto;display:block;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 10px 9px rgba(46,92,128,.4))}
+.ce-ship .crew{bottom:14%}
+/* 버튼 바·안내 바는 비어 있어도 자리를 지켜 화면이 밀리지 않는다 */
+#ceActionSlot{min-height:71px;display:flex}
+#ceActionSlot .ng-actions{flex:1}
+#viewNg.ce-mode .msgbar{min-height:74px}
+/* 장비 카드: 프레임 이미지 위에 이름·효과를 DOM으로 얹는다 (3:4 유지) */
+.ce-card{aspect-ratio:3/4;background:url("assets/card-frame.webp") center/100% 100% no-repeat;
+  border:none;border-radius:12px;padding:15% 13% 11%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ce-card .art{height:38px;width:100%;margin-bottom:4px}
+.ce-card .art svg{width:34px;height:34px}
+.ce-card .nm{font-size:12.5px;white-space:nowrap}
+.ce-card .need-tag{white-space:nowrap}
+.ce-card .need-tag.muted{color:var(--ce-sub)}
+.ce-card.need{box-shadow:0 0 0 2px var(--ce-gold),0 3px 0 rgba(122,84,32,.25)}
+@media(max-width:640px){
+  .ce-isle{width:calc(var(--isle-w,12.6%)*1.22)}
+  .ce-isle .ce-isle-img{height:66px}
+  .ce-isle .tag{margin-top:-12px}
+  .ce-setup-isles .ce-isle-img{height:88px}
+  .ce-card{padding:16% 12% 12%}
+  .ce-card .art{height:32px}
+  .ce-card .art svg{width:30px;height:30px}
+  .ce-card .nm{font-size:11.5px}
+  #viewNg.ce-mode .msgbar{min-height:70px}
+}
+/* 지도 전체 폭 + 6명 compact (390x844에서 덜 줄게) */
+.ce-map{width:100%}
+.ce-isle[data-city="1"] .tag{transform:translateX(4px)}
+.ce-isle[data-city="9"] .tag{transform:translateX(-6px)}
+@media(max-width:640px){
+  .ce-map{aspect-ratio:auto;height:min(30dvh,264px)}
+  html.game-playing .ce-map{max-height:none;margin-bottom:8px}
+  .ce-isle .ce-isle-img{height:62px}
+  .ce-ship{width:19.5%;min-width:66px}
+  .ce-ship .crew .ava{width:17px;height:17px;margin:0 -5px}
+  .ce-tools{margin-bottom:6px}
+  .ce-tool{padding:4px 11px;font-size:11.5px}
+  .ce-players{gap:6px;margin-bottom:7px}
+  .ce-players:has(.ce-pchip:nth-child(5)) .ce-pchip{flex:1 1 30%;padding:5px 7px;gap:5px}
+  .ce-players:has(.ce-pchip:nth-child(5)) .ce-pchip .ava{width:27px;height:27px}
+  .ce-players:has(.ce-pchip:nth-child(5)) .ce-pchip .who{overflow:hidden}
+  .ce-players:has(.ce-pchip:nth-child(5)) .ce-pchip .nm{font-size:11.5px;overflow:hidden}
+  .ce-players:has(.ce-pchip:nth-child(5)) .ce-pchip .nm em{font-size:8.5px;padding:0 4px}
+  .ce-players:has(.ce-pchip:nth-child(5)) .ce-pchip .sub{font-size:9.5px}
+  .ce-players:has(.ce-pchip:nth-child(5)) .ce-pchip .score{font-size:15px}
+  .ce-steps{margin-bottom:6px}
+  .ce-step{padding:4px 2px}
+  #ceActionSlot{min-height:58px}
+  #ceActionSlot .ng-actions{margin-top:6px}
+  #viewNg.ce-mode .ng-actions button{min-height:52px;font-size:16px}
+  #viewNg.ce-mode .msgbar{min-height:68px;padding:10px 13px;margin-bottom:8px !important}
+  .ce-panel h4{font-size:14px;margin-bottom:6px}
+  .ce-die{width:44px;height:44px;border-radius:13px}
+  .ce-cards{max-width:330px;margin:0 auto}
+  .ce-card{padding-inline:10%}
+  .ce-card .need-tag{font-size:10px}
+}
+@media(max-width:640px){
+  .ce-map{height:min(28dvh,252px)}
+  #viewNg.ce-mode .msgbar{min-height:88px;font-size:14px;line-height:1.5}
+  #viewNg.ce-mode .ng-actions button{padding:7px 4px}
+  #viewNg.ce-mode .ng-actions button small{font-size:10.5px;white-space:nowrap}
+}
+@media(max-width:640px){.ce-hazard-fx svg{width:42px;height:42px}}

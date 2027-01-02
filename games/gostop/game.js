@@ -925,6 +925,7 @@ function gsCardDetail(card){
 }
 function gsFinalOverlay(){
   gs.over=true;
+  if(window.BangSnd&&gs.players[0].total!==gs.players[1].total) BangSnd.play('win');
   var rows=gs.players.map(function(p,i){ return {name:p.name,score:p.total,idx:i}; })
     .sort(function(a,b){ return b.score-a.score; });
   var tie=rows[0].score===rows[1].score;

@@ -614,7 +614,7 @@
   /* 전체 점수표 팝업 */
   .overlay .box:has(.yt-all-pop){
     background:linear-gradient(180deg,#f9f3e2,#efe3c6);border:1px solid rgba(201,164,92,.85);
-    max-width:460px;max-height:88dvh;overflow-y:auto;padding:20px 18px 16px;text-align:left;
+    max-width:460px;max-height:calc(100dvh - 14dvh - 24px);overflow-y:auto;padding:20px 18px 16px;text-align:left;
   }
   .yt-all-pop{color:var(--yt-ink)}
   .yt-all-pop .yt-all{margin-top:0;border-top:none;padding-top:0}
@@ -666,3 +666,75 @@
     .yt-cat-icon.simple{min-width:46px}
     .yt-cat-sym{font-size:10.5px}
   }
+
+  /* 아랫단: 구분 아이콘 + 이름 */
+  .yt-cat-row.lower .nm{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .yt-cat-row.lower{gap:5px}
+  .yt-cat-icon.simple{min-width:0}
+  .yt-cat-icon.simple .yt-mini-die{width:19px;height:19px}
+  .yt-cat-icon.simple.yacht .yt-mini-die{
+    background:linear-gradient(152deg,#f0d48a,#c39c4e)}
+  .yt-cat-icon.simple.yacht .yt-cat-sym{color:#a9833f}
+  /* 족보 도움말: 족보 창 크기만큼만 겹쳐 띄운다 */
+  .yt-sheet{position:relative}
+  .yt-help-pop{
+    position:absolute;inset:0;z-index:20;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;border-radius:inherit;
+    background:linear-gradient(172deg,#1e3d5c,#0e2136);
+    box-shadow:inset 0 0 0 1.5px rgba(201,164,92,.75),0 10px 28px rgba(0,0,0,.45);
+  }
+  .yt-help-pop .yt-overlay-card{margin:0;max-height:none;overflow:visible;padding:16px 16px 14px}
+  .yt-help-pop .yt-overlay-card h3{font-size:19px;margin:0 0 4px}
+  .yt-help-pop .yt-help-list .hrow{padding:4.5px 2px;font-size:12.5px}
+  .yt-help-pop .row-btns{margin-top:10px}
+  .yt-help-pop .row-btns button{min-height:42px}
+  .yt-all{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* 4인 상단 스트립과 족보 선택 상태 가독성 */
+.yt-players.n4 .yt-pcard{opacity:.8}
+.yt-players.n4 .yt-pcard.active{opacity:1}
+.yt-players.n4 .yt-pcard .nm{font-size:12px}
+.yt-players.n4 .yt-pcard .tot{font-size:19px}
+.yt-players.n4 .yt-pcard .up{font-size:9.5px}
+.yt-col-head{color:#755b2d}
+.yt-cat-row.open{box-shadow:inset 0 0 0 1px rgba(93,138,78,.28)}
+.yt-cat-row.open.best{box-shadow:inset 0 0 0 1.5px rgba(169,131,63,.55)}
+.yt-cat-row.done{box-shadow:none}
+
+/* 온라인 멀티 창 게임별 디자인 */
+#viewYacht .bm-panel,#viewYacht .bm-bar{
+  --card:linear-gradient(168deg,#1e3d5c,#12283f);--ink:#f6efdd;--sub:#b9c6d4;--line:rgba(201,164,92,.6);--bg:rgba(0,0,0,.35);--chip:rgba(246,239,221,.1);
+  --teal:#c39c4e;--coral:#b3402f;--chip-on:#e3c37c;--chip-on-ink:#33250f;
+  border-style:solid;border-width:1.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.28);
+}
+#viewYacht .bm-panel{background:var(--card)}
+#viewYacht .bm-bar{background:var(--card)}
+
+#viewYacht .bm-create{color:#33250f}
+
+/* WebP 에셋: 주사위 트레이 · 고득점 스탬프 씰 */
+.yt-setup-art{background:url(assets/tray.webp) center/cover no-repeat}
+.yt-tray{background:url(assets/tray.webp) center/cover no-repeat}
+.yt-tray-in{background:linear-gradient(180deg,rgba(10,24,40,.18),rgba(7,17,29,.30))}
+.yt-stamp{padding:10px 22px 12px;border-radius:16px;
+  background:linear-gradient(rgba(11,26,44,.42),rgba(11,26,44,.42)),url(assets/stamp-seal.webp) center/cover no-repeat}
+.yt-cat-row .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 아랫단 문양: 주사위 안에 넣는다 (옆에 붙이지 않는다) */
+.yt-cat-icon.simple .yt-mini-die{
+  width:26px;height:26px;border-radius:7px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.yt-cat-icon.simple .yt-cat-sym{
+  font-size:12.5px;font-weight:900;line-height:1;color:#26313d;letter-spacing:-.02em;
+}
+.yt-cat-icon.simple .yt-cat-sym.wide{font-size:9.5px}
+.yt-cat-icon.simple.yacht .yt-cat-sym{color:#4a3510}
+.yt-cat-row.selected .yt-cat-icon.simple .yt-cat-sym{color:#26313d}
+.yt-cat-row.selected .yt-cat-icon.simple.yacht .yt-cat-sym{color:#4a3510}
+.yt-cat-row.done .yt-cat-icon.simple .yt-cat-sym{color:#6e6656}
+@media(orientation:landscape) and (max-height:520px){
+  .yt-cat-icon.simple .yt-mini-die{width:22px;height:22px;border-radius:6px}
+  .yt-cat-icon.simple .yt-cat-sym{font-size:11px}
+  .yt-cat-icon.simple .yt-cat-sym.wide{font-size:8.5px}
+}

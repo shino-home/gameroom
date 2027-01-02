@@ -73,12 +73,12 @@ var BangProfile=(function(){
   /* 동그란 얼굴 표시. cls에 게임 쪽 크기 클래스를 함께 넘긴다 */
   function avatarHtml(id,cls){
     return '<span class="bp-avatar'+(cls?' '+cls:'')+'">'+
-      '<img src="'+faceImgUrl(id)+'" alt="" draggable="false"></span>';
+      '<img src="'+faceImgUrl(id)+'" alt="" draggable="false" loading="lazy" decoding="async"></span>';
   }
   /* 전신 표시 (말 등) */
   function figureHtml(id,cls){
     return '<img class="bp-figure'+(cls?' '+cls:'')+'" src="'+imgUrl(id)+
-      '" alt="" draggable="false">';
+      '" alt="" draggable="false" loading="lazy" decoding="async">';
   }
   return {
     KEY:KEY, IDS:IDS.slice(), DEFAULT_NAME:DEFAULT_NAME,

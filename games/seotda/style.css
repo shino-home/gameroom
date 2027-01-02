@@ -222,7 +222,7 @@
   .sd-foot button{flex:1;min-height:46px;border-radius:14px;border:2px solid rgba(240,205,126,.55);
     background:rgba(255,248,234,.94);color:var(--sd-ink);font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(46,13,26,.4)}
   .sd-foot button:active{transform:scale(.97)}
-  .overlay .box:has(.sd-pop){background:#fff8ea;border:2.5px solid #e0c896;max-width:500px;max-height:88dvh;overflow-y:auto}
+  .overlay .box:has(.sd-pop){background:#fff8ea;border:2.5px solid #e0c896;max-width:500px;max-height:calc(100dvh - 14dvh - 24px);overflow-y:auto}
   .sd-pop{color:#43331f;text-align:left}
   .sd-pop h3{color:#43331f;text-align:center;font-family:"Noto Serif KR",serif}
   .sd-pop p{color:#8a7355}
@@ -281,3 +281,15 @@
     .sd-cards .deal,.sd-cards .flip{animation:none !important}
   }
 
+
+/* 온라인 멀티 창 게임별 디자인 */
+#viewNg.sd-mode .bm-panel,#viewNg.sd-mode .bm-bar{
+  --card:linear-gradient(165deg,#5e1f33,#431426);--ink:#fdf0d5;--sub:#cdb28a;--line:rgba(217,164,65,.55);--bg:rgba(0,0,0,.28);--chip:rgba(253,240,213,.1);
+  --teal:#96281b;--coral:#d9a441;--chip-on:#f0cd7e;--chip-on-ink:#431426;
+  border-style:solid;border-width:1.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.28);
+}
+#viewNg.sd-mode .bm-panel{background:var(--card)}
+#viewNg.sd-mode .bm-bar{background:var(--card)}
+
+#viewNg.sd-mode .bm-create{color:#fff}

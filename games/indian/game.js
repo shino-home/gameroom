@@ -237,6 +237,7 @@ function ipAfterHand(){
 }
 function ipEndGame(){
   ip.over=true;
+  if(window.BangSnd) BangSnd.play('win');
   ngActions([]);
   var rows=ip.players.map(function(p,i){ return {name:p.name,score:p.chips,idx:i}; })
     .sort(function(a,b){ return b.score-a.score; });

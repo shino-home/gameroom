@@ -1,5 +1,34 @@
 /* ================= new games framework ================= */
-var NG={};               // id -> {name,desc,...,setup:[],rules:[],start:fn}
+var NG={};               // id -> {name,desc,...,setup:[],rules:[],start:fn,online:{min,max,getOptions,onView}}
+var ngSession=null;      /* 온라인 멀티 세션 (게임이 online 설정을 주면 만든다) */
+function ngReadOpts(){
+  var opts={};
+  var panel=$('ngSetupPanel');
+  if(panel) panel.querySelectorAll('[data-ngfield]').forEach(function(seg){
+    var b=seg.querySelector('[aria-pressed="true"]');
+    opts[seg.dataset.ngfield]=b?b.dataset.v:null;
+  });
+  return opts;
+}
+function ngOnlineMode(){ return ngReadOpts().mode==='online'; }
+function ngSyncOnlineUI(){
+  var online=ngOnlineMode();
+  var panel=$('ngSetupPanel'); if(!panel) return;
+  panel.querySelectorAll('[data-ngfield]').forEach(function(seg){
+    var key=seg.dataset.ngfield;
+    var field=seg.closest('.field');
+    if(!field) return;
+    if(key==='diff'||key==='first') field.hidden=online;
+    if(key==='count'){
+      var label=field.querySelector('span');
+      if(label) label.textContent=online?'최대 인원':'인원 (나 포함)';
+    }
+  });
+  var startBtn=$('ngStartBtn');
+  if(startBtn) startBtn.hidden=online;
+  var room=$('ngRoom');
+  if(room) room.hidden=!online;
+}
 var ngId=null, ngOpts={}, ngGameId=0, ngTimers=[];
 var AI_NAMES=['민트','코코','두부','모찌','라떼'];
 function ngPlayerNames(count){
@@ -15,17 +44,18 @@ function ngLater(fn,ms){
   var t=setTimeout(function(){ if(gid===ngGameId) fn(); },ms||700);
   ngTimers.push(t); return t;
 }
-function ngMsg(html){ $('ngMsg').innerHTML=html; }
+/* 멀티 연동 시 점검: 이름·기록을 넣는 innerHTML 출력부 */
+function ngMsg(html){ var m=$('ngMsg'); if(m) m.innerHTML=html; }
 function ngLog(html){
   var box=$('ngLog'); if(!box) return;
   var d=document.createElement('div'); d.innerHTML=html;
   box.insertBefore(d,box.firstChild);
   while(box.children.length>7) box.removeChild(box.lastChild);
 }
-function ngClearLog(){ $('ngLog').innerHTML=''; }
-function ngArea(html){ $('ngArea').innerHTML=html; }
+function ngClearLog(){ var b=$('ngLog'); if(b) b.innerHTML=''; }
+function ngArea(html){ var a=$('ngArea'); if(a) a.innerHTML=html; }
 function ngActions(list){
-  var box=$('ngActions'); box.innerHTML='';
+  var box=$('ngActions'); if(!box) return; box.innerHTML='';
   (list||[]).forEach(function(a){
     var b=document.createElement('button');
     b.type='button'; b.className=a.cls||'';
@@ -56,11 +86,13 @@ function ngRankHtml(rows){
   }).join('')+'</div>';
 }
 function ngResult(title,bodyHtml,againLabel){
+  if(window.BangSnd) BangSnd.play('win');
   showOverlay('<h3>'+title+'</h3>'+bodyHtml+
     '<div class="row-btns"><button class="primary" id="ngWinAgain">'+(againLabel||'한 판 더')+'</button>'+
     '<button id="ngWinHub">보드방앗간으로</button></div>');
-  $('ngWinAgain').addEventListener('click',function(){ hideOverlay(); ngStartCurrent(); });
-  $('ngWinHub').addEventListener('click',function(){ ngGameId++; ngClearTimers(); showView('hub'); });
+  var again=$('ngWinAgain'),hub=$('ngWinHub');
+  if(again) again.addEventListener('click',function(){ hideOverlay(); ngStartCurrent(); });
+  if(hub) hub.addEventListener('click',function(){ if(ngSession&&ngSession.isActive()) ngSession.leave(); ngGameId++; ngClearTimers(); showView('hub'); });
 }
 function ngOpenGame(id){
   ngId=id;
@@ -69,7 +101,7 @@ function ngOpenGame(id){
   if(_act&&$('ngArea')&&$('ngArea').contains(_act)&&$('ngLog')) $('ngLog').before(_act);
   var _msg=$('ngMsg');
   if(_msg&&$('ngArea')&&$('ngArea').contains(_msg)) $('ngGame').insertBefore(_msg,$('ngArea'));
-  var g=NG[id];
+  var g=NG[id]; if(!g||!$('viewNg')||!$('ngTitle')||!$('ngSub')||!$('ngSetupPanel')||!$('ngRulesList')) return;
   $('viewNg').classList.toggle('su-mode',id==='sushi');
   $('viewNg').classList.toggle('mj-mode',id==='sparrow');
   $('viewNg').classList.toggle('gs-mode',id==='gostop');
@@ -83,9 +115,23 @@ function ngOpenGame(id){
   $('viewNg').classList.toggle('jg-mode',id==='janggi');
   $('ngTitle').textContent=g.name;
   $('ngSub').textContent=g.genreLabel+' · '+g.players;
+  // 플레이 방식은 전 게임 통일: 맨 앞에 싱글, 온라인 되는 게임만 멀티 추가
+  var setupFields=(g.setup||[]).slice();
+  var canOnline=!!(g.online&&typeof BangMulti!=='undefined');
+  var modeField=null;
+  setupFields=setupFields.map(function(f){
+    if(f.key!=='mode') return f;
+    modeField={key:'mode',label:'플레이 방식',def:f.def,
+      options:canOnline?f.options.concat([['online','멀티']]):f.options};
+    return modeField;
+  });
+  if(!modeField){
+    setupFields.unshift({key:'mode',label:'플레이 방식',def:'solo',options:
+      canOnline?[['solo','싱글'],['online','멀티']]:[['solo','싱글']]});
+  }
   // build setup
   var html=g.setupArt?g.setupArt():'';
-  (g.setup||[]).forEach(function(f){
+  setupFields.forEach(function(f){
     html+='<div class="field"><span>'+f.label+'</span><div class="seg" data-ngfield="'+f.key+'">';
     f.options.forEach(function(o){
       var pressed=String(o[0])===String(f.def)?'true':'false';
@@ -95,15 +141,19 @@ function ngOpenGame(id){
     html+='</div>'+(f.hint?'<div class="hint">'+f.hint+'</div>':'')+'</div>';
   });
   html+='<button class="start-btn" id="ngStartBtn">게임 시작</button>';
+  if(g.online&&typeof BangMulti!=='undefined') html+='<div id="ngRoom" hidden></div>';
   $('ngSetupPanel').innerHTML=html;
   $('ngSetupPanel').querySelectorAll('[data-ngfield]').forEach(function(seg){
     seg.addEventListener('click',function(e){
       var btn=e.target.closest('button'); if(!btn) return;
       seg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
       btn.setAttribute('aria-pressed','true');
+      ngSyncOnlineUI();
+      if(ngSession) ngSession.syncSettings();
     });
   });
-  $('ngStartBtn').addEventListener('click',function(){
+  var startBtn=$('ngStartBtn'); if(!startBtn) return;
+  startBtn.addEventListener('click',function(){
     ngOpts={};
     $('ngSetupPanel').querySelectorAll('[data-ngfield]').forEach(function(seg){
       var b=seg.querySelector('[aria-pressed="true"]');
@@ -113,20 +163,50 @@ function ngOpenGame(id){
   });
   $('ngRulesList').innerHTML=g.rulesHtml?g.rulesHtml()
     :(g.rules||[]).map(function(r){ return '<li>'+r+'</li>'; }).join('');
-  $('ngSetup').hidden=false; $('ngGame').hidden=true;
+  if(g.online&&typeof BangMulti!=='undefined'&&!ngSession){
+    ngSession=BangMulti.createSession({
+      game:id,title:g.name,min:g.online.min,max:g.online.max,mount:'ngRoom',
+      getOptions:function(){
+        var opts=ngReadOpts();
+        return g.online.getOptions?g.online.getOptions(opts)
+          :{totalPlayers:+(opts.count||g.online.max),options:{}};
+      },
+      onView:function(view){
+        ngGameId++; ngClearTimers();
+        if($('ngSetup')) $('ngSetup').hidden=true;
+        if($('ngGame')) $('ngGame').hidden=false;
+        g.online.onView(view);
+      },
+      onLeave:function(){
+        ngGameId++; ngClearTimers(); hideOverlay();
+        if($('ngGame')) $('ngGame').hidden=true;
+        if($('ngSetup')) $('ngSetup').hidden=false;
+        window.scrollTo(0,0);
+      }
+    });
+    window.ngSession=ngSession;
+  }
+  ngSyncOnlineUI();
+  if($('ngSetup')) $('ngSetup').hidden=false; if($('ngGame')) $('ngGame').hidden=true;
   showView('ng');
 }
 function ngStartCurrent(){
+  if(ngSession&&ngSession.isActive()){
+    ngSession.rematch();
+    return;
+  }
   ngGameId++; ngClearTimers(); hideOverlay();
-  $('ngSetup').hidden=true; $('ngGame').hidden=false;
+  if($('ngSetup')) $('ngSetup').hidden=true; if($('ngGame')) $('ngGame').hidden=false;
   ngClearLog(); ngActions([]);
   window.scrollTo(0,0);
   NG[ngId].start(ngOpts);
 }
-$('ngRestartBtn').addEventListener('click',function(){ ngStartCurrent(); });
-$('ngToSetupBtn').addEventListener('click',function(){
+var ngRestart=$('ngRestartBtn'),ngToSetup=$('ngToSetupBtn');
+if(ngRestart) ngRestart.addEventListener('click',function(){ ngStartCurrent(); });
+if(ngToSetup) ngToSetup.addEventListener('click',function(){
+  if(ngSession&&ngSession.isActive()) ngSession.leave();
   ngGameId++; ngClearTimers(); hideOverlay();
-  $('ngGame').hidden=true; $('ngSetup').hidden=false; window.scrollTo(0,0);
+  if($('ngGame')) $('ngGame').hidden=true; if($('ngSetup')) $('ngSetup').hidden=false; window.scrollTo(0,0);
 });
 function ngDiffField(){
   return {key:'diff',label:'AI 난이도',def:'1',options:[

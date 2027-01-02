@@ -288,3 +288,22 @@
     html:not(.mobile-view) .cc-msg{grid-area:msg;margin-top:2px}
     html:not(.mobile-view) #ccGame .row-btns{grid-area:btns}
   }
+/* 하단 말풍선과 목표 바: 긴 문구에서도 보드 아래 여백이 흔들리지 않게 */
+.cc-target .txt{flex:1 1 auto}
+.cc-target .find .fn{white-space:nowrap}
+.cc-msg{margin-top:14px;padding:10px 13px;min-height:46px;text-wrap:pretty;overflow-wrap:break-word}
+@media(max-width:480px){
+  .cc-target{gap:7px;padding-inline:7px 9px}
+  .cc-target .find{gap:5px;padding-inline:4px 8px}
+  .cc-msg{font-size:14px;line-height:1.5}
+}
+
+/* 온라인 멀티 창 게임별 디자인 */
+#viewChacha .bm-panel,#viewChacha .bm-bar{
+  --card:var(--cc-cream);--ink:var(--cc-ink);--sub:#8a6f57;--line:var(--cc-line);--bg:var(--cc-paper);--chip:var(--cc-paper);
+  --teal:#7fb069;--coral:#f279a9;--chip-on:#ffe3ee;--chip-on-ink:#5d4633;
+  border-style:solid;border-width:1.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.28);
+}
+#viewChacha .bm-panel{background:var(--card)}
+#viewChacha .bm-bar{background:var(--card)}

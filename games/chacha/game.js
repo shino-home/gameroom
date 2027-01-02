@@ -25,7 +25,7 @@ function ccPaw(){
 var CC_ITEMS=['사과','오렌지','배','복숭아','체리','나뭇잎','별조각','화석','물고기','나비','벌집','조개'];
 var CC_ICON_FILES=['apple','orange','pear','peach','cherry','leaf','star','fossil','fish','butterfly','hive','shell'];
 function ccIcon(i){
-  return '<img class="cc-icon-img" src="/games/chacha/icons/'+CC_ICON_FILES[i]+'.webp" alt="" draggable="false">';
+  return '<img class="cc-icon-img" src="icons/'+CC_ICON_FILES[i]+'.webp" alt="" draggable="false" loading="lazy" decoding="async">';
 }
 function ccDeco(kind){
   if(kind===0) return '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#ffb3c1" stroke="'+CC_OUT+'" stroke-width="2"><circle cx="20" cy="10" r="6.5"/><circle cx="29" cy="17" r="6.5"/><circle cx="25.5" cy="27" r="6.5"/><circle cx="14.5" cy="27" r="6.5"/><circle cx="11" cy="17" r="6.5"/></g><circle cx="20" cy="19" r="5" fill="#ffd93d" stroke="'+CC_OUT+'" stroke-width="2"/></svg>';
@@ -38,7 +38,7 @@ var CC_RIMS=[['#ffb3c1','#e56b9c'],['#a9dc9f','#6fae5f'],['#ffd93d','#d9a91f'],[
 function ccReduced(){ return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
 (function buildCcSetup(){
-  CC_ICON_FILES.forEach(function(f){ var im=new Image(); im.src='/games/chacha/icons/'+f+'.webp'; });
+  CC_ICON_FILES.forEach(function(f){ var im=new Image(); im.src='icons/'+f+'.webp'; });
   var mine=BangProfile.get();
   var preview=BangProfile.assign(3);
   var art=$('ccSetupArt');
@@ -60,9 +60,11 @@ function ccReduced(){ return window.matchMedia&&window.matchMedia('(prefers-redu
 wireSeg('ccModeSeg',function(v){
   $('ccDiffField').hidden=v!=='solo';
   $('ccCharField').hidden=v!=='solo';
-  $('ccCountLabel').textContent=v==='solo'?'인원 (나 포함)':'인원';
+  $('ccCountLabel').textContent=v==='solo'?'인원 (나 포함)':v==='online'?'최대 인원':'인원';
+  $('ccStartBtn').hidden=v==='online';
+  $('ccRoom').hidden=v!=='online';
 });
-wireSeg('ccCountSeg',function(){});
+wireSeg('ccCountSeg',function(){ if(window.ccSession) ccSession.syncSettings(); });
 wireSeg('ccDiffSeg',function(){});
 
 function ccLanding(pIdx){
@@ -77,6 +79,10 @@ function ccLanding(pIdx){
   return {pos:me.pos,jumped:jumped};
 }
 function ccStart(){
+  if(segVal('ccModeSeg')==='online'){
+    if(window.ccSession&&ccSession.isActive()) ccSession.rematch();
+    return;
+  }
   ccGameId++;
   var mode=segVal('ccModeSeg'), count=+segVal('ccCountSeg'), diff=+segVal('ccDiffSeg');
   var mine=BangProfile.get();
@@ -185,7 +191,7 @@ function ccRender(){
       (i===cc.turn&&turnChanged&&!cc.over?' turn-pop':'');
     d.innerHTML='<span class="fig">'+ccFigure(p.profileId)+'</span>'+
       '<span class="who"><span class="nm">'+esc(p.name)+'</span>'+
-      '<span class="sub2">'+(p.isAI?'AI':(cc.mode==='solo'?'나':'플레이어'))+' · '+ccRibbonsHtml(p.ribbons)+'</span></span>';
+      '<span class="sub2">'+(cc.mode==='online'?(i===cc.you?'나':'온라인'):(p.isAI?'AI':(cc.mode==='solo'?'나':'플레이어')))+' · '+ccRibbonsHtml(p.ribbons)+'</span></span>';
     box.appendChild(d);
     var xy=ccPosXY(p.pos,43);
     var pawn=$('ccPawn'+i);
@@ -211,7 +217,7 @@ function ccRender(){
       ? '<span class="jump">'+land.jumped.map(function(j){ return esc(cc.players[j].name); }).join(', ')+'을(를) 뛰어넘으면 리본을 뺏어!</span>'
       : '';
     $('ccTarget').innerHTML='<span class="fig">'+ccFigure(cur.profileId)+'</span>'+
-      '<div class="txt"><b>'+esc(cur.name)+'</b>'+(cur.isAI?' (AI)':'')+' 차례'+jumpTxt+'</div>'+
+      '<div class="txt"><b>'+esc(cur.name)+'</b>'+(cur.isAI&&cc.mode!=='online'?' (AI)':'')+' 차례'+jumpTxt+'</div>'+
       '<div class="find"><span class="pic">'+ccIcon(item)+'</span>'+
       '<span><span class="fl">찾을 그림</span><br><span class="fn">'+CC_ITEMS[item]+'</span></span></div>';
   }
@@ -269,6 +275,12 @@ function ccRecord(item,idx){
 }
 function ccFlip(idx){
   if(!cc||cc.busy||cc.over) return;
+  if(cc.mode==='online'){
+    if(cc.turn!==cc.you) return;
+    cc.busy=true; ccRender();
+    ccSession.act({t:'flip',idx:idx});
+    return;
+  }
   var cur=cc.players[cc.turn];
   cc.busy=true;
   var item=cc.center[idx];
@@ -278,6 +290,7 @@ function ccFlip(idx){
   var btn=$('ccOct'+idx);
   btn.querySelector('.back').innerHTML=ccIcon(item);
   btn.classList.add('up');
+  if(window.BangSnd) BangSnd.play('flip');
   btn.setAttribute('aria-label',CC_ITEMS[item]+' 타일');
   var gid=ccGameId;
   ccRender();
@@ -285,6 +298,7 @@ function ccFlip(idx){
     setTimeout(function(){
       if(gid!==ccGameId) return;
       btn.classList.add('good');
+      if(window.BangSnd) BangSnd.play('jingle');
     },400);
     setTimeout(function(){
       if(gid!==ccGameId) return;
@@ -339,6 +353,7 @@ function ccFlip(idx){
     setTimeout(function(){
       if(gid!==ccGameId) return;
       btn.classList.add('bad');
+      if(window.BangSnd) BangSnd.play('thud');
       ccMsg('<b>'+esc(cur.name)+'</b>는 '+CC_ITEMS[item]+' 타일을 뒤집었어. 앞 칸은 '+
         CC_ITEMS[target]+'이라서 차례가 넘어가.');
     },400);
@@ -357,6 +372,7 @@ function ccFlip(idx){
   }
 }
 function ccShowWin(cur){
+  if(window.BangSnd) BangSnd.play('win');
   var colors=['#ff9ec4','#ffd93d','#7fb069','#7ec8e3','#ffb84d','#c3a6e8'];
   var confetti='';
   if(!ccReduced()){
@@ -401,11 +417,11 @@ function ccAiTurn(){
   },850);
 }
 function ccInGame(){ return !!(cc&&!$('ccGame').hidden&&!cc.over); }
-function ccGoHub(){ ccGameId++; hideOverlay(); showView('hub'); }
+function ccGoHub(){ if(window.ccSession&&ccSession.isActive()) ccSession.leave(); ccGameId++; hideOverlay(); showView('hub'); }
 function ccConfirm(title,body,okLabel,onOk){
   var fig=cc&&cc.players[cc.turn]?ccFigure(cc.players[cc.turn].profileId):ccFigure(BangProfile.get().id);
   showOverlay('<div class="cc-confirm"><div class="cc-confirm-fig">'+fig+'</div>'+
-    '<h3>'+title+'</h3><p>'+body+'</p>'+
+    '<h3>'+title+'</h3><p>'+sentenceBreaks(body)+'</p>'+
     '<div class="row-btns"><button id="ccConfirmCancel">계속 하기</button>'+
     '<button class="primary" id="ccConfirmOk">'+okLabel+'</button></div></div>');
   $('ccConfirmCancel').addEventListener('click',hideOverlay);
@@ -417,7 +433,7 @@ $('ccRestartBtn').addEventListener('click',function(){
   else ccStart();
 });
 $('ccToSetupBtn').addEventListener('click',function(){
-  var go=function(){ ccGameId++; $('ccGame').hidden=true; $('ccSetup').hidden=false; window.scrollTo(0,0); };
+  var go=function(){ if(window.ccSession&&ccSession.isActive()) ccSession.leave(); ccGameId++; $('ccGame').hidden=true; $('ccSetup').hidden=false; window.scrollTo(0,0); };
   if(ccInGame()) ccConfirm('설정으로 갈까?','지금 판은 사라져. 인원과 난이도를 다시 고를 수 있어.','설정으로',go);
   else go();
 });
@@ -430,3 +446,58 @@ $('ccBackBtn').addEventListener('click',function(){
   else ccGoHub();
 });
 showView('chacha');
+
+/* ================= 온라인 멀티 ================= */
+var ccOnlineBoardKey='', ccOnlineOverShown=false;
+function ccOnlineView(view){
+  var st=view.state; if(!st) return;
+  $('ccSetup').hidden=true; $('ccGame').hidden=false;
+  cc={mode:'online',count:st.players.length,diff:1,you:view.you,
+      players:st.players.map(function(p,i){
+        return {profileId:p.profileId,name:p.name,isAI:i!==view.you,
+                pos:p.pos,ribbons:p.ribbons,mem:{}};
+      }),
+      path:st.path,
+      center:[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){
+        return st.up&&st.up.idx===i?st.up.item:-1;
+      }),
+      turn:st.turn,busy:st.phase==='flip',over:st.over,upIdx:st.up?st.up.idx:-1,
+      lastTurn:-1};
+  var boardKey=st.path.join(',')+':'+st.players.map(function(p){ return p.profileId; }).join(',');
+  if(boardKey!==ccOnlineBoardKey){
+    ccOnlineBoardKey=boardKey;
+    ccRenderBoard();
+  }
+  /* 뒤집힌 타일 표시 / 원복 */
+  for(var i=0;i<12;i++){
+    var btn=$('ccOct'+i); if(!btn) continue;
+    if(st.up&&st.up.idx===i){
+      btn.querySelector('.back').innerHTML=ccIcon(st.up.item);
+      btn.classList.add('up',st.up.ok?'good':'bad');
+      btn.setAttribute('aria-label',CC_ITEMS[st.up.item]+' 타일');
+    }else{
+      btn.classList.remove('up','good','bad');
+      btn.setAttribute('aria-label','기억력 타일 '+(i+1));
+    }
+  }
+  ccMsg(esc(view.msg));
+  ccRender();
+  if(st.up&&window.BangSnd) BangSnd.play(st.up.ok?'jingle':'thud');
+  if(st.over&&!ccOnlineOverShown){
+    ccOnlineOverShown=true;
+    ccShowWin(cc.players[st.winner]);
+  }
+  if(!st.over) ccOnlineOverShown=false;
+}
+var ccSession=BangMulti.createSession({
+  game:'chacha',title:'동숲 차차',min:2,max:4,mount:'ccRoom',
+  getOptions:function(){
+    return {totalPlayers:+segVal('ccCountSeg'),options:{}};
+  },
+  onView:ccOnlineView,
+  onLeave:function(){
+    ccGameId++; hideOverlay();
+    $('ccGame').hidden=true; $('ccSetup').hidden=false; window.scrollTo(0,0);
+  }
+});
+window.ccSession=ccSession;

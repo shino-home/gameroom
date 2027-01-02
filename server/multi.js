@@ -269,7 +269,7 @@ const davinci = {
 };
 
 /* ================= 요트 다이스 ================= */
-const YT_CATS = ["에이스","듀스","트레이","포스","파이브","식스","초이스","포카인드",
+const YT_CATS = ["에이스","듀스","트레이","포스","파이브","식스","초이스","포카드",
   "풀하우스","스몰 스트레이트","라지 스트레이트","요트"];
 function ytScore(cat, dice) {
   const counts = [0,0,0,0,0,0,0];
@@ -936,16 +936,58 @@ const omok = {
     for (let y = 0; y < 15; y++) board.push(new Array(15).fill(0));
     return {
       board, turn: 1, history: [], over: false, winner: 0, winLine: null,
+      undoReq: 0, undoRejects: 0, undoRejectMove: -1,
       msg: ctx.seats[0].name + "가 흑이야. 먼저 둬.", log: []
     };
   },
   act(ctx, st, seat, act) {
     if (st.over) return "이미 끝난 판이야.";
-    if (act.t !== "place") return "할 수 없는 행동이야.";
     const color = seat + 1;
+    /* 무르기: 내 차례에 요청, 상대가 물러주기/거절. 같은 수에서 두 번 거절하면 더 못 요청한다 */
+    if (act.t === "undo-req") {
+      if (st.turn !== color) return "네 차례에만 물러달라고 할 수 있어.";
+      if (!st.history.some((h) => h.color === color)) return "아직 물릴 돌이 없어.";
+      if (st.undoReq) return "이미 무르기 요청 중이야.";
+      if (st.undoRejectMove === st.history.length && st.undoRejects >= 2) {
+        return "이 수에선 더 요청할 수 없어.";
+      }
+      st.undoReq = color;
+      st.msg = ctx.seats[seat].name + "가 물러달라고 했어.";
+      return null;
+    }
+    if (act.t === "undo-yes" || act.t === "undo-no") {
+      if (!st.undoReq || st.undoReq === color) return "받은 무르기 요청이 없어.";
+      const reqSeat = st.undoReq - 1;
+      if (act.t === "undo-no") {
+        if (st.undoRejectMove !== st.history.length) {
+          st.undoRejectMove = st.history.length;
+          st.undoRejects = 0;
+        }
+        st.undoRejects++;
+        st.undoReq = 0;
+        st.msg = ctx.seats[seat].name + "가 무르기를 거절했어. " +
+          ctx.seats[reqSeat].name + " 차례야.";
+        return null;
+      }
+      /* 상대 수와 요청자 수, 두 수를 취소하고 요청자 차례로 돌린다 */
+      for (let i = 0; i < 2 && st.history.length; i++) {
+        const h = st.history.pop();
+        st.board[h.y][h.x] = 0;
+      }
+      st.turn = st.undoReq;
+      st.undoReq = 0;
+      st.undoRejects = 0;
+      st.undoRejectMove = -1;
+      st.msg = ctx.seats[seat].name + "가 물러줬어. " +
+        ctx.seats[reqSeat].name + " 차례야.";
+      ctx.log(ctx.seats[reqSeat].name + " 무르기");
+      return null;
+    }
+    if (act.t !== "place") return "할 수 없는 행동이야.";
     if (st.turn !== color) return "아직 네 차례가 아니야.";
     const x = clampInt(act.x, 0, 14, -1), y = clampInt(act.y, 0, 14, -1);
     if (x < 0 || y < 0 || st.board[y][x] !== 0) return "빈 칸을 골라줘.";
+    st.undoReq = 0;
     st.board[y][x] = color;
     st.history.push({ x, y, color });
     const coord = "ABCDEFGHJKLMNOP"[x] + (15 - y);
@@ -984,6 +1026,10 @@ const omok = {
     return {
       board: st.board, turn: st.turn, history: st.history,
       over: st.over, winner: st.winner, winLine: st.winLine,
+      undo: {
+        reqBy: st.undoReq || 0,
+        rejects: st.undoRejectMove === st.history.length ? st.undoRejects : 0
+      },
       players: ctx.seats.map((s) => ({ name: s.name, profileId: s.profileId }))
     };
   }

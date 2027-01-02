@@ -43,12 +43,18 @@
   .row-btns button:active{transform:scale(.97)}
   .overlay{
     position:fixed;inset:0;z-index:80;background:rgba(15,31,25,.55);backdrop-filter:blur(3px);
-    display:flex;align-items:center;justify-content:center;padding:20px;
+    /* 일반 팝업은 화면 위 3분의 1 지점에 (위치 정한 팝업은 게임별 규칙이 덮는다) */
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:14dvh 16px 20px;overflow-y:auto;
   }
   .overlay .box{
     background:var(--card);border-radius:26px;padding:28px 24px;max-width:400px;width:100%;
+    max-height:calc(100dvh - 14dvh - 20px);overflow-y:auto;
     text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);
   }
   .overlay h3{font-family:Jua,sans-serif;font-weight:400;font-size:30px;margin:8px 0 6px}
   .overlay p{color:var(--sub);line-height:1.6;margin:0 0 6px;word-break:keep-all}
-
+/* 설정 설명이 한 글자만 다음 줄로 떨어지지 않게 */
+.seg button small{text-wrap:balance;word-break:keep-all}
+/* 확인 팝업 문장: 온점 뒤에서 줄을 나눠 지저분하게 꺾이지 않게 */
+.overlay p{text-wrap:balance}

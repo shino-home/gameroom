@@ -126,7 +126,7 @@ function omRulesHtml(){
 }
 var omAudio=null;
 function omSound(kind){
-  if(!om||!om.sound) return;
+  if(!om||(window.BangSnd&&!BangSnd.on)) return;
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC) return;
@@ -143,7 +143,8 @@ function omSound(kind){
       o.connect(g); g.connect(omAudio.destination);
       o.start(at); o.stop(at+dur+0.02);
     }
-    if(kind==='win'){ tok(t,420,210,0.16,0.14); tok(t+0.13,560,280,0.16,0.18); }
+    if(kind==='win'){ tok(t,420,210,0.16,0.14); tok(t+0.13,560,280,0.16,0.18);
+      if(window.BangSnd) setTimeout(function(){ BangSnd.play('jingle'); },180); }
     else if(kind==='undo'){ tok(t,240,420,0.10,0.10); }
     else tok(t,380,150,0.20,0.09);
   }catch(e){}
@@ -153,8 +154,8 @@ NG.omok={
   players:'2명',min:2,max:2,time:'한 판 10분',genreLabel:'전략',genres:'전략',art:'a-omok',
   setup:[
     {key:'mode',label:'플레이 방식',def:'solo',options:[
-      ['solo','혼자 AI랑','AI와 대결'],['local','같이 하기','한 기기로 번갈아']]},
-    {key:'first',label:'선공 (혼자 할 때)',def:'me',options:[
+      ['solo','싱글']]},
+    {key:'first',label:'선공 (싱글)',def:'me',options:[
       ['me','내가 흑','먼저 둬'],['ai','AI가 흑','나중에 둬']]},
     ngDiffField()
   ],
@@ -184,6 +185,7 @@ NG.omok={
   }
 };
 function omWinnerName(color){
+  if(om.mode==='online') return om.names[color-1];
   return om.mode==='local'?(color===1?'흑':'백')
     :(color===om.aiColor?'AI':BangProfile.get().nickname);
 }
@@ -219,7 +221,7 @@ function omPlace(x,y){
 function omResultOverlay(winnerName){
   var stones=winnerName?omMiniStones(5,om.winner===1?'black':'white','win',omProfileFor(om.winner))
                        :omMiniStones(2,'black','',omProfileFor(1))+omMiniStones(2,'white','',omProfileFor(2));
-  showOverlay('<div class="om-pop"><div class="pop-stones">'+stones+'</div>'+
+  showOverlay('<div class="om-pop om-result"><div class="pop-stones">'+stones+'</div>'+
     '<h3>'+(winnerName?esc(winnerName)+' 승리!':'무승부')+'</h3>'+
     '<p>'+(winnerName?om.moves+'수 만에 다섯 개를 이었어.':'판이 다 찼는데 승부가 안 났어.')+'</p>'+
     '<div class="row-btns"><button class="primary" id="omWinAgain">한 판 더</button>'+
@@ -227,7 +229,7 @@ function omResultOverlay(winnerName){
     '<button id="omWinHub">보드방앗간으로</button></div></div>');
   $('omWinAgain').addEventListener('click',function(){ hideOverlay(); ngStartCurrent(); });
   $('omWinView').addEventListener('click',hideOverlay);
-  $('omWinHub').addEventListener('click',function(){ ngGameId++; ngClearTimers(); hideOverlay(); showView('hub'); });
+  $('omWinHub').addEventListener('click',function(){ omLeave(); });
 }
 function omAiTurn(){
   if(!om||om.over||om.turn!==om.aiColor) return;
@@ -247,7 +249,8 @@ function omPlayerCard(color,cls){
   if(om.over&&om.winner===color) pill='<span class="om-turn-pill">승리</span>';
   else if(active&&om.mode==='solo'&&color===om.aiColor)
     pill='<span class="om-turn-pill think">생각 중<i>.</i><i>.</i><i>.</i></span>';
-  else if(active) pill='<span class="om-turn-pill">'+(om.mode==='solo'?'내 차례':'지금 차례')+'</span>';
+  else if(active) pill='<span class="om-turn-pill">'+
+    ((om.mode==='solo'||(om.mode==='online'&&color===om.myColor))?'내 차례':'지금 차례')+'</span>';
   return '<div class="om-pcard '+cls+(active?' active':'')+(om.over&&om.winner===color?' winner':'')+'">'+
     '<span class="om-pstone '+(color===1?'black':'white')+'" aria-hidden="true">'+
       BangProfile.avatarHtml(omProfileFor(color))+'</span>'+
@@ -260,13 +263,15 @@ function omRender(){
   var last=om.history[om.history.length-1];
   var winSet={};
   (om.winLine||[]).forEach(function(p){ winSet[p[0]+','+p[1]]=true; });
-  var aiTurn=om.mode==='solo'&&om.turn===om.aiColor&&!om.over;
+  var aiTurn=(om.mode==='solo'&&om.turn===om.aiColor&&!om.over)||
+    (om.mode==='online'&&om.turn!==om.myColor&&!om.over);
   var playable=!om.over&&!aiTurn;
-  var modeText=om.mode==='local'?'같이 하기 · 한 기기 번갈아'
-    :'AI 대결 · '+OM_DIFF_NAMES[om.diff]+' · '+(om.aiColor===2?'내가 흑':'AI가 흑');
+  var modeText=om.mode==='online'?'멀티 · '+(om.myColor===1?'내가 흑':'내가 백')
+    :om.mode==='local'?'멀티 · 한 기기 번갈아'
+    :'싱글 · AI '+OM_DIFF_NAMES[om.diff]+' · '+(om.aiColor===2?'내가 흑':'AI가 흑');
   /* opponent card first in DOM so portrait shows it above the board;
      in local play black is shown first. */
-  var topColor=om.mode==='local'?1:om.aiColor;
+  var topColor=om.mode==='local'?1:om.mode==='online'?3-om.myColor:om.aiColor;
   var bottomColor=3-topColor;
   var html='<div class="om-layout"><div class="om-board-wrap"><div class="om-frame">';
   for(var cx=0;cx<15;cx++){
@@ -317,7 +322,7 @@ function omRender(){
       '<button type="button" data-om-act="restart" aria-label="다시 시작">다시 시작</button>'+
       '<button type="button" data-om-act="setup" aria-label="설정으로">설정으로</button>'+
       '<button type="button" data-om-act="help" aria-label="게임 방법">방법</button>'+
-      '<button type="button" data-om-act="sound" class="'+(om.sound?'on':'')+'" aria-pressed="'+om.sound+'" aria-label="소리 '+(om.sound?'켜짐':'꺼짐')+'">소리 '+(om.sound?'켬':'끔')+'</button>'+
+
       '<button type="button" data-om-act="leave" aria-label="보드방앗간으로">보드방앗간으로</button>'+
     '</div>'+
     '<div class="om-note">금수 없는 자유룰 · 여섯 개 이상 이어도 승리<br>붉은 고리는 마지막 착수 위치야.</div>'+
@@ -336,6 +341,11 @@ function omRender(){
       if(om.over) return;
       if(om.mode==='solo'&&om.turn===om.aiColor) return;
       var p=b.dataset.om.split(',');
+      if(om.mode==='online'){
+        if(om.turn!==om.myColor) return;
+        ngSession.act({t:'place',x:+p[0],y:+p[1]});
+        return;
+      }
       if(omPlace(+p[0],+p[1])&&!om.over){
         if(om.mode==='solo'){
           ngMsg('AI가 생각 중이야…');
@@ -350,7 +360,6 @@ function omRender(){
     b.addEventListener('click',function(){
       var kind=b.getAttribute('data-om-act');
       if(kind==='help') omHelpOverlay();
-      else if(kind==='sound'){ om.sound=!om.sound; if(om.sound) omSound('stone'); omRender(); }
       else omConfirmDialog(kind);
     });
   });
@@ -358,9 +367,32 @@ function omRender(){
   if(om.over){
     acts.push({label:'한 판 더',cls:'primary',sub:'같은 설정',fn:function(){ ngStartCurrent(); }});
   }
-  if(om.history.length>0){
+  if(om.mode==='online'&&!om.over){
+    var undo=om.undo||{reqBy:0,rejects:0};
+    var myTurn=om.turn===om.myColor;
+    var myStones=om.history.filter(function(h){ return h.color===om.myColor; }).length;
+    var pendingMine=undo.reqBy===om.myColor;
+    var pendingOpp=undo.reqBy&&undo.reqBy!==om.myColor;
+    var canReq=myTurn&&myStones>0&&!undo.reqBy&&undo.rejects<2;
+    acts.push({label:'물러주세요',
+      sub:pendingMine?'요청 중…':(undo.rejects>=2&&myTurn?'이 수에선 요청 불가':'내 차례에 요청'),
+      disabled:!canReq,
+      fn:function(){ ngSession.act({t:'undo-req'}); }});
+    acts.push({label:'물러주기',
+      sub:pendingOpp?'상대 요청 수락':'요청 오면 눌러',
+      disabled:!pendingOpp,
+      fn:function(){ ngSession.act({t:'undo-yes'}); }});
+    if(pendingOpp){
+      acts.push({label:'거절',sub:'요청 거절',
+        fn:function(){ ngSession.act({t:'undo-no'}); }});
+    }
+  }
+  if(om.mode!=='online'){
+    /* 무르기 버튼은 처음부터 같은 자리에 둔다. 둘 수 없을 땐 눌리지 않게만 한다.
+       (버튼이 생겼다 사라지면 아래 화면이 밀린다) */
     acts.push({label:'무르기',
       sub:om.over?'되돌리기':(om.mode==='solo'?'두 수 취소':'한 수 취소'),
+      disabled:om.history.length===0,
       fn:function(){
         var n=om.mode==='solo'?Math.min(2,om.history.length):1;
         /* AI has not moved yet: only take back my stone.
@@ -383,10 +415,12 @@ function omRender(){
   ngActions(acts);
 }
 function omToSetup(){
+  if(window.ngSession&&ngSession.isActive()) ngSession.leave();
   ngGameId++; ngClearTimers(); hideOverlay();
   $('ngGame').hidden=true; $('ngSetup').hidden=false; window.scrollTo(0,0);
 }
 function omLeave(){
+  if(window.ngSession&&ngSession.isActive()) ngSession.leave();
   ngGameId++; ngClearTimers(); hideOverlay(); showView('hub');
 }
 function omConfirmDialog(kind){
@@ -428,5 +462,42 @@ document.addEventListener('click',function(e){
   omConfirmDialog('leave');
 },true);
 
+
+/* ================= 온라인 멀티 ================= */
+var omOnlineOverShown=false, omOnlineMoves=-1;
+NG.omok.online={
+  min:2,max:2,
+  getOptions:function(){ return {totalPlayers:2,options:{}}; },
+  onView:function(view){
+    var st=view.state; if(!st) return;
+    var myColor=view.you+1;
+    var profiles={};
+    profiles[1]=st.players[0].profileId;
+    profiles[2]=st.players[1].profileId;
+    var last=st.history[st.history.length-1];
+    om={mode:'online',diff:1,board:st.board,turn:st.turn,moves:st.history.length,
+        over:st.over,history:st.history,winLine:st.winLine,winner:st.winner,
+        justPlaced:(last&&st.history.length!==omOnlineMoves)?{x:last.x,y:last.y}:null,
+        sound:true,profiles:profiles,aiColor:3-myColor,myColor:myColor,
+        undo:st.undo||{reqBy:0,rejects:0},
+        names:st.players.map(function(p){ return p.name; })};
+    if(last&&st.history.length!==omOnlineMoves&&!st.over) omSound('stone');
+    omOnlineMoves=st.history.length;
+    ngMsg(esc(view.msg));
+    var logBox=$('ngLog');
+    if(logBox) logBox.innerHTML=(view.log||[]).map(function(line){
+      return '<div>'+esc(line)+'</div>';
+    }).join('');
+    omRender();
+    if(st.over&&!omOnlineOverShown){
+      omOnlineOverShown=true;
+      if(st.winner) omSound('win');
+      setTimeout(function(){
+        omResultOverlay(st.winner?omWinnerName(st.winner):null);
+      },700);
+    }
+    if(!st.over) omOnlineOverShown=false;
+  }
+};
 
 ngOpenGame('omok');

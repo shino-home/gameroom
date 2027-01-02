@@ -1,17 +1,17 @@
 /* ================= 초밥왕 : 아기자기한 초밥집 ================= */
 var SUSHI_DEFS={
-  tempura:{name:'튀김',ds:'2장 모으면 5점',bg:'#fff1d6',ac:'#e8930c'},
-  sashimi:{name:'사시미',ds:'3장 모으면 10점',bg:'#ffe4e6',ac:'#e05260'},
-  dumpling:{name:'만두',ds:'많을수록 점수↑',bg:'#fff3d9',ac:'#c97b1e'},
+  tempura:{name:'튀김',ds:'2장 5점',bg:'#fff1d6',ac:'#e8930c'},
+  sashimi:{name:'사시미',ds:'3장 10점',bg:'#ffe4e6',ac:'#e05260'},
+  dumpling:{name:'만두',ds:'많을수록 ↑',bg:'#fff3d9',ac:'#c97b1e'},
   maki1:{name:'김초밥',ds:'아이콘 1개',bg:'#e3f2e4',ac:'#2f7d4f',icons:1},
   maki2:{name:'김초밥',ds:'아이콘 2개',bg:'#e3f2e4',ac:'#2f7d4f',icons:2},
   maki3:{name:'김초밥',ds:'아이콘 3개',bg:'#e3f2e4',ac:'#2f7d4f',icons:3},
   egg:{name:'계란초밥',ds:'1점',bg:'#fff7cc',ac:'#c79a06',pts:1},
   salmon:{name:'연어초밥',ds:'2점',bg:'#ffe8dd',ac:'#f26d4d',pts:2},
   squid:{name:'오징어초밥',ds:'3점',bg:'#e8f0fe',ac:'#5b7fb8',pts:3},
-  wasabi:{name:'와사비',ds:'다음 초밥 3배',bg:'#e6f4d7',ac:'#4d7c0f'},
-  chopsticks:{name:'젓가락',ds:'다음에 2장 고르기',bg:'#f3e8d8',ac:'#92600f'},
-  pudding:{name:'푸딩',ds:'게임 끝에 정산',bg:'#ffedd5',ac:'#b45309'}
+  wasabi:{name:'와사비',ds:'다음 3배',bg:'#e6f4d7',ac:'#4d7c0f'},
+  chopsticks:{name:'젓가락',ds:'다음 2장',bg:'#f3e8d8',ac:'#92600f'},
+  pudding:{name:'푸딩',ds:'끝에 정산',bg:'#ffedd5',ac:'#b45309'}
 };
 var SU_S=' stroke="#6b4a2f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
 function suFace(x,y,s){
@@ -369,12 +369,18 @@ function suPlatesHtml(p,playerIdx){
   if(!plates.length){
     return '<span class="su-none">아직 모은 카드 없음</span>';
   }
-  /* 모은 카드는 가로 한 줄로, ×숫자는 그림 오른쪽 위에 작게 */
+  /* 모은 카드: 아이콘 아래 짧은 이름×개수만. 누르면 작은 팝업으로 자세히 */
+  if(!su._plates) su._plates={};
+  su._plates[playerIdx]=plates;
+  var short={tempura:'튀김',sashimi:'사시미',dumpling:'만두',maki:'김초밥',
+    egg:'계란',salmon:'연어',squid:'오징어',wasabi:'와사비',chopsticks:'젓가락'};
   return plates.map(function(pl){
     var title=pl.label+' ×'+pl.cnt+' · '+pl.sub.replace(/<[^>]*>/g,'');
-    return '<span class="su-chip'+(pl.done?' done':'')+(pl.pop?' pop':'')+'" title="'+esc(title)+'">'+
-      '<span class="su-dish" style="--ac:'+SUSHI_DEFS[pl.art].ac+'">'+suArt(pl.art)+
-      '<span class="su-cnt">×'+pl.cnt+'</span></span></span>';
+    return '<button type="button" class="su-chip'+(pl.done?' done':'')+(pl.pop?' pop':'')+
+      '" data-su-plate="'+playerIdx+':'+pl.pk+'" title="'+esc(title)+
+      '" aria-label="'+esc(title)+', 자세히 보기">'+
+      '<span class="su-dish" style="--ac:'+SUSHI_DEFS[pl.art].ac+'">'+suArt(pl.art)+'</span>'+
+      '<span class="su-chip-name">'+(short[pl.pk]||pl.label)+'×'+pl.cnt+'</span></button>';
   }).join('');
 }
 /* 선수 한 줄 : 이름·총점·푸딩·지금 예상·모은 카드를 한 번만 보여준다 */
@@ -391,6 +397,26 @@ function suRowHtml(p,i){
     '</span></span></span>'+
     '<span class="chips">'+suPlatesHtml(p,i)+'</span>'+
     '<span class="su-est'+(mine?' mine':'')+'" title="지금 기준 예상 점수">+'+est+'점</span></div>';
+}
+function suPlatePopup(playerIdx,pk){
+  var plates=(su._plates&&su._plates[playerIdx])||[];
+  var pl=null;
+  plates.forEach(function(x){ if(x.pk===pk) pl=x; });
+  if(!pl) return;
+  var p=su.players[playerIdx];
+  var mp=suMakiPoints(su.players),mr=suMakiRanks(su.players);
+  var bd=suBreakdown(p,mp[playerIdx],mr[playerIdx]);
+  var bdKey=pk==='maki'?'maki2':pk, line=null;
+  bd.lines.forEach(function(l){ if(l.key===bdKey) line=l; });
+  var rule=SUSHI_DEFS[pl.art].ds;
+  showOverlay('<div class="su-pop su-mini-pop">'+
+    '<span class="su-mini-ic" style="--ac:'+SUSHI_DEFS[pl.art].ac+'">'+suArt(pl.art)+'</span>'+
+    '<h3>'+esc(pl.label)+' ×'+pl.cnt+'</h3>'+
+    '<p>'+esc(p.name)+' · '+pl.sub+'</p>'+
+    '<p class="su-mini-rule">'+esc(rule)+
+    (line?' · 지금 <b>'+(line.pts?'+'+line.pts:'0')+'점</b>':'')+'</p>'+
+    '<div class="row-btns"><button class="primary" id="suMiniClose">닫기</button></div></div>');
+  $('suMiniClose').addEventListener('click',hideOverlay);
 }
 function suHelpOverlay(){
   var order=['tempura','sashimi','dumpling','maki1','maki2','maki3','egg','salmon','squid','wasabi','chopsticks','pudding'];
@@ -496,7 +522,11 @@ function suRender(){
   var side=su.players.slice(1).map(function(p,j){ return suRowHtml(p,j+1); }).join('');
   side+=suRowHtml(su.players[0],0);
   var main='';
-  if(su.phase==='pick') main+=suHandHtml();
+  if(su.phase==='pick'&&su.pickedMe){
+    main+='<div class="su-dock su-wait"><div class="su-wait-txt">골랐어. 다른 사람 기다리는 중…</div>'+
+      '<button type="button" class="su-confirm-btn" data-su-unpick>다시 고르기</button></div>';
+  }
+  else if(su.phase==='pick') main+=suHandHtml();
   else main+='<div class="su-dock su-wait"><div class="su-wait-txt">'+
     (su.phase==='reveal'?'동시에 공개 중…':su.phase==='pass'?'손패를 넘기는 중…':
      su.phase==='settle'?'라운드 정산 중…':'게임 종료')+'</div></div>';
@@ -509,11 +539,21 @@ function suRender(){
   var area=$('ngArea');
   var helpBtn=area.querySelector('[data-su-help]');
   if(helpBtn) helpBtn.addEventListener('click',suHelpOverlay);
+  area.querySelectorAll('[data-su-plate]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var parts=b.dataset.suPlate.split(':');
+      suPlatePopup(+parts[0],parts[1]);
+    });
+  });
   area.querySelectorAll('[data-su]').forEach(function(b){
     b.addEventListener('click',function(){ suToggleCard(+b.dataset.su); });
   });
   var confirmBtn=area.querySelector('[data-su-confirm]');
   if(confirmBtn) confirmBtn.addEventListener('click',suConfirm);
+  var unpickBtn=area.querySelector('[data-su-unpick]');
+  if(unpickBtn) unpickBtn.addEventListener('click',function(){
+    if(window.ngSession) ngSession.act({t:'unpick'});
+  });
   var chopBtn=area.querySelector('[data-su-chop]');
   if(chopBtn) chopBtn.addEventListener('click',function(){
     su.useChop=!su.useChop; su.selected=[]; suRender();
@@ -525,9 +565,14 @@ function suRender(){
   }else if(su.phase==='settle'){
     showOverlay('<div class="su-stage-pop">'+suSettleHtml()+'</div>');
     var nextBtn=document.querySelector('[data-su-next]');
-    if(nextBtn) nextBtn.addEventListener('click',function(){ hideOverlay(); suStartRound(); });
+    if(nextBtn) nextBtn.addEventListener('click',function(){
+      hideOverlay();
+      if(su.mode==='online'){ if(window.ngSession) ngSession.act({t:'next'}); }
+      else suStartRound();
+    });
   }else if(su.phase==='pick'){
-    hideOverlay();
+    var ob=$('overlayBox');
+    if(ob&&ob.querySelector('.su-stage-pop')) hideOverlay();
   }
   area.querySelector('[data-su-restart]').addEventListener('click',function(){
     suConfirmDialog('restart');
@@ -549,6 +594,7 @@ function suConfirmDialog(kind){
     hideOverlay();
     if(isRestart){ ngStartCurrent(); }
     else{
+      if(window.ngSession&&ngSession.isActive()) ngSession.leave();
       ngGameId++; ngClearTimers();
       $('ngGame').hidden=true; $('ngSetup').hidden=false; window.scrollTo(0,0);
     }
@@ -571,6 +617,7 @@ function suStartRound(){
 }
 function suToggleCard(i){
   if(!su||su.phase!=='pick') return;
+  if(window.BangSnd) BangSnd.play('card');
   var need=su.useChop?2:1;
   var pos=su.selected.indexOf(i);
   if(pos>-1) su.selected.splice(pos,1);
@@ -584,6 +631,11 @@ function suConfirm(){
   if(!su||su.phase!=='pick') return;
   var need=su.useChop?2:1;
   if(su.selected.length<need) return;
+  if(su.mode==='online'){
+    if(window.BangSnd) BangSnd.play('card');
+    ngSession.act({t:'pick',idx:su.selected.slice(),chop:su.useChop});
+    return;
+  }
   var picks=su.players.map(function(p,i){
     if(i===0) return {idx:su.selected.slice(),chop:su.useChop};
     return suAiPick(p,i);
@@ -597,6 +649,7 @@ function suConfirm(){
     return {cards:cards,chop:pick.chop};
   });
   su.selected=[]; su.useChop=false; su.phase='reveal'; su.lastAdded={};
+  if(window.BangSnd) BangSnd.play('reveal');
   ngMsg('다 골랐어. <b>동시에 공개!</b>');
   suRender();
   ngLater(suApplyReveal,1500);
@@ -651,6 +704,7 @@ function suEndRound(){
   ngLog(su.round+'라운드 점수: '+su.players.map(function(p,i){
     return esc(p.name)+' +'+scores[i];
   }).join(', '));
+  if(window.BangSnd) BangSnd.play('jingle');
   if(su.round<su.rounds){
     su.phase='settle';
     ngMsg('<b>'+su.round+'라운드 종료.</b> 카드별 정산을 확인해. 푸딩은 그대로 들고 가.');
@@ -668,29 +722,34 @@ function suEndRound(){
   var winNames=winners.map(function(r){ return r.p.name; }).join(', ');
   ngMsg(esc(settle.msg)+' <b>'+esc(winNames)+'</b> 승리!');
   suRender();
-  ngLater(function(){
-    var cols='1fr repeat('+(su.history.length+2)+',42px)';
-    var table='<div class="su-final-table"><div class="frow2 head" style="grid-template-columns:'+cols+'"><span>플레이어</span>'+
-      su.history.map(function(h,ri){ return '<span class="c">'+(ri+1)+'R</span>'; }).join('')+
-      '<span class="c">푸딩</span><span class="c">합계</span></div>'+
-      rows.map(function(r){
-        var rank=1+rows.filter(function(x){ return x.p.score>r.p.score; }).length;
-        var d=su.puddingDelta[r.i];
-        return '<div class="frow2" style="grid-template-columns:'+cols+'"><span class="who"><span class="av">'+suAvatar(r.i)+'</span>'+
-          rank+'위 '+esc(r.p.name)+'</span>'+
-          su.history.map(function(h){ return '<span class="c">'+h[r.i]+'</span>'; }).join('')+
-          '<span class="c">'+(d>0?'+'+d:d)+'</span>'+
-          '<span class="c tot">'+r.p.score+'점</span></div>';
-      }).join('')+'</div>';
-    var winFigs='<div class="su-win-figs">'+winners.map(function(r){
-      return '<span class="su-win-fig">'+BangProfile.figureHtml(r.p.profileId)+'</span>';
+  ngLater(suShowFinal,950);
+}
+function suShowFinal(){
+  var rows=su.players.map(function(p,i){ return {p:p,i:i}; })
+    .sort(function(a,b){ return b.p.score-a.p.score; });
+  var winners=rows.filter(function(r){ return r.p.score===rows[0].p.score; });
+  var winNames=winners.map(function(r){ return r.p.name; }).join(', ');
+  var cols='1fr repeat('+(su.history.length+2)+',42px)';
+  var table='<div class="su-final-table"><div class="frow2 head" style="grid-template-columns:'+cols+'"><span>플레이어</span>'+
+    su.history.map(function(h,ri){ return '<span class="c">'+(ri+1)+'R</span>'; }).join('')+
+    '<span class="c">푸딩</span><span class="c">합계</span></div>'+
+    rows.map(function(r){
+      var rank=1+rows.filter(function(x){ return x.p.score>r.p.score; }).length;
+      var d=su.puddingDelta[r.i];
+      return '<div class="frow2" style="grid-template-columns:'+cols+'"><span class="who"><span class="av">'+suAvatar(r.i)+'</span>'+
+        rank+'위 '+esc(r.p.name)+'</span>'+
+        su.history.map(function(h){ return '<span class="c">'+h[r.i]+'</span>'; }).join('')+
+        '<span class="c">'+(d>0?'+'+d:d)+'</span>'+
+        '<span class="c tot">'+r.p.score+'점</span></div>';
     }).join('')+'</div>';
-    ngResult(esc(winNames)+' 승리!',
-      '<div class="su-pop">'+winFigs+
-      '<p>'+esc(settle.msg)+'<br>푸딩 보유: '+
-      su.players.map(function(p){ return esc(p.name)+' '+p.pudding+'개'; }).join(' · ')+
-      '</p>'+table+'</div>');
-  },950);
+  var winFigs='<div class="su-win-figs">'+winners.map(function(r){
+    return '<span class="su-win-fig">'+BangProfile.figureHtml(r.p.profileId)+'</span>';
+  }).join('')+'</div>';
+  ngResult(esc(winNames)+' 승리!',
+    '<div class="su-pop">'+winFigs+
+    '<p>'+esc(su.puddingMsg)+'<br>푸딩 보유: '+
+    su.players.map(function(p){ return esc(p.name)+' '+p.pudding+'개'; }).join(' · ')+
+    '</p>'+table+'</div>');
 }
 NG.sushi={
   name:'초밥왕',desc:'카드 한 장 고르고 나머지는 옆으로. 초밥 세트를 모아 점수를 내.',
@@ -711,7 +770,7 @@ NG.sushi={
      options:[['3','정석','3라운드'],['1','빠른게임','1라운드']],
      hint:'푸딩은 마지막 라운드가 끝나고 정산해.'},
     {key:'diff',label:'AI 난이도',def:'1',
-     options:[['0','쉬움','가끔 엉뚱하게 골라'],['1','보통','세트와 순위를 챙겨'],['2','어려움','상대 한 상까지 견제해']]}
+     options:[['0','쉬움','가끔 엉뚱하게 골라'],['1','보통','세트와 순위를 챙겨'],['2','어려움','상대 상까지 견제']]}
   ],
   rules:[
     '모두 동시에 손패에서 카드 1장을 골라 앞에 놓고, 남은 손패는 옆 사람에게 넘겨.',
@@ -749,5 +808,75 @@ NG.sushi={
   }
 };
 
+
+/* ================= 온라인 멀티 ================= */
+var suOnlineOverShown=false, suOnlineHandKey='';
+NG.sushi.online={
+  min:2,max:5,
+  getOptions:function(opts){
+    return {totalPlayers:+opts.count,options:{rounds:+opts.rounds||3}};
+  },
+  onView:function(view){
+    var st=view.state; if(!st) return;
+    var count=st.players.length, you=view.you;
+    var order=[];
+    for(var k=0;k<count;k++) order.push((you+k)%count);
+    function rot(arr){ return order.map(function(i){ return arr?arr[i]:undefined; }); }
+    var myHand=st.players[you].hand||[];
+    var handKey=st.round+':'+myHand.join(',');
+    var sameHand=handKey===suOnlineHandKey;
+    suOnlineHandKey=handKey;
+    su={mode:'online',count:count,diff:1,rounds:st.rounds,round:st.round,deck:[],
+        over:st.over,phase:st.phase,
+        selected:(sameHand&&su&&su.mode==='online')?su.selected:[],
+        useChop:(sameHand&&su&&su.mode==='online')?su.useChop:false,
+        pickedMe:!!st.players[you].picked,
+        reveal:st.reveal?rot(st.reveal):null,
+        lastAdded:(function(){
+          var out={};
+          order.forEach(function(origIdx,newIdx){
+            if(st.lastAdded&&st.lastAdded[origIdx]) out[newIdx]=st.lastAdded[origIdx];
+          });
+          return out;
+        })(),
+        history:(st.history||[]).map(function(row){ return rot(row); }),
+        puddingDelta:rot(st.puddingDelta||[]),puddingMsg:st.puddingMsg||'',
+        scoredRound:st.round,dealAnim:!sameHand&&st.phase==='pick',
+        players:order.map(function(origIdx,newIdx){
+          var p=st.players[origIdx];
+          return {name:p.name,isAI:newIdx!==0,profileId:p.profileId,score:p.score,
+                  pudding:p.pudding,table:p.table,
+                  hand:newIdx===0?myHand:new Array(p.handCount).fill(null)};
+        })};
+    ngMsg(esc(view.msg));
+    var logBox=$('ngLog');
+    if(logBox) logBox.innerHTML=(view.log||[]).map(function(line){
+      return '<div>'+esc(line)+'</div>';
+    }).join('');
+    suRender();
+    su.dealAnim=false;
+    if(st.phase==='reveal'&&window.BangSnd) BangSnd.play('reveal');
+    if(st.over&&!suOnlineOverShown){
+      suOnlineOverShown=true;
+      setTimeout(suShowFinal,700);
+    }
+    if(!st.over) suOnlineOverShown=false;
+  }
+};
+/* 상단 뒤로가기: 온라인 중에는 확인 후 방을 나간다 */
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('[data-back]')) return;
+  if(!$('viewNg')||!$('viewNg').classList.contains('su-mode')) return;
+  if(!window.ngSession||!ngSession.isActive()||$('ngGame').hidden) return;
+  e.preventDefault(); e.stopPropagation();
+  showOverlay('<div class="su-pop"><h3>보드방앗간으로 갈까?</h3>'+
+    '<p>'+sentenceBreaks('지금 판은 사라져. 다른 게임을 골라서 할 수 있어.')+'</p>'+
+    '<div class="row-btns"><button id="suLeaveNo">계속 하기</button>'+
+    '<button class="primary" id="suLeaveYes">나가기</button></div></div>');
+  $('suLeaveNo').addEventListener('click',hideOverlay);
+  $('suLeaveYes').addEventListener('click',function(){
+    ngSession.leave(); ngGameId++; ngClearTimers(); hideOverlay(); showView('hub');
+  });
+},true);
 
 ngOpenGame('sushi');

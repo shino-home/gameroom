@@ -38,8 +38,8 @@
 
   /* ---------- 프로필 고르기 팝업 ---------- */
   .profile-overlay{
-    position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
-    padding:16px;background:rgba(15,31,25,.52);
+    position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:center;
+    padding:14dvh 16px 20px;background:rgba(15,31,25,.52);overflow-y:auto;
   }
   html.mobile-view .profile-overlay{left:50%;right:auto;width:min(390px,100%);transform:translateX(-50%)}
   .profile-pop{
@@ -105,7 +105,7 @@
   .flabel{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--sub);padding-top:9px;min-width:28px}
   .chips{display:flex;flex:1 1 auto;flex-wrap:wrap;gap:6px;min-width:0}
   .chip{
-    flex:0 0 auto;min-height:34px;padding:6px 13px;border-radius:999px;border:1.5px solid var(--line);
+    flex:0 0 auto;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);
     background:var(--chip);color:var(--ink);font-size:13.5px;font-weight:600;white-space:nowrap;
     transition:transform .12s,background .12s,color .12s;
   }
@@ -179,3 +179,38 @@
     .card:hover,.card:active,.chip:active,.recent-item:active,.lab-toggle:active,
     .profile-btn:active,.profile-opt:active,.profile-done:active{transform:none}
   }
+/* 필터는 한 줄 가로 스크롤로 두고 첫 화면 카드 노출을 늘린다 */
+.filters{gap:6px}
+.filter-row{align-items:center}
+.flabel{padding-top:0}
+.chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:1px 1px 3px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+@media(max-width:719px){
+  .grid .card.solo-last{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
+}
+html.mobile-view .grid .card.solo-last{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
+
+/* ---------- 로비 헤더: 전부 보이게 ----------
+   좁은 화면·모바일 보기에서는 소개 글을 둘째 줄로 내려서
+   제목·프로필·버튼이 서로 밀어내지 않게 한다. */
+header.top{flex-wrap:wrap;row-gap:4px}
+header.top h1{flex:0 0 auto}
+@media(max-width:640px){
+  .intro{display:block;order:5;flex:1 1 100%;white-space:normal;overflow:visible;
+    text-overflow:clip;font-size:13px;padding-left:2px}
+}
+html.mobile-view .intro{display:block;order:5;flex:1 1 100%;white-space:normal;
+  overflow:visible;text-overflow:clip;padding-left:2px}
+html.mobile-view header.top .profile-btn{margin-left:auto}
+/* 온라인 멀티 배지 (혼자 가능 배지와 반대쪽) */
+.ribbon.online{left:auto;right:8px;background:var(--coral)}
+/* 마지막 카드 하나만 남아도 가운데로 보내지 않고 왼쪽부터 채운다 */
+.grid .card.solo-last{grid-column:auto;width:auto;justify-self:stretch}
+html.mobile-view .grid .card.solo-last{grid-column:auto;width:auto;justify-self:stretch}
+/* 인원 필터는 가로 스크롤 없이 한 줄에 다 보이게 (5명 이상 잘림 해소) */
+#playerChips{flex-wrap:nowrap;overflow:visible;gap:5px}
+@media(max-width:719px){
+  #playerChips .chip{flex:1 1 auto;min-width:0;padding-inline:6px;font-size:13px}
+}
+@media(max-width:360px){#playerChips .chip{font-size:12px;padding-inline:3px}}

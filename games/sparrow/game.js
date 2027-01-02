@@ -2,7 +2,7 @@
 var MJ_TYPES=['1','2','3','4','5','6','7','8','9','발','중'];
 var mj=null;
 
-/* ---- theme images : /games/sparrow/assets/themes/<theme>/ (tray, felt, wood, chars/, tiles/) ---- */
+/* ---- theme images : assets/themes/<theme>/ (tray, felt, wood, chars/, tiles/) ---- */
 var MJ_THEMES={
   'jade-room':{
     tray:'tray.webp',felt:'felt.webp',wood:'wood.webp',
@@ -11,14 +11,18 @@ var MJ_THEMES={
 };
 var MJ_THEME_NAME='jade-room';
 var MJ_THEME=MJ_THEMES[MJ_THEME_NAME];
-function mjThemeUrl(path){ return '/games/sparrow/assets/themes/'+MJ_THEME_NAME+'/'+path; }
+function mjThemeUrl(path){ return 'assets/themes/'+MJ_THEME_NAME+'/'+path; }
 function mjApplyTheme(){
   var v=document.getElementById('viewNg');
   if(!v) return;
   v.dataset.mjTheme=MJ_THEME_NAME;
   v.style.setProperty('--mjx-tray-img','url("'+mjThemeUrl(MJ_THEME.tray)+'")');
-  v.style.setProperty('--mjx-felt-img','url("'+mjThemeUrl(MJ_THEME.felt)+'")');
-  v.style.setProperty('--mjx-wood-img','url("'+mjThemeUrl(MJ_THEME.wood)+'")');
+  /* WebP 에셋: 테이블 펠트 + 외곽 원목 프레임.
+     zip 안 frame-wood 파일 내용이 초밥왕 리본 쟁반이라, 원목 프레임 그림인
+     sushi/assets/ribbon-modal.webp를 프레임 슬롯에 연결했다.
+     기존 jade-room 대형 felt/wood는 더 이상 불러오지 않는다. */
+  v.style.setProperty('--mjx-felt-img','url("assets/felt.webp")');
+  v.style.setProperty('--mjx-wood-img','url("/games/sushi/assets/ribbon-modal.webp")');
 }
 /* 플레이어 초상 : 공통 프로필 캐릭터 얼굴 (나는 내가 고른 것, AI는 나머지 중 겹치지 않게) */
 var mjPreview=null;
@@ -36,11 +40,11 @@ function mjSparrow(idx,mood){
 var MJ_TILE_IMG={'발':'bal','중':'jung','back':'back'};
 function mjTileImgSrc(t){ return mjThemeUrl('tiles/'+(MJ_TILE_IMG[t]||(t+'sak'))+'.webp'); }
 MJ_TYPES.concat(['back']).forEach(function(t){ var im=new Image(); im.src=mjTileImgSrc(t); });
-[MJ_THEME.tray,MJ_THEME.felt,MJ_THEME.wood].forEach(function(f){ var im=new Image(); im.src=mjThemeUrl(f); });
+[mjThemeUrl(MJ_THEME.tray),'assets/felt.webp','/games/sushi/assets/ribbon-modal.webp'].forEach(function(f){ var im=new Image(); im.src=f; });
 function mjTileSvg(tile){
   var t=tile.t,red=!!tile.red;
   return '<span class="mjt-face'+(red?' red':'')+'">'+
-    '<img src="'+mjTileImgSrc(t)+'" alt="" draggable="false">'+
+    '<img src="'+mjTileImgSrc(t)+'" alt="" draggable="false" loading="lazy" decoding="async">'+
     (red?'<span class="mjt-redmark" aria-hidden="true">적</span>':'')+
     '</span>'+
     '<span class="mjt-lab'+(red?' red':'')+'">'+t+'</span>';
@@ -60,7 +64,7 @@ function mjTileHtml(tile,cls,noDora){
 function mjBacksHtml(count,freshLast){
   var s='';
   for(var i=0;i<count;i++){
-    s+='<span class="mjt-back'+(freshLast&&i===count-1?' fresh':'')+'"><img src="'+mjTileImgSrc('back')+'" alt="" draggable="false"></span>';
+    s+='<span class="mjt-back'+(freshLast&&i===count-1?' fresh':'')+'"><img src="'+mjTileImgSrc('back')+'" alt="" draggable="false" loading="lazy" decoding="async"></span>';
   }
   return s;
 }
@@ -160,6 +164,7 @@ function mjEval5(hand,doraType){
 /* 소리 : 코드로 만드는 짧은 효과음 */
 var mjSnd={ctx:null,
   ac:function(){
+    if(window.BangSnd&&!BangSnd.on) return null;
     if(!this.ctx){
       var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC) return null;
@@ -257,6 +262,7 @@ function mjStartHand(){
     for(var i=0;i<4;i++) wall.push({t:t,red:t==='중'||(t!=='발'&&i===0)});
   });
   shuffle(wall);
+  if(window.BangSnd) BangSnd.play('shuffle');
   mj.dora=wall.pop();
   mj.players.forEach(function(p){
     p.hand=wall.splice(0,5); p.discards=[]; mjSort(p.hand);
@@ -312,6 +318,7 @@ function mjDiscard(playerIdx,tileIdx){
   var p=mj.players[playerIdx];
   var tile=p.hand.splice(tileIdx,1)[0];
   p.discards.push(tile);
+  if(window.BangSnd) BangSnd.play('discard');
   mjSort(p.hand);
   mj.drawn=null; mj.sel=-1;
   mj.lastDiscard={player:playerIdx,tile:tile,fresh:true};
@@ -387,7 +394,7 @@ function mjWinMulti(wins,kind,discarderIdx){
   });
   mj.result={wins:winInfos,kind:kind,discarder:discarderIdx,deltas:mj._deltas.slice()};
   mj._deltas=null;
-  mjSnd.win();
+  if(window.BangSnd) BangSnd.play(kind==='tsumo'?'tsumo':'ron');
   mjEndHand(wins,lines.join('<br>'));
 }
 function mjEndHand(wins,msg){
@@ -412,6 +419,10 @@ function mjSettleOverlay(){
   });
 }
 function mjNextHand(){
+  if(mj.mode==='online'){
+    if(window.ngSession) ngSession.act({t:'next'});
+    return;
+  }
   if(mj.handNo>=mj.totalHands){
     mj.over=true; mj.phase='over';
     mjRender();
@@ -441,6 +452,7 @@ function mjFinalOverlay(){
   showOverlay(html);
   $('mjxAgain').addEventListener('click',function(){ hideOverlay(); ngStartCurrent(); });
   $('mjxHub').addEventListener('click',function(){
+    if(window.ngSession&&ngSession.isActive()) ngSession.leave();
     ngGameId++; ngClearTimers(); hideOverlay(); showView('hub');
   });
 }
@@ -499,6 +511,7 @@ function mjConfirmDialog(kind){
     hideOverlay();
     if(isRestart){ ngStartCurrent(); }
     else{
+      if(window.ngSession&&ngSession.isActive()) ngSession.leave();
       ngGameId++; ngClearTimers();
       $('ngGame').hidden=true; $('ngSetup').hidden=false; window.scrollTo(0,0);
     }
@@ -697,17 +710,20 @@ function mjRender(){
   if(discardBtn) discardBtn.addEventListener('click',function(){
     if(mj.phase!=='play'||mj.turn!==0||mj.pendingRon||mj.sel<0) return;
     var idx=mj.sel; mj.sel=-1;
+    if(mj.mode==='online'){ ngSession.act({t:'discard',idx:idx}); return; }
     mjDiscard(0,idx);
   });
   var tsumoBtn=area.querySelector('[data-mj-tsumo]');
   if(tsumoBtn) tsumoBtn.addEventListener('click',function(){
     if(mj.phase!=='play'||mj.turn!==0) return;
+    if(mj.mode==='online'){ ngSession.act({t:'tsumo'}); return; }
     var s=mjScoreHand(mj.players[0].hand,mj.dora.t);
     if(s&&s.score>=5) mjWin(0,'tsumo',s,null);
   });
   var ronBtn=area.querySelector('[data-mj-ron]');
   if(ronBtn) ronBtn.addEventListener('click',function(){
     if(!mj.pendingRon) return;
+    if(mj.mode==='online'){ ngSession.act({t:'ron'}); return; }
     var r=mj.pendingRon; mj.pendingRon=null;
     mj.players[0].hand.push(r.tile);
     mjWin(0,'ron',r.score,r.from);
@@ -715,6 +731,7 @@ function mjRender(){
   var ronPass=area.querySelector('[data-mj-ron-pass]');
   if(ronPass) ronPass.addEventListener('click',function(){
     if(!mj.pendingRon) return;
+    if(mj.mode==='online'){ ngSession.act({t:'pass'}); return; }
     var r=mj.pendingRon; mj.pendingRon=null;
     mjRender();
     mjAfterDiscard(r.from,r.tile,true);
@@ -735,6 +752,7 @@ function mjRender(){
   });
   area.querySelector('[data-mj-setup]').addEventListener('click',function(){
     if(mj.over){
+      if(window.ngSession&&ngSession.isActive()) ngSession.leave();
       ngGameId++; ngClearTimers();
       $('ngGame').hidden=true; $('ngSetup').hidden=false; window.scrollTo(0,0);
     }else mjConfirmDialog('setup');
@@ -760,11 +778,79 @@ document.addEventListener('click',function(e){
     '<button id="mjxLeaveNo">계속하기</button></div></div>');
   $('mjxLeaveNo').addEventListener('click',hideOverlay);
   $('mjxLeaveYes').addEventListener('click',function(){
+    if(window.ngSession&&ngSession.isActive()) ngSession.leave();
     ngGameId++; ngClearTimers(); hideOverlay(); showView('hub');
   });
 },true);
 
 
+
+/* ================= 온라인 멀티 ================= */
+var mjOnlineSettleKey='', mjOnlineFinalShown=false, mjOnlineHandKey='';
+NG.sparrow.online={
+  min:2,max:5,
+  getOptions:function(opts){
+    return {totalPlayers:+opts.count,options:{rounds:opts.rounds}};
+  },
+  onView:function(view){
+    var st=view.state; if(!st) return;
+    var count=st.players.length, you=view.you;
+    var order=[];
+    for(var k=0;k<count;k++) order.push((you+k)%count);
+    function remap(origIdx){ return order.indexOf(origIdx); }
+    var myHand=st.players[you].hand||[];
+    var handKey=st.handNo+':'+myHand.map(function(t){ return t.t+(t.red?'r':''); }).join(',');
+    var sameHand=handKey===mjOnlineHandKey;
+    var newHandNo=!mj||mj.mode!=='online'||mj.handNo!==st.handNo;
+    mjOnlineHandKey=handKey;
+    var result=null;
+    if(st.result){
+      result={
+        kind:st.result.kind,
+        discarder:st.result.discarder==null?null:remap(st.result.discarder),
+        deltas:order.map(function(i){ return st.result.deltas[i]; }),
+        wins:(st.result.wins||[]).map(function(w){
+          return {idx:remap(w.idx),kind:w.kind,score:w.score,total:w.total,
+                  detail:w.detail,got:w.got,hand:w.hand};
+        })
+      };
+    }
+    mj={mode:'online',count:count,diff:1,totalHands:st.totalHands,handNo:st.handNo,
+        dealer:remap(st.dealer),over:st.over,busy:st.phase==='wait',
+        phase:st.phase==='ron'||st.phase==='wait'?'play':st.phase,
+        sel:(sameHand&&mj&&mj.mode==='online')?mj.sel:-1,
+        lastDiscard:st.lastDiscard?{player:remap(st.lastDiscard.player),
+                                    tile:st.lastDiscard.tile,fresh:true}:null,
+        result:result,dealAnim:newHandNo,drawAnim:st.turn===you&&st.drawnIdx>=0,
+        dora:st.dora,wall:new Array(st.wallCount),turn:remap(st.turn),
+        drawn:st.drawnIdx>=0?myHand[st.drawnIdx]:null,
+        pendingRon:st.pendingRon?{score:st.pendingRon.score,tile:st.pendingRon.tile,
+                                   from:remap(st.pendingRon.from)}:null,
+        players:order.map(function(origIdx,newIdx){
+          var p=st.players[origIdx];
+          return {name:p.name,isAI:newIdx!==0,profileId:p.profileId,points:p.points,
+                  hand:p.hand||new Array(p.handCount).fill(null),discards:p.discards};
+        })};
+    ngMsg(esc(view.msg));
+    var logBox=$('ngLog');
+    if(logBox) logBox.innerHTML=(view.log||[]).map(function(line){
+      return '<div>'+esc(line)+'</div>';
+    }).join('');
+    mjRender();
+    if(st.phase==='end'){
+      var key=st.handNo+':'+(result?result.kind:'');
+      if(key!==mjOnlineSettleKey){
+        mjOnlineSettleKey=key;
+        mjSettleOverlay();
+      }
+    }else mjOnlineSettleKey='';
+    if(st.over&&!mjOnlineFinalShown){
+      mjOnlineFinalShown=true;
+      mjFinalOverlay();
+    }
+    if(!st.over) mjOnlineFinalShown=false;
+  }
+};
 
 mjApplyTheme();
 ngOpenGame('sparrow');

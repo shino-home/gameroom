@@ -25,7 +25,7 @@
     "version": "0.1.0",
     "entry": "/games/davinci/index.html",
     "assets": "/games/davinci/assets/",
-    "multiplayer": "local",
+    "multiplayer": "online",
     "orientation": [
       "portrait",
       "landscape"
@@ -41,7 +41,7 @@
     "version": "0.1.0",
     "entry": "/games/yacht/index.html",
     "assets": "/games/yacht/assets/",
-    "multiplayer": "local",
+    "multiplayer": "online",
     "orientation": [
       "portrait",
       "landscape"
@@ -57,7 +57,7 @@
     "version": "0.1.0",
     "entry": "/games/sushi/index.html",
     "assets": "/games/sushi/assets/",
-    "multiplayer": "none",
+    "multiplayer": "online",
     "orientation": [
       "portrait",
       "landscape"
@@ -73,7 +73,7 @@
     "version": "0.1.0",
     "entry": "/games/chacha/index.html",
     "assets": "/games/chacha/assets/",
-    "multiplayer": "local",
+    "multiplayer": "online",
     "orientation": [
       "portrait",
       "landscape"
@@ -89,7 +89,7 @@
     "version": "0.1.0",
     "entry": "/games/sparrow/index.html",
     "assets": "/games/sparrow/assets/",
-    "multiplayer": "none",
+    "multiplayer": "online",
     "orientation": [
       "portrait",
       "landscape"
@@ -105,7 +105,7 @@
     "version": "0.1.0",
     "entry": "/games/omok/index.html",
     "assets": "/games/omok/assets/",
-    "multiplayer": "local",
+    "multiplayer": "online",
     "orientation": [
       "portrait",
       "landscape"

@@ -1,0 +1,67 @@
+/* 온라인 멀티 공통: 방 패널 + 게임 중 얇은 바 */
+.bm-panel{
+  margin-top:14px;padding:16px;border-radius:18px;text-align:center;
+  border:1.5px dashed var(--line,#cfe3d6);background:var(--card,#fff);color:var(--ink,#17352b);
+}
+.bm-title{font-family:Jua,sans-serif;font-size:19px;margin-bottom:4px}
+.bm-desc{margin:0 0 12px;color:var(--sub,#5b7268);font-size:13px;line-height:1.55;word-break:keep-all}
+.bm-btn{
+  min-height:48px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--line,#cfe3d6);
+  background:var(--chip,#fff);color:var(--ink,#17352b);font-weight:800;font-size:15px;
+}
+.bm-btn:active{transform:scale(.97)}
+.bm-btn:disabled{opacity:.55}
+.bm-create,.bm-rejoin,.bm-start{width:100%;margin-bottom:9px}
+.bm-create{background:var(--teal,#12907a);border-color:var(--teal,#12907a);color:#fff}
+.bm-start{background:var(--coral,#ff6b4a);border-color:var(--coral,#ff6b4a);color:#fff;
+  font-family:Jua,sans-serif;font-size:19px;font-weight:400}
+.bm-join-row{display:flex;gap:8px}
+.bm-code-input{
+  flex:1 1 auto;min-width:0;min-height:48px;padding:10px 14px;border-radius:14px;
+  border:1.5px solid var(--line,#cfe3d6);background:var(--bg,#e8f4ec);color:var(--ink,#17352b);
+  font:inherit;font-size:17px;font-weight:800;letter-spacing:.18em;text-align:center;
+  text-transform:uppercase;outline:none;
+}
+.bm-code-input:focus{border-color:var(--teal,#12907a);box-shadow:0 0 0 3px rgba(18,144,122,.22)}
+.bm-join{flex:0 0 auto}
+.bm-status{margin:10px 0 0;color:var(--coral,#ff6b4a);font-size:13px;font-weight:700;line-height:1.5}
+.bm-code-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 8px}
+.bm-code{
+  font-family:Jua,sans-serif;font-size:40px;letter-spacing:.22em;line-height:1;
+  padding:8px 10px 8px 16px;border-radius:14px;background:var(--bg,#e8f4ec);
+  border:1.5px solid var(--line,#cfe3d6);
+}
+.bm-copy{min-height:40px;font-size:13px}
+.bm-seats{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0 12px}
+.bm-seat{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 5px;border-radius:999px;
+  border:1.5px solid var(--line,#cfe3d6);background:var(--bg,#e8f4ec);
+  font-size:13.5px;font-weight:800;
+}
+.bm-seat.off{opacity:.55}
+.bm-seat .bm-ava{width:26px;height:26px;flex:0 0 auto}
+.bm-seat-name{white-space:nowrap}
+.bm-tag{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;
+  background:var(--chip-on,#17352b);color:var(--chip-on-ink,#fff)}
+.bm-tag.host{background:var(--coral,#ff6b4a);color:#fff}
+.bm-tag.off{background:#8a9a92;color:#fff}
+.bm-wait{margin:6px 0 10px;color:var(--sub,#5b7268);font-weight:700;font-size:14px}
+.bm-leave{width:100%}
+
+/* 게임 중 상단 바: 높이를 최소로, 화면 맞춤(zoom) 계산에 포함된다 */
+.bm-bar{
+  display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:5px 10px;
+  border-radius:999px;border:1.5px solid var(--line,#cfe3d6);
+  background:var(--card,#fff);color:var(--ink,#17352b);
+  font-size:12.5px;font-weight:700;min-height:34px;
+}
+.bm-bar[hidden]{display:none}
+.bm-bar-code b{letter-spacing:.14em;font-size:14px}
+.bm-bar-meta{color:var(--sub,#5b7268);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-bar-leave{
+  margin-left:auto;flex:0 0 auto;min-height:28px;padding:3px 11px;border-radius:999px;
+  border:1.5px solid var(--line,#cfe3d6);background:transparent;color:inherit;
+  font-size:12px;font-weight:800;white-space:nowrap;
+}
+.bm-bar-leave.armed{background:var(--coral,#ff6b4a);border-color:var(--coral,#ff6b4a);color:#fff}
+@media (prefers-reduced-motion:reduce){.bm-btn:active{transform:none}}

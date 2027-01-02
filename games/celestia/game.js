@@ -40,64 +40,10 @@ function ceHazardSvg(key){
     '<path d="M24 34l18 8M42 34l-18 8" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>';
 }
 function ceCitySvg(n){
-  var grass=['#69c46a','#7ccb5e','#4fae62','#57b8a2','#6fc7b8','#c9b458','#8fa8d8','#b79fe0','#e8c84a'][n-1];
-  var rock=['#a97c50','#a97c50','#8a6a4a','#7d8a99','#8d7bb8','#b89a68','#7d84b8','#9a86c4','#c49a3a'][n-1];
-  var f='';
-  if(n===1) f='<rect x="30" y="16" width="15" height="13" rx="2" fill="#fff3d6"/><path d="M27 17l10.5-9L48 17z" fill="#d84a3a"/>'+
-    '<rect x="55" y="19" width="12" height="10" rx="2" fill="#ffe9c4"/><path d="M52 20l9-8 9 8z" fill="#e8843a"/>'+
-    '<rect x="35" y="21" width="5" height="8" fill="#8a5a33"/>';
-  else if(n===2) f='<path d="M44 30l3-20h6l3 20z" fill="#fff3d6"/><path d="M50 12L38 2l4-1 8 8 8-8 4 1-12 10 12 8-4 2-8-8-8 8-4-2z" fill="#e8843a"/>'+
-    '<circle cx="50" cy="12" r="2.6" fill="#8a5a33"/><circle cx="28" cy="25" r="5" fill="#57a85e"/><circle cx="72" cy="25" r="5" fill="#57a85e"/>';
-  else if(n===3) f=[30,50,70].map(function(x,i){
-    var h=[22,28,20][i];
-    return '<rect x="'+(x-2)+'" y="'+(30-4)+'" width="4" height="6" fill="#7a4a26"/>'+
-      '<path d="M'+x+' '+(30-h)+'l9 14h-5l7 9H'+(x-11)+'l7-9h-5z" fill="#2f7d4f"/>';
-  }).join('');
-  else if(n===4) f='<path d="M28 30l6-16h10l4 16z" fill="#93a5b5"/><path d="M56 30l5-13h9l5 13z" fill="#a8bccc"/>'+
-    '<path d="M45 16h9l-2 34q-2.5 4-5 0z" fill="#7ec8ee"/><path d="M49 18v28" stroke="#dff4ff" stroke-width="2.4" stroke-linecap="round"/>'+
-    '<path d="M24 14a30 30 0 0 1 52 0" fill="none" stroke="#ff8fab" stroke-width="3.4"/><path d="M29 14a24 24 0 0 1 42 0" fill="none" stroke="#ffd166" stroke-width="3"/>';
-  else if(n===5) f='<path d="M36 30l4-20 7 8-3 12z" fill="#b79fe0"/><path d="M50 30l6-26 8 12-4 14z" fill="#7ec8ee"/>'+
-    '<path d="M64 30l3-15 7 7-3 8z" fill="#ff9fd0"/><path d="M56 6l2 8M42 12l1 8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>';
-  else if(n===6) f='<path d="M26 12h48l-6-8H32z" fill="#e8d9ae"/>'+
-    [30,40,50,60,68].map(function(x){ return '<rect x="'+x+'" y="13" width="4.5" height="15" fill="#f4ead0"/>'; }).join('')+
-    '<rect x="25" y="27" width="50" height="4" fill="#d9c48c"/><circle cx="50" cy="8" r="2.6" fill="#e8a91c"/>';
-  else if(n===7) f='<path d="M28 30a22 20 0 0 1 44 0z" fill="#7a5cc9"/><rect x="47" y="2" width="6" height="10" rx="2" fill="#5a439e"/>'+
-    '<circle cx="50" cy="2" r="3" fill="#ffd166"/><rect x="36" y="20" width="7" height="10" rx="3" fill="#ffe9a8"/>'+
-    '<rect x="57" y="20" width="7" height="10" rx="3" fill="#ffe9a8"/>';
-  else if(n===8) f='<rect x="38" y="14" width="24" height="16" fill="#fff0f4"/><path d="M35 15l15-11 15 11z" fill="#c46bb8"/>'+
-    '<rect x="24" y="18" width="10" height="12" fill="#ffe3ee"/><path d="M22 19l7-10 7 10z" fill="#a8559e"/>'+
-    '<rect x="66" y="18" width="10" height="12" fill="#ffe3ee"/><path d="M64 19l7-10 7 10z" fill="#a8559e"/>'+
-    '<rect x="46" y="21" width="8" height="9" rx="3.5" fill="#8a5a33"/>';
-  else f='<rect x="36" y="12" width="28" height="18" fill="#ffe08a"/><path d="M33 13l17-12 17 12z" fill="#e8a91c"/>'+
-    '<rect x="20" y="18" width="11" height="12" fill="#ffd166"/><path d="M18 19l7.5-11L33 19z" fill="#d9940d"/>'+
-    '<rect x="69" y="18" width="11" height="12" fill="#ffd166"/><path d="M67 19l7.5-11L82 19z" fill="#d9940d"/>'+
-    '<path d="M50 16l5 6-5 7-5-7z" fill="#57c8d8"/><circle cx="50" cy="4" r="3" fill="#fff3b0"/>';
-  return '<svg viewBox="0 0 100 84" role="img" aria-label="'+n+'번 도시 '+CE_CITIES[n-1].name+'">'+
-    '<path d="M13 33h74L63 74q-13 10-26 0z" fill="'+rock+'"/>'+
-    '<path d="M30 36l12 34M70 36L58 70M50 38v38" stroke="rgba(0,0,0,.14)" stroke-width="3" fill="none"/>'+
-    '<ellipse cx="50" cy="31" rx="39" ry="10.5" fill="'+grass+'"/>'+f+
-    '<ellipse cx="50" cy="30" rx="39" ry="10.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/></svg>';
+  return '<img class="ce-isle-img" src="assets/isle-city.webp" alt="" draggable="false" decoding="async">';
 }
-var ceShipSeq=0;
 function ceShipSvg(){
-  var id='ceBalloon'+(++ceShipSeq);
-  return '<svg viewBox="0 0 170 118" aria-hidden="true"><defs><clipPath id="'+id+'">'+
-    '<ellipse cx="82" cy="40" rx="64" ry="36"/></clipPath></defs>'+
-    '<path d="M20 34l-14-12 4 20-4 16z" fill="#c46b4a"/>'+
-    '<g clip-path="url(#'+id+')"><rect x="14" y="2" width="136" height="76" fill="#fff3d6"/>'+
-    [26,58,90,122].map(function(x){ return '<path d="M'+x+' 0q10 40 0 80h20q-10-40 0-80z" fill="#e86a5a"/>'; }).join('')+
-    '<ellipse cx="56" cy="24" rx="26" ry="12" fill="#fff" opacity=".5"/></g>'+
-    '<ellipse cx="82" cy="40" rx="64" ry="36" fill="none" stroke="#b8553f" stroke-width="2.5"/>'+
-    '<path d="M82 4v72M40 12q8 28 0 56M124 12q-8 28 0 56" stroke="rgba(160,70,50,.45)" stroke-width="2" fill="none"/>'+
-    '<path d="M82 2v-0" stroke="#8a5a33"/><path d="M82 3l16 5-16 5z" fill="#e8a91c"/>'+
-    '<path d="M48 68l10 20M116 68l-10 20M82 76v12" stroke="#7a4a26" stroke-width="2.4"/>'+
-    '<path d="M44 88h76l-9 20q-29 8-58 0z" fill="#a9713f" stroke="#7a4a26" stroke-width="2.5"/>'+
-    '<rect x="42" y="84" width="80" height="8" rx="4" fill="#c98d4e" stroke="#7a4a26" stroke-width="2"/>'+
-    '<circle cx="66" cy="99" r="4.4" fill="#ffe9a8" stroke="#7a4a26" stroke-width="1.8"/>'+
-    '<circle cx="84" cy="101" r="4.4" fill="#ffe9a8" stroke="#7a4a26" stroke-width="1.8"/>'+
-    '<circle cx="102" cy="99" r="4.4" fill="#ffe9a8" stroke="#7a4a26" stroke-width="1.8"/>'+
-    '<g transform="translate(128 94)"><ellipse cx="0" cy="-13" rx="4.5" ry="14" fill="#8a5a33" opacity=".85"/>'+
-    '<ellipse cx="0" cy="13" rx="4.5" ry="14" fill="#8a5a33" opacity=".85"/><circle r="4" fill="#5f3c1f"/></g></svg>';
+  return '<img class="ce-ship-img" src="assets/ship-airship.webp" alt="" draggable="false" decoding="async">';
 }
 /* 플레이어 초상 : 공통 프로필 캐릭터 얼굴 */
 var cePreview=null;
@@ -219,11 +165,11 @@ function ceNextDecision(){
     ceRender();
     ngActions([
       {label:'보물 받고 내리기',cls:'primary',
-       sub:ce.city+'번 도시 '+CE_CITIES[ce.city-1].name+' · 보물 '+r[0]+'~'+r[1]+'점',
+       sub:ce.city+'번 '+CE_CITIES[ce.city-1].name+' · '+r[0]+'~'+r[1]+'점',
        fn:function(){ ceDecide(0,false); }},
       {label:'계속 모험하기',cls:'danger',
-       sub:ce.city>=9?'마지막 도시 통과를 노려 · 추락하면 보물 없음':
-           '다음은 '+(ce.city+1)+'번 도시 · 추락하면 보물 없음',
+       sub:ce.city>=9?'마지막 도시 · 추락하면 없음':
+           '다음 '+(ce.city+1)+'번 도시 · 추락하면 없음',
        fn:function(){ ceDecide(0,true); }}
     ]);
     return;
@@ -378,6 +324,12 @@ function ceConfirmDialog(kind){
     else ceLeave();
   });
 }
+/* 팝업은 빈 공간 클릭으로도 닫힌다 (.overlay > .box 공용 구조) */
+$('overlay').addEventListener('click',function(e){
+  if(e.target!==$('overlay')) return;
+  if($('viewNg').hidden||!$('viewNg').classList.contains('ce-mode')) return;
+  hideOverlay();
+});
 document.addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('[data-back]'):null;
   if(!btn||$('viewNg').hidden) return;
@@ -427,14 +379,15 @@ function ceRender(){
     '<span class="ce-cloud" style="left:52%;top:7%;width:96px;height:24px;animation-duration:12s"></span>'+
     '<span class="ce-cloud" style="left:78%;top:38%;width:64px;height:17px;animation-duration:10s"></span>'+
     '<svg class="ce-route" viewBox="0 0 1000 590" preserveAspectRatio="none" aria-hidden="true">'+
-    '<polyline points="'+pts+'" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5" '+
+    '<polyline points="'+pts+'" fill="none" stroke="rgba(122,84,32,.5)" stroke-width="5" '+
     'stroke-dasharray="2 16" stroke-linecap="round"/></svg>';
+  var isleW=[15.5,13.5,14.5,13,15,13.5,14.5,13,16.5];
   for(var city=1;city<=9;city++){
     var c=CE_CITIES[city-1],r=CE_RANGES[city-1];
     var leftHere=ce.players.map(function(p,i){ return {p:p,i:i}; })
       .filter(function(o){ return o.p.leftCity===city&&o.i!==ce.captain; });
     html+='<div class="ce-isle'+(city===ce.city?' here':city<ce.city?' done':city===ce.city+1?' next':'')+
-      '" style="left:'+c.x+'%;top:'+c.y+'%">'+
+      '" data-city="'+city+'" style="left:'+c.x+'%;top:'+c.y+'%;--isle-w:'+isleW[city-1]+'%">'+
       (leftHere.length?'<span class="left-avas">'+leftHere.map(function(o){ return ceExplorerSvg(o.i); }).join('')+'</span>':'')+
       ceCitySvg(city)+
       '<span class="tag">'+city+'번 <span class="cname">'+c.name+'</span><small>보물 '+r[0]+'~'+r[1]+'점</small></span></div>';
@@ -442,7 +395,7 @@ function ceRender(){
   var from=CE_CITIES[ce.prevCity-1];
   var crew=ce.players.map(function(p,i){ return {p:p,i:i}; })
     .filter(function(o){ return o.p.aboard||o.i===ce.captain; });
-  html+='<div class="ce-ship'+(ce.crashed?' crashed':'')+'" id="ceShip" style="left:'+from.x+'%;top:'+from.y+'%">'+
+  html+='<div class="ce-ship'+(ce.crashed?' crashed':'')+'" id="ceShip" style="left:'+Math.max(11,Math.min(89,from.x))+'%;top:'+from.y+'%">'+
     '<div class="bob">'+ceShipSvg()+
     '<span class="crew">'+crew.map(function(o){ return ceExplorerSvg(o.i); }).join('')+'</span></div></div>';
   if(ce.fx&&ce.dice){
@@ -450,7 +403,7 @@ function ceRender(){
     var offs=[[-9,-17],[9,-19],[0,-25],[-13,-8]];
     html+=ce.dice.map(function(d,i){
       var o=offs[i%offs.length];
-      var fx=Math.max(4,Math.min(96,here.x+o[0])),fy=Math.max(7,Math.min(92,here.y+o[1]));
+      var fx=Math.max(8,Math.min(92,here.x+o[0])),fy=Math.max(9,Math.min(90,here.y+o[1]));
       return '<span class="ce-hazard-fx" style="left:'+fx+'%;top:'+fy+'%">'+ceHazardSvg(d)+'</span>';
     }).join('');
   }
@@ -505,9 +458,11 @@ function ceRender(){
       var need=needed[h.key]||0;
       var needTag='';
       if(need&&ce.captain===0){
-        needTag='<span class="need-tag'+(n<need?' lack':'')+'">필요 '+need+'장'+(n<need?' · 부족!':' · 준비됨')+'</span>';
+        needTag='<span class="need-tag'+(n<need?' lack':'')+'">'+need+'장 '+(n<need?'부족!':'준비됨')+'</span>';
       }else if(need){
         needTag='<span class="need-tag">위험 '+need+'개</span>';
+      }else{
+        needTag='<span class="need-tag muted">위험 막기</span>';
       }
       return '<div class="ce-card'+(n===0?' zero':'')+(need?' need':'')+'">'+
         '<span class="cnt">×'+n+'</span>'+
@@ -541,7 +496,7 @@ function ceRender(){
     var to=CE_CITIES[ce.city-1];
     requestAnimationFrame(function(){
       requestAnimationFrame(function(){
-        ship.style.left=to.x+'%';
+        ship.style.left=Math.max(11,Math.min(89,to.x))+'%';
         ship.style.top=to.y+'%';
       });
     });

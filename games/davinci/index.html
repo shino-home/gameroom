@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/shared/mobile-view.css">
 <script src="/shared/mobile-view.js"></script>
 <link rel="stylesheet" href="/shared/game.css">
+<link rel="stylesheet" href="/shared/multi.css">
 <link rel="stylesheet" href="/games/davinci/style.css">
 <link rel="stylesheet" href="/shared/viewport.css">
 </head>
@@ -46,8 +47,8 @@
       <div class="field">
         <span>플레이 방식</span>
         <div class="seg" id="dvModeSeg">
-          <button data-v="solo" aria-pressed="true">혼자 AI랑</button>
-          <button data-v="local" aria-pressed="false">같이 하기</button>
+          <button data-v="solo" aria-pressed="true">싱글</button>
+          <button data-v="online" aria-pressed="false">멀티</button>
         </div>
       </div>
       <div class="field">
@@ -77,6 +78,7 @@
       </div>
       </div>
       <button class="start-btn" id="dvStartBtn">게임 시작</button>
+      <div id="dvRoom" hidden></div>
       </div>
     </div>
     <details class="rules">
@@ -106,6 +108,7 @@
             <button class="primary" id="dvGuessBtn" disabled>상대 타일을 골라줘</button>
           </div>
         </div>
+        <div class="dv-pad-hint" id="dvPadHint">상대의 숨은 타일을 고르면 숫자판이 여기 떠.</div>
         <div class="row-btns" id="dvChoiceBtns" hidden>
           <button class="primary" id="dvContinueBtn">계속 맞히기</button>
           <button id="dvStopBtn">여기서 멈추기</button>
@@ -117,7 +120,7 @@
       <div class="entries" id="dvLog"></div>
     </div>
     <div class="row-btns dv-bottom">
-      <button id="dvRestartBtn">↻ 다시 시작</button>
+      <button id="dvRestartBtn">다시 시작</button>
       <button id="dvToSetupBtn">설정으로</button>
       <button id="dvHubBtn">보드방앗간으로</button>
     </div>
@@ -129,8 +132,10 @@
   <div class="box" id="overlayBox"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/shared/sound.js"></script>
 <script src="/shared/profile.js"></script>
 <script src="/shared/common.js"></script>
+<script src="/shared/multi.js"></script>
 <script src="/games/davinci/game.js"></script>
 <script src="/shared/viewport.js"></script>
 </body></html>

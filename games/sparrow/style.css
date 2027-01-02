@@ -1,5 +1,5 @@
 /* ---------- 참새작 : 어두운 마작방 (테마 이미지 기반) ----------
-   테마 이미지는 /games/sparrow/assets/themes/<테마명>/ 한 폴더에 모여 있고,
+   테마 이미지는 assets/themes/<테마명>/ 한 폴더에 모여 있고,
    game.js가 --mjx-tray-img / --mjx-felt-img / --mjx-wood-img 로 불러온다. */
 :root{
   --mjx-ink:#f6e8cf; --mjx-sub:#cdb28a; --mjx-gold:#e3b45c; --mjx-gold-l:#f4d488;
@@ -335,7 +335,7 @@ button.mjx-pool:active{border-color:var(--mjx-gold-l)}
   color:var(--mjx-ink);font-weight:800;font-size:13.5px;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .mjx-foot button:active{transform:scale(.97)}
 .overlay .box:has(.mjx-pop){background:var(--mjx-paper);border:2.5px solid var(--mjx-gold);
-  max-width:460px;max-height:88dvh;overflow-y:auto}
+  max-width:460px;max-height:calc(100dvh - 14dvh - 24px);overflow-y:auto}
 .mjx-pop{color:var(--mjx-paper-ink);text-align:left}
 .mjx-pop h3{color:var(--mjx-paper-ink);text-align:center}
 .mjx-pop p{color:var(--mjx-paper-sub)}
@@ -439,3 +439,43 @@ button.mjx-pool:active{border-color:var(--mjx-gold-l)}
   }
   .mjx-help-pop .row-btns{position:sticky;bottom:-14px;background:var(--mjx-paper);
     padding:8px 0 2px;margin-top:8px}
+/* 최대 인원(상대 4명) 세로 화면: 버린 패 격자를 낮춰 손패·상태 바를 지킨다 */
+@media(orientation:portrait) and (max-width:480px){
+  .mjx-opps.n4{gap:4px}
+  .mjx-opps.n4 .mjx-seat{min-height:54px;max-height:104px;padding:4px 5px;gap:5px}
+  .mjx-opps.n4 .mjx-seat .who{flex-basis:92px;padding:3px}
+  .mjx-opps.n4 .mjx-seat .who .av{width:25px;height:25px}
+  .mjx-opps.n4 .mjx-seat .nm{font-size:12px;max-width:62px}
+  .mjx-opps.n4 .mjx-pool{grid-template-columns:repeat(6,minmax(0,30px));gap:3px;padding:2px 3px}
+  .mjx-opps.n4 .mjx-pool .mjt-lab{font-size:8.5px;padding-inline:3px}
+  .mjx-dock-head{min-width:0}
+  .mjx-status{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .mjx-help-btn{flex:0 0 auto}
+}
+
+/* 뽑은 패와 옆 패 사이 간격 축소: 손패 전체가 한 덩어리로 붙어 보이게 */
+.mjx-hand{gap:3px}
+.mjx-htile{flex:0 1 60px}
+.mjx-htile.drawn{margin-left:4px}
+
+/* 온라인 멀티 창 게임별 디자인 */
+#viewNg.mj-mode .bm-panel,#viewNg.mj-mode .bm-bar{
+  --card:linear-gradient(180deg,rgba(38,24,12,.94),rgba(22,14,7,.96));--ink:#f6e8cf;--sub:#cdb28a;--line:rgba(227,180,92,.45);--bg:rgba(0,0,0,.35);--chip:rgba(246,232,207,.08);
+  --teal:#b98a3e;--coral:#d94f3d;--chip-on:#f4d488;--chip-on-ink:#3a2405;
+  border-style:solid;border-width:1.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.28);
+}
+#viewNg.mj-mode .bm-panel{background:var(--card)}
+#viewNg.mj-mode .bm-bar{background:var(--card)}
+
+/* 펠트 이미지 우하단 반짝이 표시가 보이지 않게 확대해 자른다 */
+.mjx-setup-art{background-size:auto,auto,150% auto;background-position:center,center,32% 38%}
+
+/* 족보 팝업: 뒤 블러를 약하게 해서 내 패가 보이게, 닫기 바는 바닥에 붙인다 */
+.overlay:has(.mjx-help-pop){
+  background:rgba(10,22,15,.30);backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
+.overlay .box:has(.mjx-help-pop){scrollbar-width:none}
+.overlay .box:has(.mjx-help-pop)::-webkit-scrollbar{display:none}
+.mjx-help-pop .row-btns{
+  margin:8px -18px -14px;padding:9px 18px 12px;
+  border-top:1.5px dashed #e3d0ab;border-radius:0 0 24px 24px}

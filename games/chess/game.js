@@ -158,8 +158,8 @@ NG.chess={
   players:'2명',min:2,max:2,time:'한 판 20분',genreLabel:'전략',genres:'전략',art:'a-chess',
   setup:[
     {key:'mode',label:'플레이 방식',def:'solo',options:[
-      ['solo','혼자 AI랑','AI와 대결'],['local','같이 하기','한 기기로 번갈아']]},
-    {key:'side',label:'내 진영 (혼자 할 때)',def:'w',options:[
+      ['solo','싱글']]},
+    {key:'side',label:'내 진영 (싱글)',def:'w',options:[
       ['w','<span class="ch-side-opt">'+chPieceHtml('K')+'백</span>','먼저 둬 · 아래쪽'],
       ['b','<span class="ch-side-opt">'+chPieceHtml('k')+'흑</span>','나중에 둬 · 아래쪽']]},
     ngDiffField()
@@ -240,8 +240,8 @@ function chRender(){
   var st=ch.st,flip=chFlip();
   var topColor=flip?'w':'b',bottomColor=flip?'b':'w';
   if(ch.mode==='solo'){ topColor=chOpp(ch.human); bottomColor=ch.human; }
-  var modeText=ch.mode==='local'?'같이 하기 · 한 기기 번갈아'
-    :'AI 대결 · '+['쉬움','보통','어려움'][ch.diff]+' · '+(ch.human==='w'?'내가 백':'내가 흑');
+  var modeText=ch.mode==='local'?'멀티 · 한 기기 번갈아'
+    :'싱글 · AI '+['쉬움','보통','어려움'][ch.diff]+' · '+(ch.human==='w'?'내가 백':'내가 흑');
   var checkSq=-1;
   if(chInCheck(st,st.turn))checkSq=st.b.indexOf(st.turn==='w'?'K':'k');
   var html='<div class="ch-layout"><div class="ch-board-wrap"><div class="ch-frame"><div class="ch-gridwrap">'+
@@ -473,7 +473,7 @@ function chFinish(winner,reason){
     body='<p>'+reason+'으로 '+(ch.moveNo)+'수 만에 끝났어.</p>';
     ngMsg('<b>'+esc(wname)+'</b> 승리 · '+reason);
   }
-  ngLog(title+' ('+reason+')');
+  ngLog(esc(title)+' ('+esc(reason)+')');
   chRender();
   ngLater(function(){
     var pieces=winner?BangProfile.avatarHtml(ch.profiles[winner],'ch-ava pop '+(winner==='w'?'white':'black'))

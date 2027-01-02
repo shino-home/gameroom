@@ -317,7 +317,7 @@
   .gs-foot button{flex:1;min-height:46px;border-radius:14px;border:2px solid var(--gs-line);
     background:var(--gs-hanji);color:var(--gs-ink);font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--gs-line)}
   .gs-foot button:active{transform:scale(.97)}
-  .overlay .box:has(.gs-pop){background:#fff8ea;border:2.5px solid #e0c896;max-width:480px;max-height:88dvh;overflow-y:auto}
+  .overlay .box:has(.gs-pop){background:#fff8ea;border:2.5px solid #e0c896;max-width:480px;max-height:calc(100dvh - 14dvh - 24px);overflow-y:auto}
   .gs-pop{color:#43331f;text-align:left}
   .gs-pop h3{color:#43331f;text-align:center;font-family:"Noto Serif KR",serif}
   .gs-pop p{color:#8a7355}
@@ -391,3 +391,13 @@
     .gs-gostop-btns .go,.gs-settle,.gs-hcard.deal{animation:none !important}
   }
 
+
+/* 온라인 멀티 창 게임별 디자인 */
+#viewNg.gs-mode .bm-panel,#viewNg.gs-mode .bm-bar{
+  --card:var(--gs-hanji);--ink:var(--gs-ink);--sub:var(--gs-sub);--line:var(--gs-line);--bg:var(--gs-paper);--chip:var(--gs-paper);
+  --teal:var(--gs-felt);--coral:var(--gs-red);--chip-on:#dcecc9;--chip-on-ink:#14402a;
+  border-style:solid;border-width:1.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.28);
+}
+#viewNg.gs-mode .bm-panel{background:var(--card)}
+#viewNg.gs-mode .bm-bar{background:var(--card)}

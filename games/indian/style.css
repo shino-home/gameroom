@@ -213,7 +213,7 @@
   .ip-foot button{flex:1;min-height:46px;border-radius:14px;border:2px solid rgba(245,205,126,.55);
     background:rgba(255,248,236,.95);color:var(--ip-ink);font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(20,8,40,.4)}
   .ip-foot button:active{transform:scale(.97)}
-  .overlay .box:has(.ip-pop){background:#fff8ec;border:2.5px solid #e3d3b8;max-width:500px;max-height:88dvh;overflow-y:auto}
+  .overlay .box:has(.ip-pop){background:#fff8ec;border:2.5px solid #e3d3b8;max-width:500px;max-height:calc(100dvh - 14dvh - 24px);overflow-y:auto}
   .ip-pop{color:#3d2b56;text-align:left}
   .ip-pop h3{color:#3d2b56;text-align:center;font-family:"Noto Serif KR",serif}
   .ip-pop p{color:#8a7aa8}
@@ -264,3 +264,13 @@
     .ip-seat.active .face,.ip-turn,.ip-pot-amt.bump,.ip-stamp,.ip-settle,
     .ip-card.deal,.ip-card.flip,.ip-bubble{animation:none !important}
   }
+
+/* 온라인 멀티 창 게임별 디자인 */
+#viewNg.ip-mode .bm-panel,#viewNg.ip-mode .bm-bar{
+  --card:linear-gradient(160deg,#4a2f7a,#33205a);--ink:#fdf3ff;--sub:#c9bce8;--line:rgba(232,168,60,.55);--bg:rgba(0,0,0,.28);--chip:rgba(253,243,255,.1);
+  --teal:#e85d7a;--coral:#e8a83c;--chip-on:#f5cd7e;--chip-on-ink:#33205a;
+  border-style:solid;border-width:1.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.28);
+}
+#viewNg.ip-mode .bm-panel{background:var(--card)}
+#viewNg.ip-mode .bm-bar{background:var(--card)}

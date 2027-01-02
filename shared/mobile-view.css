@@ -11,8 +11,12 @@
 .mobile-view-btn:active{transform:scale(.96)}
 .mobile-view-btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .mobile-view-btn[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
-/* 실제 스마트폰 폭에서는 이미 모바일 레이아웃이라 버튼을 숨긴다 */
+/* 실제 스마트폰 폭에서는 이미 모바일 레이아웃이라 버튼을 숨긴다.
+   가로로 돌린 폰(844px)이나 폴드처럼 폭이 넓은 터치 기기에서도
+   버튼이 헤더를 덮지 않게, 마우스가 없는 기기에서는 아예 숨긴다.
+   이 버튼은 PC에서만 보인다. */
 @media(max-width:560px){.mobile-view-btn{display:none !important}}
+@media(hover:none) and (pointer:coarse){.mobile-view-btn{display:none !important}}
 @media (prefers-reduced-motion:reduce){.mobile-view-btn{transition:none}.mobile-view-btn:active{transform:none}}
 
 /* 본문을 스마트폰 폭으로 좁히고 가운데 둔다 */
@@ -117,3 +121,7 @@ html.mobile-view #viewDavinci .dv-setup-grid{grid-template-columns:1fr 1fr}
 html.mobile-view.game-playing #viewNg.su-mode .su-layout{display:flex;flex-direction:column}
 html.mobile-view.game-playing #viewChacha #ccGame{display:block}
 html.mobile-view.game-playing #viewChacha .cc-board{width:min(100%,540px)}
+
+/* 아이콘 버튼 (헤더 한 줄) */
+.mobile-view-btn{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;justify-content:center}
+.mobile-view-btn svg{width:17px;height:17px}

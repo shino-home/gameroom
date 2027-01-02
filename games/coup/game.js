@@ -673,6 +673,7 @@ function cpEnd(){
         ' <small style="color:#8a7558">'+(r.alive>0?'카드 '+r.alive+'장 생존':'탈락')+'</small></span>'+
         '<span class="sc">'+r.p.coins+'<small>코인</small></span></div>';
     }).join('')+'</div>';
+    if(window.BangSnd) BangSnd.play('win');
     showOverlay('<div class="cp-pop"><div class="crown">♛</div>'+
       '<h3>'+esc(winner.name)+' 승리!</h3>'+
       '<p style="text-align:center">'+(wi===0

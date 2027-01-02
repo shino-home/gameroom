@@ -2,11 +2,13 @@
 var dvGameId=0, dv=null;
 wireSeg('dvModeSeg',function(v){
   $('dvDiffField').hidden=v!=='solo';
-  $('dvCountLabel').textContent=v==='solo'?'인원 (나 포함)':'인원';
+  $('dvCountLabel').textContent=v==='solo'?'인원 (나 포함)':v==='online'?'최대 인원':'인원';
+  $('dvStartBtn').hidden=v==='online';
+  $('dvRoom').hidden=v!=='online';
 });
-wireSeg('dvCountSeg',function(){});
+wireSeg('dvCountSeg',function(){ if(window.dvSession) dvSession.syncSettings(); });
 wireSeg('dvDiffSeg',function(){});
-wireSeg('dvJokerSeg',function(){});
+wireSeg('dvJokerSeg',function(){ if(window.dvSession) dvSession.syncSettings(); });
 /* 설정 화면 주인공: 내 캐릭터와 상대 캐릭터가 타일 뒤에 서 있다 */
 (function dvSetupHero(){
   var ids=BangProfile.assign(3);
@@ -50,6 +52,10 @@ function dvLater(fn,ms){
 }
 
 function dvStart(){
+  if(segVal('dvModeSeg')==='online'){
+    if(window.dvSession&&dvSession.isActive()) dvSession.rematch();
+    return;
+  }
   dvGameId++;
   var mode=segVal('dvModeSeg'), count=+segVal('dvCountSeg'),
       diff=+segVal('dvDiffSeg'), joker=segVal('dvJokerSeg')==='1';
@@ -116,8 +122,9 @@ function dvJokerPicker(pIdx,tile,done){
   showOverlay(html);
   $('overlayBox').querySelectorAll('.dv-slot').forEach(function(b){
     b.addEventListener('click',function(){
-      p.tiles.splice(+b.dataset.slot,0,tile);
-      hideOverlay(); dvRender(); done();
+      var slot=+b.dataset.slot;
+      p.tiles.splice(slot,0,tile);
+      hideOverlay(); dvRender(); done(slot);
     });
   });
 }
@@ -125,7 +132,7 @@ function dvLog(s){
   dv.log.unshift(s);
   if(dv.log.length>14) dv.log.pop();
 }
-function dvMsg(html){ $('dvMsg').innerHTML=html; }
+function dvMsg(html){ var m=$('dvMsg'); if(m) m.innerHTML=html; }
 
 function dvBeginTurn(i){
   if(!dv||dv.over) return;
@@ -146,7 +153,7 @@ function dvStartTurn(){
   dv.phase=p.isAI?'ai':'guess';
   dvMsg('<b>'+esc(p.name)+'</b> 차례.'+
     (dv.drawn?' 타일을 뽑았어.':' 남은 타일이 없어 바로 맞혀야 해.')+
-    (p.isAI?'': ' 상대의 숨은 타일을 골라줘.'));
+    (p.isAI?'': ' 숨은 타일을 골라줘.'));
   dvRender();
   if(p.isAI) dvLater(dvAiGuess,950);
 }
@@ -165,6 +172,7 @@ function dvCheckEnd(){
     dvMsg('<b>'+esc(w.name)+'</b> 승리! 마지막까지 남았어.');
     dvLog(w.name+' 승리!');
     dvRender();
+    if(window.BangSnd) BangSnd.play('win');
     showOverlay('<div class="dv-overlay-card"><div class="dv-win-ava">'+
       BangProfile.avatarHtml(w.profileId)+'</div><h3>'+esc(w.name)+' 승리!</h3>'+
       '<p>마지막까지 타일을 숨긴 사람이 이겼어.</p>'+
@@ -175,7 +183,7 @@ function dvCheckEnd(){
       '<div class="row-btns"><button class="primary" id="dvWinAgain">한 판 더</button>'+
       '<button id="dvWinHub">보드방앗간으로</button></div></div>');
     $('dvWinAgain').addEventListener('click',function(){ hideOverlay(); dvStart(); });
-    $('dvWinHub').addEventListener('click',function(){ dvGameId++; showView('hub'); });
+    $('dvWinHub').addEventListener('click',function(){ if(window.dvSession&&dvSession.isActive()) dvSession.leave(); dvGameId++; showView('hub'); });
     return true;
   }
   return false;
@@ -195,6 +203,7 @@ function dvResolveGuess(pIdx,tileIdx,guess){
   var pos=dvTilePos(pIdx,tileIdx);
   dv.sel=null; dv.selNum=null;
   if(t.num===guess){
+    if(window.BangSnd) BangSnd.play('jingle');
     dvReveal(pIdx,tileIdx);
     dv.anim={tile:t,kind:'reveal',shown:false}; dv.msgKind='good';
     dvLog(guesser.name+' → '+pos+'을 '+guessName+'라고 해서 정답! ('+dvTileName(t)+' 공개)');
@@ -203,6 +212,7 @@ function dvResolveGuess(pIdx,tileIdx,guess){
     return true;
   }
   /* 틀린 추측은 공개 정보라 기록하고, AI도 이 정보만 활용해 */
+  if(window.BangSnd) BangSnd.play('thud');
   dv.wrong.push({tile:t,guess:guess});
   dv.anim={tile:t,kind:'wrong',shown:false}; dv.msgKind='bad';
   dvLog(guesser.name+' → '+pos+'을 '+guessName+'라고 했지만 틀렸어.');
@@ -277,7 +287,7 @@ function dvAfterWrong(){
     }
   }
 }
-function dvMsgHtmlWrong(){ return $('dvMsg').innerHTML; }
+function dvMsgHtmlWrong(){ var m=$('dvMsg'); return m?m.innerHTML:''; }
 function dvRevealCheckSelf(){
   var p=dv.players[dv.turn];
   if(p.alive&&p.tiles.every(function(x){ return x.revealed; })){
@@ -384,6 +394,7 @@ function dvKnownNums(color){
 $('dvOpponents').addEventListener('click',function(e){
   if(!dv||dv.phase!=='guess'||dv.players[dv.turn].isAI) return;
   var el=e.target.closest('[data-p]'); if(!el) return;
+  if(window.BangSnd) BangSnd.play('tile');
   dv.sel={p:+el.dataset.p,t:+el.dataset.t};
   var tile=dv.players[dv.sel.p].tiles[dv.sel.t];
   if(dv.selNum!==null&&dv.selNum!==undefined&&dvKnownNums(tile.color)[dv.selNum]) dv.selNum=null;
@@ -396,17 +407,24 @@ $('dvPad').addEventListener('click',function(e){
 });
 $('dvGuessBtn').addEventListener('click',function(){
   if(!dv||dv.phase!=='guess'||!dv.sel||dv.selNum===null||dv.selNum===undefined) return;
+  if(dv.mode==='online'){
+    dvSession.act({t:'guess',p:dv.sel.p,tile:dv.sel.t,num:dv.selNum});
+    dv.sel=null; dv.selNum=null; dv.phase='busy'; dvRender();
+    return;
+  }
   var sel=dv.sel, guess=dv.selNum;
   dv.phase='busy';
   var correct=dvResolveGuess(sel.p,sel.t,guess);
   if(correct) dvAfterCorrect(); else dvAfterWrong();
 });
 $('dvContinueBtn').addEventListener('click',function(){
+  if(dv&&dv.mode==='online'){ dvSession.act({t:'continue'}); return; }
   dv.phase='guess'; dv.sel=null; dv.selNum=null; dv.msgKind='';
   dvMsg('좋아, 한 번 더 맞혀봐. 틀리면 '+(dv.drawn?'뽑은 타일이':'내 타일 하나가')+' 공개돼.');
   dvRender();
 });
 $('dvStopBtn').addEventListener('click',function(){
+  if(dv&&dv.mode==='online'){ dvSession.act({t:'stop'}); dv.phase='busy'; dvRender(); return; }
   dv.phase='busy'; dv.msgKind='';
   dvLog(dv.players[dv.turn].name+' 멈춤.');
   dvMsg('<b>'+esc(dv.players[dv.turn].name)+'</b>가 여기서 멈췄어.'+(dv.drawn?' 뽑은 타일을 숨겨서 끼워.':''));
@@ -418,6 +436,7 @@ $('dvMine').addEventListener('click',function(e){
   var el=e.target.closest('[data-mine]'); if(!el) return;
   var idx=+el.dataset.mine, p=dv.players[dv.turn];
   if(p.tiles[idx].revealed) return;
+  if(dv.mode==='online'){ dvSession.act({t:'reveal',tile:idx}); dv.phase='busy'; dvRender(); return; }
   dvReveal(dv.turn,idx);
   dv.anim={tile:p.tiles[idx],kind:'reveal',shown:false};
   dvLog(p.name+'의 '+dvTileName(p.tiles[idx])+' 공개.');
@@ -435,7 +454,7 @@ $('dvMine').addEventListener('click',function(e){
 function dvConfirm(title,body,okLabel,onOk){
   if(!dv||dv.over){ onOk(); return; }
   dv.hold=true;
-  showOverlay('<div class="dv-overlay-card"><h3>'+title+'</h3><p>'+body+'</p>'+
+  showOverlay('<div class="dv-overlay-card"><h3>'+title+'</h3><p>'+sentenceBreaks(body)+'</p>'+
     '<div class="row-btns"><button id="dvConfirmNo">계속 플레이</button>'+
     '<button class="primary" id="dvConfirmYes">'+okLabel+'</button></div></div>');
   $('dvConfirmNo').addEventListener('click',function(){ dv.hold=false; hideOverlay(); });
@@ -447,11 +466,13 @@ $('dvRestartBtn').addEventListener('click',function(){
 });
 $('dvToSetupBtn').addEventListener('click',function(){
   dvConfirm('설정으로 갈까?','지금 판은 사라져.','설정으로',function(){
+    if(window.dvSession&&dvSession.isActive()) dvSession.leave();
     dvGameId++; $('dvGame').hidden=true; $('dvSetup').hidden=false; window.scrollTo(0,0);
   });
 });
 $('dvHubBtn').addEventListener('click',function(){
   dvConfirm('보드방앗간으로 갈까?','지금 판은 사라져.','나가기',function(){
+    if(window.dvSession&&dvSession.isActive()) dvSession.leave();
     dvGameId++; showView('hub');
   });
 });
@@ -485,11 +506,11 @@ function dvRender(){
     if(pi===dv.viewer) return;
     var hiddenCount=p.tiles.filter(function(t){ return !t.revealed; }).length;
     /* 처음부터 4명 기준으로 작게: 상대 줄 높이가 타일 높이를 넘지 않게 */
-    var otw=p.tiles.length<=4?44:p.tiles.length===5?38:p.tiles.length===6?33:p.tiles.length===7?30:27;
+    var otw=p.tiles.length<=3?62:p.tiles.length===4?52:p.tiles.length===5?44:p.tiles.length===6?37:p.tiles.length===7?32:28;
     html+='<div class="dv-opp'+(pi===dv.turn&&!dv.over?' active':'')+(p.alive?'':' out')+
       (pi===dv.turn&&dv.turnFresh?' turn-fresh':'')+'">'+
-      '<div class="head">'+BangProfile.avatarHtml(p.profileId,'dv-ava')+
-      '<span class="plate">'+esc(p.name)+'</span><span class="meta">'+
+      '<div class="head"><span class="dv-frame">'+BangProfile.avatarHtml(p.profileId,'dv-ava')+
+      '<span class="plate">'+esc(p.name)+'</span></span><span class="meta">'+
       (!p.alive?'<span class="tag">탈락</span> · ':'')+
       (pi===dv.turn&&!dv.over?'<span class="tag">차례</span> · ':'')+
       '숨은 '+hiddenCount+'장</span></div><div class="dv-row" style="--tw:'+otw+'px">';
@@ -530,16 +551,20 @@ function dvRender(){
       :(dv.selNum<0?'조커':dv.selNum)+'이라고 맞히기';
   }
   $('dvChoiceBtns').hidden=!(humanTurn&&dv.phase==='choice');
+  $('dvPadHint').hidden=showPad||(humanTurn&&dv.phase==='choice');
   /* mine */
   var me=dv.players[dv.viewer];
   var myHidden=me.tiles.filter(function(t){ return !t.revealed; }).length;
   var mineCount=me.tiles.length+((dv.drawn&&dv.viewer===dv.turn)?1:0);
-  var mtw=mineCount<=4?50:mineCount===5?46:mineCount===6?42:mineCount===7?38:mineCount===8?34:31;
-  var mineHtml='<div class="head">'+BangProfile.avatarHtml(me.profileId,'dv-ava')+
-    '<b>'+esc(me.name)+' 타일</b>'+
-    (dv.viewer===dv.turn&&!dv.over?'<span class="tag">차례</span>':'')+
-    (!me.alive?'<span class="tag">탈락</span>':'')+
-    '<span class="pool">숨은 '+myHidden+'장 · 남은 타일 '+dv.pool.length+'장</span></div><div class="dv-row" style="--tw:'+mtw+'px">';
+  var mtw=mineCount<=4?58:mineCount===5?50:mineCount===6?43:mineCount===7?37:mineCount===8?32:28;
+  var mineHtml='<div class="dv-mine-main"><div class="head"><span class="dv-frame">'+
+    BangProfile.avatarHtml(me.profileId,'dv-ava')+
+    '<span class="plate">'+esc(me.name)+'</span></span>'+
+    '<span class="meta">'+
+    (dv.viewer===dv.turn&&!dv.over?'<span class="tag">차례</span><br>':'')+
+    (!me.alive?'<span class="tag">탈락</span><br>':'')+
+    '숨은 '+myHidden+'장<br>남은 타일 '+dv.pool.length+'장</span></div>'+
+    '<div class="dv-row" style="--tw:'+mtw+'px">';
   if(dv.phase==='pass'){
     mineHtml+='<span class="dv-pass-note">차례인 사람만 볼 수 있어.</span>';
   }else{
@@ -555,7 +580,7 @@ function dvRender(){
         dvTileHtml(dv.drawn,{drawn:true,aria:'뽑은 타일, '+dvTileName(dv.drawn)})+'</span>';
     }
   }
-  mineHtml+='</div><div class="dv-rack" aria-hidden="true"></div>';
+  mineHtml+='</div></div><div class="dv-shelf"><span>나 타일</span></div>';
   var mineEl=$('dvMine');
   mineEl.className='dv-mine'+(dv.viewer===dv.turn&&!dv.over?' active':'');
   mineEl.innerHTML=mineHtml;
@@ -567,3 +592,61 @@ function dvRender(){
   dv.turnFresh=false;
 }
 showView('davinci');
+
+/* ================= 온라인 멀티 ================= */
+var dvOnlineJokerKey='', dvOnlineOverShown=false;
+function dvOnlineView(view){
+  var st=view.state; if(!st) return;
+  $('dvSetup').hidden=true; $('dvGame').hidden=false;
+  var prevSel=(dv&&dv.mode==='online'&&st.phase==='guess'&&st.turn===view.you)?dv.sel:null;
+  var prevSelNum=(dv&&dv.mode==='online'&&st.phase==='guess'&&st.turn===view.you)?dv.selNum:null;
+  var myPhase=(st.turn===view.you&&(st.phase==='guess'||st.phase==='choice'||st.phase==='revealOwn'))
+    ?st.phase:(st.over?'over':'wait');
+  dv={mode:'online',count:st.players.length,diff:1,joker:st.joker,
+      players:st.players.map(function(p,i){
+        return {name:p.name,isAI:i!==view.you,profileId:p.profileId,tiles:p.tiles,alive:p.alive};
+      }),
+      pool:new Array(st.poolCount),turn:st.turn,viewer:view.you,drawn:st.drawn,
+      phase:myPhase,sel:prevSel,selNum:prevSelNum,log:view.log||[],over:st.over,
+      wrong:[],anim:null,drawnFresh:false,turnFresh:false,
+      msgKind:/^정답/.test(view.msg)?'good':/^틀렸어/.test(view.msg)?'bad':'',hold:false};
+  dvMsg(esc(view.msg));
+  dvRender();
+  if(st.pendingTile){
+    var key=st.phase+':'+dv.players[view.you].tiles.length+':'+st.pendingTile.color;
+    if(key!==dvOnlineJokerKey){
+      dvOnlineJokerKey=key;
+      dvJokerPicker(view.you,st.pendingTile,function(slot){
+        dvSession.act({t:'joker',slot:slot});
+      });
+    }
+  }else dvOnlineJokerKey='';
+  if(st.over&&!dvOnlineOverShown){
+    dvOnlineOverShown=true;
+    dvCheckEnd();
+  }
+  if(!st.over) dvOnlineOverShown=false;
+}
+var dvSession=BangMulti.createSession({
+  game:'davinci',title:'다빈치코드',min:2,max:4,mount:'dvRoom',
+  getOptions:function(){
+    return {totalPlayers:+segVal('dvCountSeg'),
+            options:{joker:segVal('dvJokerSeg')==='1'}};
+  },
+  onView:dvOnlineView,
+  onLeave:function(){
+    dvGameId++; hideOverlay();
+    $('dvGame').hidden=true; $('dvSetup').hidden=false; window.scrollTo(0,0);
+  }
+});
+window.dvSession=dvSession;
+/* 상단 뒤로가기도 온라인 중에는 확인 후 방을 나간다 */
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('#viewDavinci .back-btn')) return;
+  if(!dvSession.isActive()) return;
+  if($('dvGame').hidden){ dvSession.leave(); return; }
+  e.preventDefault(); e.stopPropagation();
+  dvConfirm('보드방앗간으로 갈까?','지금 판은 사라져.','나가기',function(){
+    dvSession.leave(); dvGameId++; showView('hub');
+  });
+},true);
